@@ -18,10 +18,12 @@ target_coverage() {
     xcrun xccov view --report --json "$result" | jq -r '.targets[] | [.name, .lineCoverage] | @tsv'
     return
   fi
-  # SwiftPM reports files, not targets; a target is the folder under Sources/.
-  jq -r '
+  # SwiftPM reports files, not targets; a target is the folder under Sources/. Only the
+  # tested package's own sources count: its local dependencies are gated in their own run.
+  local package="${result%%/.build/*}"
+  jq -r --arg sources "${package}/Sources/" '
     [.data[0].files[]
-      | select(.filename | test("/\\.build/") | not)
+      | select(.filename | startswith($sources))
       | (.filename | capture("/Sources/(?<target>[^/]+)/")?) as $match
       | select($match != null)
       | {target: $match.target, count: .summary.lines.count, covered: .summary.lines.covered}]
