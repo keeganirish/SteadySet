@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Rejects commit messages that aren't Conventional Commits (G-02).
+set -euo pipefail
+source "$(git rev-parse --show-toplevel)/scripts/lib-conventional.sh"
+subject="$(head -n1 "$1")"
+validate_subject "$subject"
