@@ -45,7 +45,7 @@ extension Routine {
                         workoutID: workoutID,
                         exerciseID: entry.exerciseID,
                         position: planned.count,
-                        reps: source?.reps ?? entry.targetReps,
+                        reps: source?.reps ?? entry.repRange.lowerBound,
                         weight: source?.weight ?? entry.targetWeight ?? .zero,
                         revision: revision
                     )
