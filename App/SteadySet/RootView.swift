@@ -1,6 +1,8 @@
 import DesignSystem
 import Logging
+import LoggingViewModels
 import Routines
+import RoutinesViewModels
 import SwiftUI
 
 /// Routines and History as tabs, with the workout in progress covering both.
