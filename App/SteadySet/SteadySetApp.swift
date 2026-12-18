@@ -1,21 +1,27 @@
 import DesignSystem
+import LoggingViewModels
 import SwiftUI
 
 @main
 struct SteadySetApp: App {
     /// Opened once at launch. A store that can't be opened is shown, never replaced, so a
     /// failed migration can't cost the person their history (D-05).
-    private let dependencies: Result<AppDependencies, any Error>
+    /// The workout model lives as long as the app, not a view, because a widget's start
+    /// action can launch the app in the background with no view at all.
+    private let launch: Result<(AppDependencies, WorkoutLogModel), any Error>
 
     init() {
-        dependencies = Result { try AppDependencies.live() }
+        launch = Result { try AppDependencies.live() }.map { ($0, WorkoutLogModel(dependencies: $0.logging)) }
+        if case .success(let (dependencies, log)) = launch {
+            WorkoutLauncher.start = { await dependencies.startWorkout(routineID: $0, in: log) }
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            switch dependencies {
-            case .success(let dependencies):
-                RootView(dependencies: dependencies)
+            switch launch {
+            case .success(let (dependencies, log)):
+                RootView(dependencies: dependencies, log: log)
             case .failure:
                 ContentUnavailableView {
                     Label {
