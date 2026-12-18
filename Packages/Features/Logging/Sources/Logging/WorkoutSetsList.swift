@@ -24,6 +24,9 @@ struct WorkoutSetsList: View {
 
     private func section(for group: ExerciseSets) -> some View {
         Section {
+            if isLive, let increase = model.increases[group.exerciseID] {
+                increaseRow(increase, for: group.exerciseID)
+            }
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { index, set in
                 row(for: set, number: index + 1)
             }
@@ -54,6 +57,15 @@ struct WorkoutSetsList: View {
             onWeight: { value in Task { await model.updateWeight(of: set.id, to: value) } },
             onReps: { reps in Task { await model.updateReps(of: set.id, to: reps) } },
             onToggle: isLive ? { Task { await model.toggleCompletion(of: set.id) } } : nil
+        )
+    }
+
+    private func increaseRow(_ increase: WeightIncrease, for exerciseID: UUID) -> some View {
+        IncreaseOfferRow(
+            increase: increase,
+            unit: model.unit(of: exerciseID),
+            onApply: { step in Task { await model.applyIncrease(step, to: exerciseID) } },
+            onDismiss: { model.dismissIncrease(for: exerciseID) }
         )
     }
 
