@@ -12,6 +12,7 @@ final class LibraryRepositoriesTests {
     private let container: ModelContainer
     private var exercises: ExerciseRepository { ExerciseRepository(modelContainer: container) }
     private var routines: RoutineRepository { RoutineRepository(modelContainer: container) }
+    private var profiles: ProfileRepository { ProfileRepository(modelContainer: container) }
     private var clock = HybridLogicalClock(node: StoreFixture.id(99))
 
     init() throws {
@@ -82,5 +83,18 @@ final class LibraryRepositoriesTests {
         try await routines.save(original)
 
         #expect(try await routines.routines().map(\.name) == ["Push A"])
+    }
+
+    @Test("The profile is saved once and updated in place")
+    func profileUpdatesInPlace() async throws {
+        let first = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: clock.tick(now: start))
+        var finished = first
+        finished.hasFinishedOnboarding = true
+        finished.revision = clock.tick(now: start)
+
+        #expect(try await profiles.profile() == nil)
+        try await profiles.save(first)
+        try await profiles.save(finished)
+        #expect(try await profiles.profile() == finished)
     }
 }

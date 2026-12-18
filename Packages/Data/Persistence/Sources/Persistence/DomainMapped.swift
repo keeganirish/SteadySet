@@ -77,6 +77,12 @@ extension ExerciseEntity: DomainMapped {
     }
 }
 
+extension UserProfileEntity: DomainMapped {
+    static func descriptor(id: UUID) -> FetchDescriptor<UserProfileEntity> {
+        FetchDescriptor(predicate: #Predicate { $0.id == id })
+    }
+}
+
 extension RoutineEntity: DomainMapped {
     static func descriptor(id: UUID) -> FetchDescriptor<RoutineEntity> {
         FetchDescriptor(predicate: #Predicate { $0.id == id })
