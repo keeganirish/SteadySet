@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// Padding and stack spacing on a 4-point grid.
+public enum Spacing {
+    /// Between a value and its unit.
+    public static let xxSmall: CGFloat = 2
+    /// Between lines of one item.
+    public static let xSmall: CGFloat = 4
+    /// Between controls in a row.
+    public static let small: CGFloat = 8
+    /// Inside rows and cards.
+    public static let medium: CGFloat = 12
+    /// Screen margins and between cards.
+    public static let large: CGFloat = 16
+    /// Between sections.
+    public static let xLarge: CGFloat = 24
+    /// Around a screen's hero element, such as the rest timer.
+    public static let xxLarge: CGFloat = 40
+}
+
+/// Corner radii, always drawn continuous.
+public enum Radius {
+    /// Inputs and chips.
+    public static let small: CGFloat = 8
+    /// Rows and buttons.
+    public static let medium: CGFloat = 12
+    /// Cards and sheets.
+    public static let large: CGFloat = 20
+}
+
+/// Fixed sizes that aren't spacing.
+public enum Size {
+    /// Apple's minimum hit target; every tappable control is at least this big.
+    public static let minimumTapTarget: CGFloat = 44
+    /// Width of a reps or weight field, enough for "1000" or "999.5" at large type.
+    public static let valueField: CGFloat = 76
+    /// Diameter of the rest timer ring.
+    public static let restRing: CGFloat = 220
+    /// Stroke of the rest timer ring.
+    public static let ringStroke: CGFloat = 10
+}
+
+/// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
+/// as they change and read as SteadySet's own.
+extension Font {
+    /// A logged weight or rep count.
+    public static let setValue = Font.system(.title3, design: .rounded, weight: .semibold).monospacedDigit()
+    /// Small numbers such as last session's values.
+    public static let setHint = Font.system(.footnote, design: .rounded).monospacedDigit()
+    /// The rest timer countdown.
+    public static let timer = Font.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
+    /// Headline numbers in summaries, such as total volume.
+    public static let statValue = Font.system(.title2, design: .rounded, weight: .bold).monospacedDigit()
+}
+
+/// Animations. Springs so motion can be interrupted mid-flight, as Apple's own UI does.
+public enum Motion {
+    /// State changes the person caused, such as checking off a set.
+    public static let snappy = Animation.snappy
+    /// Larger layout changes, such as a set appearing.
+    public static let smooth = Animation.smooth
+}
