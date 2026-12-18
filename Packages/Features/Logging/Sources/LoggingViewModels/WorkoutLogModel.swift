@@ -19,6 +19,8 @@ public final class WorkoutLogModel: Identifiable {
     public internal(set) var catalog = ExerciseCatalog([])
     /// What was lifted last time, per exercise, shown beside each set.
     public internal(set) var lastSessions: [UUID: [WorkoutSet]] = [:]
+    /// Lifts that reached the top of their rep range last time, by exercise, until applied or dismissed.
+    public internal(set) var increases: [UUID: WeightIncrease] = [:]
     /// The rest timer between sets.
     public let rest: RestTimerModel
     /// The last error, until the screen shows it and clears it.
@@ -124,6 +126,20 @@ public final class WorkoutLogModel: Identifiable {
             sessions[exerciseID] = LastSession.sets(of: exerciseID, in: history, finished: finished)
         }
         lastSessions = sessions
+        increases = offeredIncreases()
+    }
+
+    private func offeredIncreases() -> [UUID: WeightIncrease] {
+        var offers: [UUID: WeightIncrease] = [:]
+        for entry in routine?.exercises ?? [] {
+            let exerciseID = entry.exerciseID
+            offers[exerciseID] = entry.weightIncrease(
+                after: lastSessions[exerciseID, default: []],
+                isIsolation: ExerciseLibrary.isIsolation(exerciseID),
+                unit: unit(of: exerciseID)
+            )
+        }
+        return offers
     }
 
     func reset() {
@@ -132,5 +148,6 @@ public final class WorkoutLogModel: Identifiable {
         routine = nil
         setList = SetList([])
         lastSessions = [:]
+        increases = [:]
     }
 }
