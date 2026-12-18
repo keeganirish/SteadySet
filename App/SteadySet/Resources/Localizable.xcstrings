@@ -1,26 +1,68 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "history.empty.message" : {
-      "comment" : "Explains the empty history on a new install.",
+    "rest.notification.body" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts you log will show up here."
+            "value" : "Time for your next set."
           }
         }
       }
     },
-    "history.empty.title" : {
-      "comment" : "Title shown when no workouts have been logged.",
+    "rest.notification.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Workouts Yet"
+            "value" : "Rest's Up"
+          }
+        }
+      }
+    },
+    "store.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SteadySet couldn't open its data, and left it untouched. Restart the app; if this keeps happening, update SteadySet before logging more."
+          }
+        }
+      }
+    },
+    "store.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't Open Your Workouts"
+          }
+        }
+      }
+    },
+    "tab.history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
+    "tab.routines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines"
           }
         }
       }
