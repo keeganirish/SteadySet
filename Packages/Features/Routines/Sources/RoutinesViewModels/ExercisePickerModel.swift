@@ -1,0 +1,73 @@
+import Domain
+import Foundation
+import Observation
+
+/// Exercises of one muscle group, as the picker lists them.
+public struct ExerciseSection: Identifiable, Sendable {
+    /// The group's muscle.
+    public let muscleGroup: MuscleGroup
+    /// Matching exercises, built-ins first.
+    public let exercises: [Exercise]
+
+    /// One section per muscle group.
+    public var id: MuscleGroup { muscleGroup }
+}
+
+/// Finds an exercise by name, muscle and equipment, or creates the person's own.
+@MainActor
+@Observable
+public final class ExercisePickerModel {
+    /// Search text; matches anywhere in the name, ignoring case and accents.
+    public var query = ""
+    /// Shows only exercises needing this equipment, when set.
+    public var equipment: Equipment?
+    /// The last error, until the screen shows it and clears it.
+    public var failure: RoutinesFailure?
+
+    private var catalog = ExerciseCatalog([])
+    private let dependencies: RoutinesDependencies
+
+    init(dependencies: RoutinesDependencies) {
+        self.dependencies = dependencies
+    }
+
+    /// Matching exercises grouped by muscle, in body order; empty groups are left out.
+    public var sections: [ExerciseSection] {
+        let matching = catalog.all.filter { exercise in
+            (equipment.map { exercise.equipment == $0 } ?? true)
+                && (query.isEmpty || exercise.name.localizedStandardContains(query))
+        }
+        let byMuscle = Dictionary(grouping: matching, by: \.muscleGroup)
+        return MuscleGroup.allCases.compactMap { muscle in
+            byMuscle[muscle].map { ExerciseSection(muscleGroup: muscle, exercises: $0) }
+        }
+    }
+
+    /// Reads every exercise.
+    public func load() async {
+        do {
+            catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
+        } catch {
+            failure = .loadFailed
+        }
+    }
+
+    /// Stores a new exercise of the person's own and returns it, or `nil` if it couldn't be saved.
+    public func create(name: String, muscleGroup: MuscleGroup, equipment: Equipment) async -> Exercise? {
+        let exercise = Exercise(
+            id: dependencies.makeID(),
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            muscleGroup: muscleGroup,
+            equipment: equipment,
+            revision: await dependencies.revisions.next()
+        )
+        do {
+            try await dependencies.exercises.save(exercise)
+        } catch {
+            failure = .saveFailed
+            return nil
+        }
+        catalog = ExerciseCatalog(catalog.all + [exercise])
+        return exercise
+    }
+}
