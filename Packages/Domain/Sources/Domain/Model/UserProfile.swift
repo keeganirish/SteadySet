@@ -5,6 +5,10 @@ import Foundation
 /// Identity (email, Apple ID) belongs to the auth provider and is deliberately not here:
 /// the less this model holds, the less a sync bug or breach could expose.
 public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
+    /// The weekly target until the person picks one: low enough that a new streak is easy to
+    /// start, and changeable from the dashboard.
+    public static let defaultWeeklyTarget = 3
+
     /// Stable across devices; matches the account ID once the person signs in.
     public let id: UUID
     /// Unit for display and input, unless an exercise overrides it.
