@@ -38,3 +38,4 @@ local paths, not third-party code.
 - The coverage gate applies to every feature's view models by name.
 - One more target per feature, and the app imports both.
 - Routines and Logging are the first two packages laid out this way; later features follow it.
+  Logging's view target joins Routines in depending on `DesignSystem` (progress ring, number entry).
