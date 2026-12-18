@@ -3,4 +3,5 @@
 enum WidgetKind {
     static let streak = "com.keeganirish.steadyset.streak"
     static let week = "com.keeganirish.steadyset.week"
+    static let today = "com.keeganirish.steadyset.today"
 }
