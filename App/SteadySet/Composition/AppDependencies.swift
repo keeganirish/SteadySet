@@ -31,7 +31,8 @@ struct AppDependencies {
                 routines: routineStore,
                 revisions: revisions,
                 now: now,
-                makeID: makeID
+                makeID: makeID,
+                unit: .pounds
             ),
             logging: LoggingDependencies(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
