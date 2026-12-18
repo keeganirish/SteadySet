@@ -13,3 +13,21 @@ extension View {
         #endif
     }
 }
+
+extension View {
+    /// Adds a button above the number pad that ends editing, since the pad has no return key.
+    public func keyboardDoneButton(_ title: Text, action: @escaping () -> Void) -> some View {
+        #if os(iOS)
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(action: action) {
+                    title.bold()
+                }
+            }
+        }
+        #else
+        self
+        #endif
+    }
+}
