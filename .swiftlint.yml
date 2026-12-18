@@ -1,0 +1,226 @@
+# SwiftLint config for SteadySet. Rule IDs in comments map to ENGINEERING.md.
+# Formatting is owned by `swift format`; SwiftLint covers semantics and boundaries.
+# Custom-rule regexes run with "dot matches newline", so use [^\n]* rather than .*
+# Errors fail CI; warnings surface as PR annotations.
+
+included:
+  - App
+  - Packages
+excluded:
+  - "**/.build"
+  - "**/DerivedData"
+  - "**/Generated"
+
+disabled_rules:
+  - todo                      # replaced by custom todo_needs_issue (C-16)
+  - trailing_comma            # swift format owns formatting (C-19)
+  - opening_brace
+  - vertical_parameter_alignment
+
+opt_in_rules:
+  - force_unwrapping                    # C-01
+  - implicitly_unwrapped_optional       # C-01
+  - fatal_error_message                 # C-04
+  - private_swiftui_state               # C-14
+  - accessibility_label_for_image       # C-18
+  - accessibility_trait_for_button      # C-18
+  - unhandled_throwing_task             # C-03
+  - discouraged_optional_boolean
+  - discouraged_object_literal          # C-11
+  - empty_count
+  - first_where
+  - last_where
+  - contains_over_filter_count
+  - sorted_first_last
+  - reduce_into
+  - toggle_bool
+  - redundant_nil_coalescing
+  - redundant_type_annotation
+  - direct_return
+  - shorthand_optional_binding
+  - prefer_self_in_static_references
+  - legacy_random
+  - unowned_variable_capture
+  - weak_delegate
+  - yoda_condition
+  - modifier_order
+  - convenience_type
+  - strict_fileprivate
+  - unavailable_function
+  - async_without_await
+  - optional_enum_case_matching
+  - final_test_case
+  - empty_xctest_method
+  - closure_body_length
+  - enum_case_associated_values_count
+  - no_magic_numbers                    # C-11 / C-13
+
+# C-07: small units
+function_body_length: { warning: 30, error: 40 }
+type_body_length: { warning: 200, error: 250 }
+file_length: { warning: 300, error: 400, ignore_comment_only_lines: true }
+cyclomatic_complexity: { warning: 8, error: 10 }
+function_parameter_count: { warning: 4, error: 5 }
+closure_body_length: { warning: 20, error: 30 }
+nesting: { type_level: 2, function_level: 3 }
+large_tuple: { warning: 2, error: 3 }
+line_length: { warning: 120, error: 140, ignores_urls: true, ignores_comments: false }
+identifier_name:
+  min_length: { warning: 2 }
+  excluded: [id, x, y, i]
+
+no_magic_numbers:
+  test_parent_classes: [XCTestCase]
+
+custom_rules:
+  # C-02
+  no_print:
+    name: "No print"
+    regex: '\b(print|debugPrint|NSLog)\('
+    match_kinds: [identifier]
+    message: "Use Logger (OSLog) with a category; mark user values privacy: .private (C-02)."
+    severity: error
+
+  # C-03
+  no_empty_catch:
+    name: "No empty catch"
+    regex: 'catch\s*(let\s+\w+\s*)?\{\s*\}'
+    message: "Handle, map or rethrow the error (C-03)."
+    severity: error
+  no_discarded_try:
+    name: "No discarded try?"
+    regex: '_\s*=\s*try\?'
+    message: "Don't silently swallow errors (C-03)."
+    severity: error
+
+  # C-05
+  no_dispatch_main:
+    name: "No DispatchQueue.main"
+    regex: 'DispatchQueue\.main'
+    message: "Use @MainActor / structured concurrency (C-05)."
+    severity: error
+  unchecked_sendable_needs_safety:
+    name: "Unsafe concurrency needs SAFETY comment"
+    regex: '^(?![^\n]*// SAFETY:)[^\n]*(@unchecked\s+Sendable|nonisolated\(unsafe\))'
+    message: "Explain the invariant with a trailing // SAFETY: comment (C-05)."
+    severity: error
+
+  # C-06
+  vague_type_name:
+    name: "Vague type name"
+    regex: '\b(class|struct|enum|actor|protocol)\s+\w*(Manager|Helper|Util|Utils|Utility|Handler|Stuff|Thing)\b'
+    message: "Name the responsibility, not a bucket (C-06)."
+    severity: warning
+
+  # C-08 / T-04
+  no_direct_date:
+    name: "Inject time, calendar, locale, IDs"
+    regex: '(\bDate\(\)|Date\.now\b|Calendar\.current|Locale\.current|TimeZone\.current|\bUUID\(\)|\.random\()'
+    excluded: '(/Composition/|/Providers/)'
+    message: "Inject Clock/Calendar/Locale/ID provider for determinism (C-08)."
+    severity: error
+
+  # C-10
+  no_seconds_per_day:
+    name: "No manual date arithmetic"
+    regex: '\b(86_?400|604_?800|60\s*\*\s*60\s*\*\s*24)\b'
+    message: "Use the injected Calendar for date math (C-10)."
+    severity: error
+
+  # C-11
+  no_literal_color:
+    name: "No literal colors"
+    regex: '(Color\((red|hue|white|\.sRGB|\.displayP3)|UIColor\((red|white|hue)|Color\(\s*"#|#colorLiteral)'
+    excluded: '/DesignSystem/'
+    message: "Use DesignSystem color tokens (C-11)."
+    severity: error
+  no_literal_layout:
+    name: "No literal layout values"
+    regex: '(\.padding\((\.\w+\s*,\s*)?\d|cornerRadius:\s*\d|\.frame\((width|height|minHeight|maxWidth):\s*\d|\.font\(\.system\(size:|spacing:\s*\d|duration:\s*\d)'
+    excluded: '/DesignSystem/'
+    message: "Use DesignSystem spacing/radius/type/motion tokens (C-11)."
+    severity: error
+
+  # C-13 / S-09
+  no_inline_url:
+    name: "No inline URLs"
+    regex: '"https?://'
+    match_kinds: [string]
+    excluded: '/Config/'
+    message: "URLs live in AppConfig (C-13)."
+    severity: error
+
+  # C-15
+  narrating_comment:
+    name: "Narrating comment"
+    regex: '//\s*(Create|Creates|Initialize|Initialise|Set|Sets|Get|Gets|Call|Calls|Return|Returns|Loop|Iterate|Check if|Increment|Define|Declare|Import|Update the|Add the)\b'
+    match_kinds: [comment]
+    message: "Comments explain why, not what (C-15)."
+    severity: warning
+  commented_out_code:
+    name: "Commented-out code"
+    regex: '^[ \t]*//[ \t]*(let |var |func |return |import |guard |if [^\n]*\{|for [^\n]* in |\}[ \t]*$|\w+\.\w+\([^\n]*\)[ \t]*$)'
+    message: "Delete dead code; git remembers it (C-15)."
+    severity: warning
+
+  # C-16
+  ai_placeholder_text:
+    name: "Placeholder / AI artifact text"
+    regex: '(?i)(for simplicity|in a real (app|implementation|world)|you (would|might|could) (want|need) to|as an ai|placeholder implementation|implement (this|me) later|TODO:\s*implement|here''s (the|a|an) )'
+    message: "Ship real code or open an issue (C-16)."
+    severity: error
+  todo_needs_issue:
+    name: "TODO needs issue"
+    regex: '\b(TODO|FIXME|HACK|XXX)(?!\(#\d+\))'
+    match_kinds: [comment]
+    message: "Write TODO(#123): and link an issue (C-16)."
+    severity: error
+
+  # C-17
+  no_any_view:
+    name: "No AnyView"
+    regex: '\bAnyView\('
+    message: "Use @ViewBuilder or generics (C-17)."
+    severity: warning
+
+  # A-02 / A-04 / D-01
+  no_persistence_in_features:
+    name: "No persistence in features"
+    regex: '(import SwiftData|@Query\b|ModelContext|modelContext)'
+    included: '/Packages/Features/'
+    message: "Go through a repository in Data/Persistence (A-04)."
+    severity: error
+  no_hard_delete_in_features:
+    name: "No hard delete in features"
+    regex: '\.delete\('
+    included: '/Packages/Features/'
+    message: "User-facing deletes are soft deletes via the repository (D-01)."
+    severity: error
+
+  # A-05 / S-06
+  healthkit_boundary:
+    name: "HealthKit boundary"
+    regex: 'import HealthKit'
+    excluded: '/Packages/Data/Health/'
+    message: "HealthKit is only imported in Data/Health (A-05, S-06)."
+    severity: error
+  supabase_boundary:
+    name: "Supabase boundary"
+    regex: 'import (Supabase|PostgREST|Auth|Realtime|Storage|Functions)\b'
+    excluded: '/Packages/Data/Sync/'
+    message: "Supabase is only imported in Data/Sync (A-05)."
+    severity: error
+
+  # S-03
+  no_service_role:
+    name: "No service_role key"
+    regex: '(?i)service_?role'
+    message: "Privileged keys never ship in the client (S-03)."
+    severity: error
+
+  # S-04
+  no_token_in_defaults:
+    name: "No secrets in UserDefaults"
+    regex: '(?i)(UserDefaults|@AppStorage)[^\n]*(token|secret|password|session|refresh|jwt|apikey|api_key)'
+    message: "Store credentials in the Keychain (S-04)."
+    severity: error
