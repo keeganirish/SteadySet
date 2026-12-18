@@ -20,7 +20,4 @@ public protocol WorkoutStore: Sendable {
 
     /// Saves a workout and its sets in one transaction, so a crash leaves all or none (D-03).
     func save(_ workout: Workout, sets: [WorkoutSet]) async throws
-
-    /// Saves one set, as when it's checked off or edited.
-    func save(_ set: WorkoutSet) async throws
 }

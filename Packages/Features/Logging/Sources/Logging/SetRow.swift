@@ -100,9 +100,6 @@ struct SetRow: View {
 }
 
 private struct CheckButton: View {
-    private static let doneKey: LocalizedStringKey = "log.set.done"
-    private static let notDoneKey: LocalizedStringKey = "log.set.notDone"
-
     let isCompleted: Bool
     let number: Int
     let action: () -> Void
