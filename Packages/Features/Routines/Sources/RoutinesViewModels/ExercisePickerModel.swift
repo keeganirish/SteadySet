@@ -16,7 +16,7 @@ public struct ExerciseSection: Identifiable, Sendable {
 /// Finds an exercise by name, muscle and equipment, or creates the person's own.
 @MainActor
 @Observable
-public final class ExercisePickerModel {
+public final class ExercisePickerModel: Identifiable {
     /// Search text; matches anywhere in the name, ignoring case and accents.
     public var query = ""
     /// Shows only exercises needing this equipment, when set.
