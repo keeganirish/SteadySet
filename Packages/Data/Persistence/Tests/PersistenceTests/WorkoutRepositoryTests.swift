@@ -100,4 +100,37 @@ final class WorkoutRepositoryTests {
 
         #expect(try await repository.unfinishedWorkout() == nil)
     }
+
+    @Test("History lists finished workouts newest first and leaves out deleted ones")
+    func finishedWorkoutsNewestFirst() async throws {
+        let later = start.addingTimeInterval(3_600)
+        let older = Workout(id: StoreFixture.id(40), startedAt: start, endedAt: later, revision: clock.tick(now: start))
+        let newer = Workout(id: StoreFixture.id(41), startedAt: later, endedAt: later, revision: clock.tick(now: start))
+        var deleted = Workout(
+            id: StoreFixture.id(42),
+            startedAt: later,
+            endedAt: later,
+            revision: clock.tick(now: start)
+        )
+        deleted.deletedAt = later
+        for workout in [older, newer, deleted, workout()] {
+            try await repository.save(workout, sets: [])
+        }
+
+        let history = try await repository.finishedWorkouts()
+
+        #expect(history.map(\.id) == [newer.id, older.id])
+    }
+
+    @Test("Sets of a deleted workout don't count towards an exercise's history")
+    func deletedWorkoutHidesSets() async throws {
+        var deleted = workout(endedAt: start)
+        try await repository.save(deleted, sets: [try set(1, position: 0)])
+
+        deleted.deletedAt = start
+        deleted.revision = clock.tick(now: start)
+        try await repository.save(deleted, sets: [])
+
+        #expect(try await repository.sets(ofExercise: StoreFixture.exerciseID).isEmpty)
+    }
 }
