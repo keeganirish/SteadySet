@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Enforces per-target line coverage from an .xcresult bundle (T-09, A-06).
-# Usage: check-coverage.sh <path.xcresult>
+# Enforces per-target line coverage (T-09, A-06) from an Xcode .xcresult bundle or a
+# SwiftPM coverage export (`swift test --enable-code-coverage --show-codecov-path`).
+# Usage: check-coverage.sh <path.xcresult | codecov.json>
 set -euo pipefail
-result="${1:?usage: check-coverage.sh <path.xcresult>}"
+result="${1:?usage: check-coverage.sh <path.xcresult | codecov.json>}"
 
 # target-name regex => minimum line coverage (0-1). First match wins.
 readonly GATES=(
@@ -11,7 +12,24 @@ readonly GATES=(
   'ViewModels?$=0.70'
 )
 
-report="$(xcrun xccov view --report --json "$result")"
+# Prints one "target<TAB>coverage" line per target.
+target_coverage() {
+  if [[ "$result" == *.xcresult ]]; then
+    xcrun xccov view --report --json "$result" | jq -r '.targets[] | [.name, .lineCoverage] | @tsv'
+    return
+  fi
+  # SwiftPM reports files, not targets; a target is the folder under Sources/.
+  jq -r '
+    [.data[0].files[]
+      | select(.filename | test("/\\.build/") | not)
+      | (.filename | capture("/Sources/(?<target>[^/]+)/")?) as $match
+      | select($match != null)
+      | {target: $match.target, count: .summary.lines.count, covered: .summary.lines.covered}]
+    | group_by(.target)[]
+    | [.[0].target, ((map(.covered) | add) / (map(.count) | add))]
+    | @tsv' "$result"
+}
+
 status=0
 while IFS=$'\t' read -r name coverage; do
   for gate in "${GATES[@]}"; do
@@ -27,5 +45,5 @@ while IFS=$'\t' read -r name coverage; do
       break
     fi
   done
-done < <(jq -r '.targets[] | [.name, .lineCoverage] | @tsv' <<<"$report")
+done < <(target_coverage)
 exit "$status"

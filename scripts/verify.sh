@@ -7,6 +7,11 @@ source ci.env
 swift format lint --strict --recursive --configuration .swift-format App Packages
 swiftlint lint --quiet
 scripts/check-rls.sh
+scripts/test-packages.sh
+
+if [[ ! -f "$XCODE_PROJECT/project.pbxproj" ]]; then
+  exit 0
+fi
 
 readonly RESULT=build/verify.xcresult
 rm -rf "$RESULT"
