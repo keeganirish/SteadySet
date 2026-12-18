@@ -156,6 +156,22 @@ These apply to Claude and any other coding agent working in this repository. `CL
 | AI-06 | Never weaken a guardrail to get green: no disabling lint rules, skipping tests, lowering coverage, or `// swiftlint:disable` without a reason and reviewer approval. |
 | AI-07 | Commit in small Conventional Commits as you go, not one commit at the end. |
 | AI-08 | Before opening a PR, self-review the diff against the PR checklist and remove anything a human reviewer would call AI-ish (C-15, C-16, M-02). |
+| AI-09 | Run every piece of prose (docs, commit messages, PR descriptions, comments, UI copy) through the humanizer skill before committing it, and check it against section 8. |
+| AI-10 | Use the apple-design skill when designing or changing UI. |
+
+## 8. Writing (W)
+
+Applies to documentation, ADRs, commit messages, PR and issue text, code comments, UI copy
+and marketing material.
+
+| ID | Rule | Guardrail |
+|---|---|---|
+| W-01 | Professional, direct and concise. Lead with the fact or decision; every sentence carries information. No preamble, filler or sales language. | Review |
+| W-02 | Informational over personal. Describe the product, code or decision, not the author or how the text was produced. | Review |
+| W-03 | No emojis or decorative symbols. Symbols with a meaning (`≤`, `×`, `→` in a diagram) are fine. | Review |
+| W-04 | State only what was verified. Label estimates and unverified claims as such (AI-02). | Review |
+| W-05 | UI copy follows the writing guidance in Apple's Human Interface Guidelines and the existing String Catalog style: title case for titles and buttons, sentence case for messages. | Review · C-12 |
+
 
 ## Changing these rules
 
