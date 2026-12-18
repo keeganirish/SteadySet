@@ -6,7 +6,7 @@ import Foundation
 /// Weeks come from the injected calendar, so they start on the person's `firstWeekday`, follow
 /// their time zone and survive DST and year boundaries without any fixed-length arithmetic.
 public struct WeeklyStreak: Sendable {
-    private let calendar: Calendar
+    let calendar: Calendar
 
     /// Uses `calendar` for every day and week boundary.
     public init(calendar: Calendar) {
@@ -42,7 +42,7 @@ public struct WeeklyStreak: Sendable {
     }
 }
 
-private struct WeekIndex {
+struct WeekIndex {
     enum Outcome {
         case met
         case paused
@@ -68,6 +68,10 @@ private struct WeekIndex {
 
     func workoutDays(in week: DateComponents) -> Int {
         workoutDays[week, default: []].count
+    }
+
+    func trained(on day: DateComponents, in week: DateComponents) -> Bool {
+        workoutDays[week, default: []].contains(day)
     }
 
     func target(of week: DateComponents) -> Int {
