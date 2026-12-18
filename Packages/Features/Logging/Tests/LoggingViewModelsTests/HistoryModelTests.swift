@@ -1,0 +1,80 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import LoggingViewModels
+
+@MainActor
+struct HistoryModelTests {
+    private let fixture = LoggingFixture()
+
+    /// Logs and finishes one workout of `routine`, checking off every set, and returns it as stored.
+    private func logWorkout(_ routine: Routine) async throws -> Workout {
+        let log = WorkoutLogModel(dependencies: fixture.dependencies)
+        await log.start(routine)
+        for set in log.setList.sets {
+            await log.toggleCompletion(of: set.id)
+        }
+        await log.finish(updatingRoutine: false)
+        return try #require(await fixture.stores.finishedWorkouts().first)
+    }
+
+    @Test("History lists finished workouts with their routine, exercises and set count")
+    func loads() async throws {
+        let workout = try await logWorkout(try await fixture.routine(sets: 2))
+        let history = HistoryModel(dependencies: fixture.dependencies)
+
+        await history.load()
+
+        let entry = try #require(history.results.first)
+        #expect(entry.id == workout.id)
+        #expect(entry.routineName == "Push")
+        #expect(entry.exerciseNames == [try fixture.bench.name])
+        #expect(entry.setCount == 2)
+    }
+
+    @Test("Search matches routine or exercise names, ignoring case")
+    func searches() async throws {
+        _ = try await logWorkout(try await fixture.routine(sets: 1))
+        let history = HistoryModel(dependencies: fixture.dependencies)
+        await history.load()
+
+        history.query = "push"
+        #expect(history.results.count == 1)
+        history.query = "BENCH"
+        #expect(history.results.count == 1)
+        history.query = "squat"
+        #expect(history.results.isEmpty)
+        #expect(!history.isEmpty)
+    }
+
+    @Test("Deleting hides a workout and undo restores it")
+    func removeAndUndo() async throws {
+        let workout = try await logWorkout(try await fixture.routine(sets: 1))
+        let history = HistoryModel(dependencies: fixture.dependencies)
+        await history.load()
+
+        await history.remove(workout)
+        #expect(history.results.isEmpty)
+        #expect(await fixture.stores.finishedWorkouts().isEmpty)
+
+        await history.undoRemove()
+        #expect(history.results.map(\.id) == [workout.id])
+    }
+
+    @Test("A past workout opened for editing saves corrections without starting a rest")
+    func editsPastWorkout() async throws {
+        let workout = try await logWorkout(try await fixture.routine(sets: 1))
+        let editor = HistoryModel(dependencies: fixture.dependencies).makeEditor()
+        await editor.open(workout)
+        let set = try #require(editor.setList.sets.first)
+
+        await editor.updateReps(of: set.id, to: 12)
+        await editor.toggleCompletion(of: set.id)
+        await editor.toggleCompletion(of: set.id)
+
+        #expect(!editor.isActive)
+        #expect(!editor.rest.isRunning)
+        #expect(await fixture.stores.sets(inWorkout: workout.id).first?.reps == 12)
+    }
+}
