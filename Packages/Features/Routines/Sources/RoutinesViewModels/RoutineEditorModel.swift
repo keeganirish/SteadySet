@@ -16,7 +16,7 @@ public final class RoutineEditorModel: Identifiable {
     public var failure: RoutinesFailure?
 
     private static let defaultSets = 3
-    private static let defaultReps = 8
+    private static let defaultRepRange = 8...12
 
     private let original: Routine?
     private let dependencies: RoutinesDependencies
@@ -54,7 +54,7 @@ public final class RoutineEditorModel: Identifiable {
         ExercisePickerModel(dependencies: dependencies)
     }
 
-    /// Appends `exercise` with three sets of eight, a common starting point the person adjusts.
+    /// Appends `exercise` with three sets of 8 to 12 reps, a common starting point the person adjusts.
     public func add(_ exercise: Exercise) {
         catalog = catalog.adding(exercise)
         entries.append(
@@ -62,7 +62,7 @@ public final class RoutineEditorModel: Identifiable {
                 id: dependencies.makeID(),
                 exerciseID: exercise.id,
                 targetSets: Self.defaultSets,
-                targetReps: Self.defaultReps
+                repRange: Self.defaultRepRange
             )
         )
     }

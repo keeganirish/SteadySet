@@ -27,10 +27,10 @@ struct FinishWorkoutTests {
         #expect(!model.isActive)
         #expect(await fixture.stores.finishedWorkouts().map(\.id) == [workoutID])
         #expect(await fixture.stores.sets(inWorkout: workoutID).map(\.reps) == [7])
-        #expect(await fixture.stores.routines().first?.exercises.first?.targetReps == 5)
+        #expect(await fixture.stores.routines().first?.exercises.first?.targetSets == 2)
     }
 
-    @Test("Save and update routine sets its targets to what was done")
+    @Test("Save and update routine sets its targets to what was done and keeps the rep range")
     func finishUpdatesRoutine() async throws {
         let model = try await loggedOneOfTwoSets()
 
@@ -38,7 +38,7 @@ struct FinishWorkoutTests {
 
         let entry = try #require(await fixture.stores.routines().first?.exercises.first)
         #expect(entry.targetSets == 1)
-        #expect(entry.targetReps == 7)
+        #expect(entry.repRange == 5...8)
     }
 
     @Test("A finish that can't be saved keeps the workout open")
