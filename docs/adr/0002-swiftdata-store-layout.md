@@ -1,0 +1,48 @@
+# 0002. Store data in a versioned SwiftData schema of plain columns
+
+- Status: proposed
+- Date: 2026-12-18
+
+## Context
+
+SwiftData on the device is the source of truth (local-first). The store is shared through an
+App Group with the widgets and Live Activity, must survive every app update without losing a
+set (D-05), and must map cleanly to Supabase rows for sync. SwiftData can persist almost any
+Swift type, including `Codable` structs and enums, but how it encodes them is an implementation
+detail that has changed between OS releases.
+
+The `Data/Persistence` package depends on the local `Domain` package. That is a path
+dependency, not a third-party one, but the dependency check (A-09) asks for an ADR whenever
+a `.package(` line is added, and the decisions below deserve one anyway.
+
+## Decision
+
+- One `VersionedSchema` per shipped schema, starting with `SchemaV1`, and a
+  `SchemaMigrationPlan` from day one. A shipped schema is never edited; a change adds a version,
+  a migration stage and a migration test.
+- Entities are separate `@Model` classes, never the Domain types, and store only plain columns:
+  `UUID`, `String`, `Int`, `Double`, `Date`, `Data`. Enums are stored by raw value, weights as
+  grams, revisions as the sortable HLC text from ADR 0001.
+- Every entity's `id` is `@Attribute(.unique)`, so inserting a record that already exists
+  updates it instead of duplicating it (D-02).
+- A routine's exercises are one JSON column on the routine, matching how they sync (as one
+  record, ADR 0001). Workout sets are their own entity because they sync one by one.
+- No SwiftData relationships. Records refer to each other by ID, as they will on the server, so
+  a sync can arrive in any order without dangling or cascading deletes.
+- CloudKit mirroring is explicitly off (`cloudKitDatabase: .none`).
+
+## Alternatives considered
+
+| Option | Why not |
+|---|---|
+| Mark Domain structs `@Model` | Domain would import SwiftData (breaks A-01), and every Domain change would be a schema change. |
+| Store `Codable` enums and structs directly | Encoding is opaque and has broken across OS versions; raw columns map 1:1 to Postgres. |
+| SwiftData relationships with cascade delete | Hard deletes contradict soft delete (D-01), and sync would have to order inserts by parent. |
+| GRDB or Core Data | GRDB is a dependency for something the OS provides; Core Data is more code for the same store. |
+
+## Consequences
+
+- Mapping between entities and Domain types is explicit code with round-trip tests.
+- Corrupt or unknown stored values surface as a typed error instead of a crash or a silent default.
+- Queries across records (sets of a workout) are by ID predicate, not relationship traversal.
+- SwiftData doesn't exist on Linux, so this package is built and tested only on the macOS runner.
