@@ -1,0 +1,120 @@
+import Domain
+import Foundation
+import Observation
+
+/// The workout in progress. Every change is saved as it happens, so a crash or a killed app
+/// loses at most the field being typed, and ``restore()`` picks up where the person left off.
+@MainActor
+@Observable
+public final class ActiveWorkoutModel {
+    /// The workout being logged; `nil` when none is in progress.
+    public internal(set) var workout: Workout?
+    /// Its live sets, grouped by exercise for display.
+    public internal(set) var setList = SetList([])
+    /// The routine it was started from, if it still exists.
+    public internal(set) var routine: Routine?
+    /// Names, units and rest for each exercise.
+    public internal(set) var catalog = ExerciseCatalog([])
+    /// What was lifted last time, per exercise, shown beside each set.
+    public internal(set) var lastSessions: [UUID: [WorkoutSet]] = [:]
+    /// The rest timer between sets.
+    public let rest: RestTimerModel
+    /// The last error, until the screen shows it and clears it.
+    public var failure: LoggingFailure?
+
+    let dependencies: LoggingDependencies
+
+    /// A model with no workout in progress.
+    public init(dependencies: LoggingDependencies) {
+        self.dependencies = dependencies
+        rest = RestTimerModel(dependencies: dependencies)
+    }
+
+    /// Whether a workout is in progress.
+    public var isActive: Bool { workout != nil }
+
+    /// Reloads an unfinished workout after a relaunch or crash.
+    public func restore() async {
+        do {
+            guard let unfinished = try await dependencies.workouts.unfinishedWorkout() else { return }
+            let sets = try await dependencies.workouts.sets(inWorkout: unfinished.id)
+            try await loadContext(routineID: unfinished.routineID, exerciseIDs: Set(sets.map(\.exerciseID)))
+            setList = SetList(sets)
+            workout = unfinished
+        } catch {
+            failure = .loadFailed
+        }
+    }
+
+    /// Starts a workout from `routine` with every set planned and prefilled from last session.
+    /// Does nothing while another workout is in progress, so one can't silently replace another.
+    public func start(_ routine: Routine) async {
+        guard workout == nil else { return }
+        do {
+            try await loadContext(routineID: routine.id, exerciseIDs: Set(routine.exercises.map(\.exerciseID)))
+        } catch {
+            failure = .loadFailed
+            return
+        }
+        let revision = await dependencies.revisions.next()
+        let started = Workout(
+            id: dependencies.makeID(),
+            routineID: routine.id,
+            gymProfileID: routine.gymProfileID,
+            startedAt: dependencies.now(),
+            revision: revision
+        )
+        let planned = routine.plannedSets(
+            workoutID: started.id,
+            lastSessions: lastSessions,
+            revision: revision,
+            makeID: dependencies.makeID
+        )
+        do {
+            try await dependencies.workouts.save(started, sets: planned)
+        } catch {
+            failure = .saveFailed
+            return
+        }
+        self.routine = routine
+        setList = SetList(planned)
+        workout = started
+    }
+
+    /// The exercise's name, or an empty string if it no longer exists.
+    public func name(of exerciseID: UUID) -> String {
+        catalog[exerciseID]?.name ?? ""
+    }
+
+    /// The unit weights of `exerciseID` are shown and typed in.
+    public func unit(of exerciseID: UUID) -> WeightUnit {
+        catalog[exerciseID]?.weightUnit ?? dependencies.unit
+    }
+
+    /// Last session's set in the same place as `set`, for the inline hint.
+    public func lastTime(for set: WorkoutSet) -> WorkoutSet? {
+        let previous = lastSessions[set.exerciseID, default: []]
+        let index = setList.sets.filter { $0.exerciseID == set.exerciseID }.firstIndex { $0.id == set.id } ?? 0
+        return index < previous.count ? previous[index] : nil
+    }
+
+    func loadContext(routineID: UUID?, exerciseIDs: Set<UUID>) async throws {
+        catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
+        routine = try await dependencies.routines.routines().first { $0.id == routineID }
+        let finished = try await dependencies.workouts.finishedWorkouts()
+        var sessions: [UUID: [WorkoutSet]] = [:]
+        for exerciseID in exerciseIDs {
+            let history = try await dependencies.workouts.sets(ofExercise: exerciseID)
+            sessions[exerciseID] = LastSession.sets(of: exerciseID, in: history, finished: finished)
+        }
+        lastSessions = sessions
+    }
+
+    func reset() {
+        rest.skip()
+        workout = nil
+        routine = nil
+        setList = SetList([])
+        lastSessions = [:]
+    }
+}
