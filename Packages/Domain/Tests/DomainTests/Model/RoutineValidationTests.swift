@@ -1,0 +1,54 @@
+import Domain
+import Foundation
+import Testing
+
+struct RoutineValidationTests {
+    @Test("Exercise names can't be blank or whitespace", arguments: ["", "   ", "\n"])
+    func rejectsBlankExerciseName(name: String) throws {
+        let exercise = Exercise(
+            id: Fixture.id(1),
+            name: name,
+            muscleGroup: .chest,
+            equipment: .barbell,
+            revision: try Fixture.timestamp()
+        )
+
+        #expect(throws: ValidationError(field: .name)) { try exercise.validate() }
+    }
+
+    @Test("Rest longer than an hour is a typo", arguments: [Duration.seconds(-1), .seconds(3_601)])
+    func rejectsUnrealisticRest(rest: Duration) throws {
+        let exercise = Exercise(
+            id: Fixture.id(1),
+            name: "Bench Press",
+            muscleGroup: .chest,
+            equipment: .barbell,
+            defaultRest: rest,
+            revision: try Fixture.timestamp()
+        )
+
+        #expect(throws: ValidationError(field: .rest)) { try exercise.validate() }
+    }
+
+    @Test("A routine is only valid if every exercise in it is")
+    func routineChecksItsExercises() throws {
+        let valid = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 5)
+        var invalid = valid
+        invalid.targetSets = 0
+        let routine = Routine(
+            id: Fixture.id(1),
+            name: "Push",
+            exercises: [valid, invalid],
+            revision: try Fixture.timestamp()
+        )
+
+        #expect(throws: ValidationError(field: .targetSets)) { try routine.validate() }
+    }
+
+    @Test("Rep targets must be achievable")
+    func rejectsZeroRepTarget() {
+        let entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 0)
+
+        #expect(throws: ValidationError(field: .targetReps)) { try entry.validate() }
+    }
+}
