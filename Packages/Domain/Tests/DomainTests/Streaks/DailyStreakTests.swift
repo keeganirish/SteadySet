@@ -88,4 +88,42 @@ struct DailyStreakTests {
 
         #expect(streak.week(containing: now).map(\.status) == [.trained, .rest, .due, .rest, .planned, .rest, .rest])
     }
+
+    /// Trains every day for `days` days from `first`, then counts at the last workout.
+    private func countDaily(days: Int, from first: Date, calendar: Calendar) throws -> Int {
+        let workouts = try (0..<days).map { offset in
+            let ended = try #require(calendar.date(byAdding: .day, value: offset, to: first))
+            return Workout(
+                id: Fixture.id(UInt8(offset + 1)),
+                routineID: Fixture.id(1),
+                startedAt: ended,
+                endedAt: ended,
+                revision: try Fixture.timestamp()
+            )
+        }
+        let last = try #require(workouts.last?.startedAt)
+        let streak = DailyStreak(
+            routines: [try routine(on: Set(Weekday.allCases))],
+            workouts: workouts,
+            calendar: calendar
+        )
+        return streak.count(now: last)
+    }
+
+    @Test("A daily plan counts one per day across the autumn clock change")
+    func countsAcrossDaylightSaving() throws {
+        let newYork = Calendar.gregorian(firstWeekday: 1, timeZone: "America/New_York")
+        // 30 October to 3 November 2026, late evening; clocks fall back on 1 November.
+        let first = try newYork.at(2026, 10, 30, hour: 23, minute: 30)
+
+        #expect(try countDaily(days: 5, from: first, calendar: newYork) == 5)
+    }
+
+    @Test("A daily plan counts one per day across the year end, with weeks starting Monday")
+    func countsAcrossYearEnd() throws {
+        let london = Calendar.gregorian(firstWeekday: 2, timeZone: "Europe/London")
+        let first = try london.at(2026, 12, 29)
+
+        #expect(try countDaily(days: 5, from: first, calendar: london) == 5)
+    }
 }
