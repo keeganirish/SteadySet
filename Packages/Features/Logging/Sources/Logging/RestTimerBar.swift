@@ -40,7 +40,7 @@ struct RestTimerBar: View {
     }
 
     private func countdown(remaining: TimeInterval) -> some View {
-        let total = timer.total.timeInterval
+        let total = timer.total / .seconds(1)
         let progress = total > 0 ? remaining / total : 0
         return HStack(spacing: Spacing.small) {
             ProgressRing(progress: progress)
