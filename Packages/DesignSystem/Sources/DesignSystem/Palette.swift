@@ -22,8 +22,6 @@ public enum Palette {
     public static let primaryText = Color(Swatch.primaryText)
     /// Labels, last-session hints and other supporting text.
     public static let secondaryText = Color(Swatch.secondaryText)
-    /// Text and symbols drawn on ``accent``.
-    public static let onAccent = Color(Swatch.onAccent)
 }
 
 extension Color {
