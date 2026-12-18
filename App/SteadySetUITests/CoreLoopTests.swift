@@ -36,6 +36,7 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6 Finish options")
         save.tap()
+        waitUntilGone(app.buttons["log.finish"])
 
         app.tabBars.buttons["Summary"].tap()
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
@@ -65,6 +66,13 @@ final class CoreLoopTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
         app.buttons["routineEditor.save"].tap()
+    }
+
+    /// The workout screen slides away after saving; a tab tapped during that animation is lost.
+    @MainActor
+    private func waitUntilGone(_ element: XCUIElement) {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
     }
 
     /// The first rest asks for notification permission; the alert belongs to SpringBoard.
