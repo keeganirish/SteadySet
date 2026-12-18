@@ -72,7 +72,8 @@ private struct StoredRoutineExercise: Codable {
     var id: UUID
     var exerciseID: UUID
     var targetSets: Int
-    var targetReps: Int
+    var minReps: Int
+    var maxReps: Int
     var targetGrams: Int?
     var restSeconds: Int?
     var supersetGroup: Int?
@@ -103,7 +104,8 @@ private struct StoredRoutineExercise: Codable {
         id = exercise.id
         exerciseID = exercise.exerciseID
         targetSets = exercise.targetSets
-        targetReps = exercise.targetReps
+        minReps = exercise.repRange.lowerBound
+        maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
         restSeconds = exercise.rest?.wholeSeconds
         supersetGroup = exercise.supersetGroup
@@ -118,11 +120,13 @@ private struct StoredRoutineExercise: Codable {
     }
 
     private func domainValue(routine: UUID) throws(PersistenceError) -> RoutineExercise {
-        RoutineExercise(
+        // Forming a range from inverted bounds traps, so a damaged row is reported instead.
+        guard minReps <= maxReps else { throw .corruptRecord(id: routine) }
+        return RoutineExercise(
             id: id,
             exerciseID: exerciseID,
             targetSets: targetSets,
-            targetReps: targetReps,
+            repRange: minReps...maxReps,
             targetWeight: try targetGrams.map { grams throws(PersistenceError) in
                 try Column.weight(grams, record: routine)
             },

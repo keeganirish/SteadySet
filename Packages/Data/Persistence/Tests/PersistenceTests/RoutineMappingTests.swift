@@ -61,7 +61,7 @@ struct RoutineMappingTests {
                     id: StoreFixture.id(11),
                     exerciseID: StoreFixture.exerciseID,
                     targetSets: 3,
-                    targetReps: 5,
+                    repRange: 3...5,
                     targetWeight: Weight(grams: 102_058),
                     rest: .seconds(180),
                     supersetGroup: 1,
@@ -71,7 +71,7 @@ struct RoutineMappingTests {
                     id: StoreFixture.id(12),
                     exerciseID: StoreFixture.exerciseID,
                     targetSets: 2,
-                    targetReps: 12
+                    repRange: 10...15
                 ),
             ],
             weekdays: [.sunday, .thursday, .saturday],
@@ -87,7 +87,7 @@ struct RoutineMappingTests {
             id: StoreFixture.id(11),
             exerciseID: StoreFixture.exerciseID,
             targetSets: 3,
-            targetReps: 5
+            repRange: 5...8
         )
         let routine = Routine(id: StoreFixture.id(10), name: "Pull", exercises: [exercise], revision: try revision())
 
@@ -100,6 +100,22 @@ struct RoutineMappingTests {
             id: StoreFixture.id(10),
             name: "Legs",
             exercises: Data("{".utf8),
+            revision: StoreFixture.revision
+        )
+
+        #expect(throws: PersistenceError.corruptRecord(id: StoreFixture.id(10))) { try entity.domainValue() }
+    }
+
+    @Test("A stored rep range whose bottom is above its top is reported as corruption")
+    func invertedRepRange() {
+        let exercises = """
+            [{"exerciseID":"\(StoreFixture.exerciseID)","id":"\(StoreFixture.id(11))",\
+            "maxReps":5,"minReps":8,"targetSets":3}]
+            """
+        let entity = RoutineEntity(
+            id: StoreFixture.id(10),
+            name: "Legs",
+            exercises: Data(exercises.utf8),
             revision: StoreFixture.revision
         )
 
