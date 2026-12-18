@@ -15,6 +15,9 @@ enum SchemaV1: VersionedSchema {
             RoutineEntity.self,
             WorkoutEntity.self,
             WorkoutSetEntity.self,
+            BodyMetricEntity.self,
+            GymProfileEntity.self,
+            UserProfileEntity.self,
         ]
     }
 
@@ -97,6 +100,59 @@ enum SchemaV1: VersionedSchema {
             self.kind = kind
             self.reps = 0
             self.grams = 0
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class BodyMetricEntity {
+        @Attribute(.unique) var id: UUID
+        /// `bodyWeight`, or the ``BodySite`` raw value for a circumference.
+        var kind: String
+        /// Grams for body weight, millimetres for a circumference.
+        var value: Int
+        var measuredAt: Date
+        var deletedAt: Date?
+        var revision: String
+
+        init(id: UUID, kind: String, value: Int, measuredAt: Date, revision: String) {
+            self.id = id
+            self.kind = kind
+            self.value = value
+            self.measuredAt = measuredAt
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class GymProfileEntity {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        /// Raw values, sorted so equal sets store identically.
+        var equipment: [String]
+        var deletedAt: Date?
+        var revision: String
+
+        init(id: UUID, name: String, equipment: [String], revision: String) {
+            self.id = id
+            self.name = name
+            self.equipment = equipment
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class UserProfileEntity {
+        @Attribute(.unique) var id: UUID
+        var weightUnit: String
+        var weeklyTarget: Int
+        var activeGymProfileID: UUID?
+        var revision: String
+
+        init(id: UUID, weightUnit: String, weeklyTarget: Int, revision: String) {
+            self.id = id
+            self.weightUnit = weightUnit
+            self.weeklyTarget = weeklyTarget
             self.revision = revision
         }
     }
