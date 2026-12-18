@@ -5,6 +5,17 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+packages:
+  Domain:
+    path: Packages/Domain
+  DesignSystem:
+    path: Packages/DesignSystem
+  Persistence:
+    path: Packages/Data/Persistence
+  Routines:
+    path: Packages/Features/Routines
+  Logging:
+    path: Packages/Features/Logging
 targets:
   SteadySet:
     type: application
@@ -14,6 +25,12 @@ targets:
     configFiles:
       Debug: App/Config/SteadySet.xcconfig
       Release: App/Config/SteadySet.xcconfig
+    dependencies:
+      - package: Domain
+      - package: DesignSystem
+      - package: Persistence
+      - package: Routines
+      - package: Logging
   SteadySetUITests:
     type: bundle.ui-testing
     platform: iOS
