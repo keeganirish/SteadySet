@@ -18,6 +18,7 @@ struct RoutineEditorView: View {
                     }
                     .accessibilityIdentifier("routineEditor.name")
                 }
+                schedule
                 exercises
             }
             .tint(Palette.accent)
@@ -33,6 +34,16 @@ struct RoutineEditorView: View {
 
     private var title: Text {
         model.isNew ? Text("routineEditor.newTitle", bundle: .module) : Text("routineEditor.editTitle", bundle: .module)
+    }
+
+    private var schedule: some View {
+        Section {
+            WeekdayPicker(selection: model.weekdays) { model.toggle($0) }
+        } header: {
+            Text("routineEditor.schedule", bundle: .module)
+        } footer: {
+            Text("routineEditor.schedule.footer", bundle: .module)
+        }
     }
 
     private var exercises: some View {

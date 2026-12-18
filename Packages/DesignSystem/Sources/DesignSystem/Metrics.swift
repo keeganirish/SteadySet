@@ -32,6 +32,8 @@ public enum Size {
     public static let valueField: CGFloat = 76
     /// Stroke of a ``ProgressRing``.
     public static let ringStroke: CGFloat = 4
+    /// A day marker in a week row, before Dynamic Type scaling.
+    public static let dayMarker: CGFloat = 28
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
