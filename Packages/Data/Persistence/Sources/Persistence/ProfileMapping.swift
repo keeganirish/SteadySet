@@ -75,6 +75,12 @@ extension UserProfileEntity {
     func update(from profile: UserProfile) {
         weightUnit = profile.weightUnit.rawValue
         activeGymProfileID = profile.activeGymProfileID
+        trainingGoal = profile.training?.goal.rawValue
+        trainingExperience = profile.training?.experience.rawValue
+        trainingTier = profile.training?.tier.rawValue
+        trainingWeekdays = profile.training.map { WeekdayMask.encode($0.weekdays) } ?? 0
+        hasPullUpBar = profile.training?.hasPullUpBar ?? false
+        hasFinishedOnboarding = profile.hasFinishedOnboarding
         revision = profile.revision.encoded
     }
 
@@ -83,7 +89,22 @@ extension UserProfileEntity {
             id: id,
             weightUnit: try Column.decode(weightUnit, as: WeightUnit.self, record: id),
             activeGymProfileID: activeGymProfileID,
+            training: try training(),
+            hasFinishedOnboarding: hasFinishedOnboarding,
             revision: try Column.revision(revision, record: id)
+        )
+    }
+
+    /// The goal column marks a stored answer set; a missing experience or tier beside it is
+    /// corruption, not a skipped answer.
+    private func training() throws(PersistenceError) -> TrainingProfile? {
+        guard let trainingGoal else { return nil }
+        return TrainingProfile(
+            goal: try Column.decode(trainingGoal, as: TrainingGoal.self, record: id),
+            experience: try Column.decode(trainingExperience ?? "", as: TrainingExperience.self, record: id),
+            weekdays: WeekdayMask.decode(trainingWeekdays),
+            tier: try Column.decode(trainingTier ?? "", as: EquipmentTier.self, record: id),
+            hasPullUpBar: hasPullUpBar
         )
     }
 }
