@@ -1,0 +1,105 @@
+import Domain
+import Foundation
+
+/// An in-memory stand-in for the SwiftData repositories, for feature tests on any platform.
+///
+/// It keeps the contract every real store guarantees: validate before saving, skip stale
+/// revisions, and hide soft-deleted records. Call ``setFailsWrites(_:)`` to exercise error paths.
+public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
+    /// Thrown by every write while ``failsWrites`` is on.
+    public struct WriteFailure: Error {}
+
+    private var storedExercises: [UUID: Exercise] = [:]
+    private var storedRoutines: [UUID: Routine] = [:]
+    private var storedWorkouts: [UUID: Workout] = [:]
+    private var storedSets: [UUID: WorkoutSet] = [:]
+
+    private var failsWrites = false
+
+    /// An empty store.
+    public init() {}
+
+    /// Turns write failures on or off.
+    public func setFailsWrites(_ fails: Bool) {
+        failsWrites = fails
+    }
+
+    /// Every set ever saved, including deleted ones, to check what reached storage.
+    public func allSets() -> [WorkoutSet] {
+        Array(storedSets.values)
+    }
+
+    /// Every workout ever saved, including deleted and unfinished ones.
+    public func allWorkouts() -> [Workout] {
+        Array(storedWorkouts.values)
+    }
+
+    /// Live exercises, in no particular order.
+    public func exercises() -> [Exercise] {
+        storedExercises.values.filter { $0.deletedAt == nil }
+    }
+
+    /// Validates and stores, keeping the newer revision.
+    public func save(_ exercise: Exercise) throws {
+        try write(exercise, into: &storedExercises)
+    }
+
+    /// Live routines by name.
+    public func routines() -> [Routine] {
+        storedRoutines.values.filter { $0.deletedAt == nil }.sorted { $0.name < $1.name }
+    }
+
+    /// Validates and stores, keeping the newer revision.
+    public func save(_ routine: Routine) throws {
+        try write(routine, into: &storedRoutines)
+    }
+
+    /// The latest live workout without an end.
+    public func unfinishedWorkout() -> Workout? {
+        storedWorkouts.values.filter { $0.endedAt == nil && $0.deletedAt == nil }.max { $0.startedAt < $1.startedAt }
+    }
+
+    /// Live finished workouts, newest first.
+    public func finishedWorkouts() -> [Workout] {
+        storedWorkouts.values.filter { $0.endedAt != nil && $0.deletedAt == nil }.sorted { $0.startedAt > $1.startedAt }
+    }
+
+    /// Live sets of a workout by position.
+    public func sets(inWorkout workoutID: UUID) -> [WorkoutSet] {
+        storedSets.values.filter { $0.workoutID == workoutID && $0.deletedAt == nil }.sorted {
+            $0.position < $1.position
+        }
+    }
+
+    /// Live sets of an exercise outside deleted workouts.
+    public func sets(ofExercise exerciseID: UUID) -> [WorkoutSet] {
+        storedSets.values.filter {
+            $0.exerciseID == exerciseID && $0.deletedAt == nil && storedWorkouts[$0.workoutID]?.deletedAt == nil
+        }
+    }
+
+    /// Validates everything first, so an invalid set stores nothing.
+    public func save(_ workout: Workout, sets: [WorkoutSet]) throws {
+        guard !failsWrites else { throw WriteFailure() }
+        try workout.validate()
+        try sets.forEach { try $0.validate() }
+        try write(workout, into: &storedWorkouts)
+        for set in sets {
+            try write(set, into: &storedSets)
+        }
+    }
+
+    /// Validates and stores, keeping the newer revision.
+    public func save(_ set: WorkoutSet) throws {
+        try write(set, into: &storedSets)
+    }
+
+    private func write<Record: Identifiable<UUID> & Revisioned & Validatable>(
+        _ record: Record,
+        into records: inout [UUID: Record]
+    ) throws {
+        guard !failsWrites else { throw WriteFailure() }
+        try record.validate()
+        records[record.id] = records[record.id].map { $0.merged(with: record) } ?? record
+    }
+}
