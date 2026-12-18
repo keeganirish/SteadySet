@@ -41,14 +41,18 @@ struct RoutineMappingTests {
         entity.weightUnit = "stone"
         #expect(throws: PersistenceError.corruptRecord(id: StoreFixture.exerciseID)) { try entity.domainValue() }
     }
-    @Test("A routine and its exercises, rules included, survive a round trip")
-    func routineRoundTrips() throws {
-        let rule = ProgressionRule(
+    private func progressionRule() throws -> ProgressionRule {
+        ProgressionRule(
             increaseAfter: 2,
             increment: try #require(Weight(grams: 2_268)),
             deloadAfter: 3,
             deloadPercent: 10
         )
+    }
+
+    @Test("A routine with its schedule and exercises, rules included, survives a round trip")
+    func routineRoundTrips() throws {
+        let rule = try progressionRule()
         let routine = Routine(
             id: StoreFixture.id(10),
             name: "Push",
@@ -70,6 +74,7 @@ struct RoutineMappingTests {
                     targetReps: 12
                 ),
             ],
+            weekdays: [.sunday, .thursday, .saturday],
             revision: try revision()
         )
 
