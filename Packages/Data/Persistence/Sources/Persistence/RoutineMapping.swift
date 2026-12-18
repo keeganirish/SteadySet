@@ -40,6 +40,7 @@ extension RoutineEntity {
     func update(from routine: Routine) throws(PersistenceError) {
         name = routine.name
         exercises = try StoredRoutineExercise.encode(routine.exercises)
+        weekdays = routine.weekdays.reduce(0) { $0 | 1 << ($1.rawValue - 1) }
         gymProfileID = routine.gymProfileID
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
@@ -50,6 +51,7 @@ extension RoutineEntity {
             id: id,
             name: name,
             exercises: try StoredRoutineExercise.decode(exercises, routine: id),
+            weekdays: Set(Weekday.allCases.filter { weekdays & 1 << ($0.rawValue - 1) != 0 }),
             gymProfileID: gymProfileID,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)
