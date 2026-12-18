@@ -40,7 +40,7 @@ extension RoutineEntity {
     func update(from routine: Routine) throws(PersistenceError) {
         name = routine.name
         exercises = try StoredRoutineExercise.encode(routine.exercises)
-        weekdays = routine.weekdays.reduce(0) { $0 | 1 << ($1.rawValue - 1) }
+        weekdays = WeekdayMask.encode(routine.weekdays)
         gymProfileID = routine.gymProfileID
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
@@ -51,7 +51,7 @@ extension RoutineEntity {
             id: id,
             name: name,
             exercises: try StoredRoutineExercise.decode(exercises, routine: id),
-            weekdays: Set(Weekday.allCases.filter { weekdays & 1 << ($0.rawValue - 1) != 0 }),
+            weekdays: WeekdayMask.decode(weekdays),
             gymProfileID: gymProfileID,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)
@@ -141,5 +141,16 @@ private struct StoredRoutineExercise: Codable {
                 )
             }
         )
+    }
+}
+
+/// One bit per weekday, bit 0 for Sunday, so a schedule is a single column on the server too.
+enum WeekdayMask {
+    static func encode(_ days: Set<Weekday>) -> Int {
+        days.reduce(0) { $0 | 1 << ($1.rawValue - 1) }
+    }
+
+    static func decode(_ mask: Int) -> Set<Weekday> {
+        Set(Weekday.allCases.filter { mask & 1 << ($0.rawValue - 1) != 0 })
     }
 }
