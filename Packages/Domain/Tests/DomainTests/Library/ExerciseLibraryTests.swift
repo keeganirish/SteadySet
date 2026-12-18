@@ -62,3 +62,24 @@ struct ExerciseLibraryTests {
         #expect(!ExerciseLibrary.contains(Fixture.id(1)))
     }
 }
+
+struct ExerciseCatalogTests {
+    @Test("Adding a new exercise appends it; adding a known one replaces it in place")
+    func adding() throws {
+        let first = try #require(ExerciseLibrary.exercises.first)
+        var renamed = first
+        renamed.defaultRest = .seconds(60)
+        let custom = Exercise(
+            id: Fixture.id(1),
+            name: "Sled Push",
+            muscleGroup: .quadriceps,
+            equipment: .machine,
+            revision: try Fixture.timestamp()
+        )
+        let catalog = ExerciseCatalog([first])
+
+        #expect(catalog.adding(custom).all == [first, custom])
+        #expect(catalog.adding(renamed).all == [renamed])
+        #expect(catalog.adding(custom)[custom.id] == custom)
+    }
+}
