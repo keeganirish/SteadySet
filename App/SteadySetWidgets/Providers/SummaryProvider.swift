@@ -3,10 +3,11 @@ import OSLog
 import Snapshot
 import WidgetKit
 
-/// One moment of the summary; `nil` before the app has written a snapshot.
+/// One moment of the summary; `summary` is `nil` before the app has written a snapshot.
 struct SummaryEntry: TimelineEntry {
     let date: Date
     let summary: SummarySnapshot.Entry?
+    var activeRoutineID: UUID?
 }
 
 /// Turns the snapshot the app writes (ADR 0005) into a timeline: one entry now and one at each
@@ -21,7 +22,10 @@ struct SummaryProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (SummaryEntry) -> Void) {
         let now = Date()
-        completion(SummaryEntry(date: now, summary: Self.snapshot()?.entry(at: now)))
+        let snapshot = Self.snapshot()
+        completion(
+            SummaryEntry(date: now, summary: snapshot?.entry(at: now), activeRoutineID: snapshot?.activeRoutineID)
+        )
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SummaryEntry>) -> Void) {
@@ -30,8 +34,11 @@ struct SummaryProvider: TimelineProvider {
             completion(Timeline(entries: [SummaryEntry(date: now, summary: nil)], policy: .never))
             return
         }
-        let upcoming = snapshot.entries.filter { $0.date > now }.map { SummaryEntry(date: $0.date, summary: $0) }
-        let entries = [SummaryEntry(date: now, summary: snapshot.entry(at: now))] + upcoming
+        let active = snapshot.activeRoutineID
+        let upcoming = snapshot.entries.filter { $0.date > now }.map {
+            SummaryEntry(date: $0.date, summary: $0, activeRoutineID: active)
+        }
+        let entries = [SummaryEntry(date: now, summary: snapshot.entry(at: now), activeRoutineID: active)] + upcoming
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 
