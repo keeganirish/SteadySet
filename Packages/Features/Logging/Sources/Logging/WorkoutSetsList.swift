@@ -1,0 +1,74 @@
+import DesignSystem
+import Domain
+import LoggingViewModels
+import SwiftUI
+
+/// Every exercise of a workout with its sets, shared by the live workout and history editing.
+struct WorkoutSetsList: View {
+    let model: WorkoutLogModel
+    /// Live workouts show checks, last-session hints and "repeat last set".
+    let isLive: Bool
+    @FocusState private var focus: SetField?
+
+    var body: some View {
+        List {
+            ForEach(model.setList.exercises) { group in
+                section(for: group)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.background)
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton(Text("common.done", bundle: .module)) { focus = nil }
+    }
+
+    private func section(for group: ExerciseSets) -> some View {
+        Section {
+            ForEach(Array(group.sets.enumerated()), id: \.element.id) { index, set in
+                row(for: set, number: index + 1)
+            }
+            .onDelete { offsets in
+                let ids = offsets.map { group.sets[$0].id }
+                Task {
+                    for id in ids { await model.removeSet(id) }
+                }
+            }
+            if isLive {
+                repeatButton(for: group.exerciseID)
+            }
+        } header: {
+            Text(verbatim: model.name(of: group.exerciseID))
+                .font(.headline)
+                .foregroundStyle(Palette.primaryText)
+                .textCase(nil)
+        }
+    }
+
+    private func row(for set: WorkoutSet, number: Int) -> some View {
+        SetRow(
+            number: number,
+            loggedSet: set,
+            unit: model.unit(of: set.exerciseID),
+            lastTime: isLive ? model.lastTime(for: set) : nil,
+            focus: $focus,
+            onWeight: { value in Task { await model.updateWeight(of: set.id, to: value) } },
+            onReps: { reps in Task { await model.updateReps(of: set.id, to: reps) } },
+            onToggle: isLive ? { Task { await model.toggleCompletion(of: set.id) } } : nil
+        )
+    }
+
+    private func repeatButton(for exerciseID: UUID) -> some View {
+        Button {
+            Task { await model.repeatLastSet(of: exerciseID) }
+        } label: {
+            Label {
+                Text("log.repeatLastSet", bundle: .module)
+            } icon: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .frame(minHeight: Size.minimumTapTarget)
+        }
+        .tint(Palette.accent)
+        .accessibilityIdentifier("log.repeatLastSet")
+    }
+}
