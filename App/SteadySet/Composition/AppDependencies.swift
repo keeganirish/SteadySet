@@ -15,6 +15,7 @@ struct AppDependencies {
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
     let widgets: WidgetSnapshots
+    let routineStore: any RoutineStore
 
     /// Opens the store and wires every feature to it.
     static func live() throws -> Self {
@@ -45,7 +46,8 @@ struct AppDependencies {
                 makeID: makeID,
                 unit: .pounds
             ),
-            widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now)
+            widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
+            routineStore: routineStore
         )
     }
 

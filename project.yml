@@ -26,6 +26,7 @@ targets:
     platform: iOS
     sources:
       - path: App/SteadySet
+      - path: App/Shared
     configFiles:
       Debug: App/Config/SteadySet.xcconfig
       Release: App/Config/SteadySet.xcconfig
@@ -43,6 +44,7 @@ targets:
     platform: iOS
     sources:
       - path: App/SteadySetWidgets
+      - path: App/Shared
     configFiles:
       Debug: App/Config/SteadySetWidgets.xcconfig
       Release: App/Config/SteadySetWidgets.xcconfig
