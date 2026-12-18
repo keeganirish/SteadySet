@@ -1,16 +1,20 @@
 import Domain
 import Foundation
+import SwiftData
 import Testing
 
 @testable import Persistence
 
 final class WorkoutRepositoryTests {
     private let start = Date(timeIntervalSince1970: 1_797_000_000)
-    private let repository: WorkoutRepository
+    // A model context doesn't keep its container alive, so the test owns the container and
+    // reaches the store through it.
+    private let container: ModelContainer
+    private var repository: WorkoutRepository { WorkoutRepository(modelContainer: container) }
     private var clock = HybridLogicalClock(node: StoreFixture.id(99))
 
     init() throws {
-        repository = WorkoutRepository(modelContainer: try PersistentStore.makeContainer(at: .inMemory))
+        container = try PersistentStore.makeContainer(at: .inMemory)
     }
 
     private func workout(endedAt: Date? = nil) -> Workout {
