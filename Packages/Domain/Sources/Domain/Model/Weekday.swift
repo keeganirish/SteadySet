@@ -1,0 +1,11 @@
+/// A day of the week, numbered as `Calendar` numbers them (Sunday is 1), so schedules mean the
+/// same thing whichever day a person's week starts on.
+public enum Weekday: Int, CaseIterable, Hashable, Sendable {
+    case sunday = 1
+    case monday
+    case tuesday
+    case wednesday
+    case thursday
+    case friday
+    case saturday
+}
