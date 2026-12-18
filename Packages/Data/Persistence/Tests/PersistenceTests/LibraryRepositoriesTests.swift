@@ -1,0 +1,84 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import Persistence
+
+final class LibraryRepositoriesTests {
+    private let start = Date(timeIntervalSince1970: 1_797_000_000)
+    private let exercises: ExerciseRepository
+    private let routines: RoutineRepository
+    private var clock = HybridLogicalClock(node: StoreFixture.id(99))
+
+    init() throws {
+        let container = try PersistentStore.makeContainer(at: .inMemory)
+        exercises = ExerciseRepository(modelContainer: container)
+        routines = RoutineRepository(modelContainer: container)
+    }
+
+    private func exercise(_ id: UInt8, name: String) -> Exercise {
+        Exercise(
+            id: StoreFixture.id(id),
+            name: name,
+            muscleGroup: .back,
+            equipment: .cable,
+            revision: clock.tick(now: start)
+        )
+    }
+
+    private func routine(_ id: UInt8, name: String) -> Routine {
+        let entry = RoutineExercise(
+            id: StoreFixture.id(id + 1),
+            exerciseID: StoreFixture.exerciseID,
+            targetSets: 3,
+            targetReps: 8
+        )
+        return Routine(id: StoreFixture.id(id), name: name, exercises: [entry], revision: clock.tick(now: start))
+    }
+
+    @Test("A saved exercise comes back, and a soft-deleted one doesn't")
+    func exerciseSoftDelete() async throws {
+        let kept = exercise(1, name: "Cable Row")
+        var removed = exercise(2, name: "Straight-Arm Pulldown")
+        try await exercises.save(kept)
+        try await exercises.save(removed)
+
+        removed.deletedAt = start
+        removed.revision = clock.tick(now: start)
+        try await exercises.save(removed)
+
+        #expect(try await exercises.exercises() == [kept])
+    }
+
+    @Test("An invalid exercise is rejected with the field to fix")
+    func exerciseValidation() async {
+        let blank = exercise(1, name: " ")
+
+        await #expect(throws: PersistenceError.invalid(ValidationError(field: .name))) {
+            try await self.exercises.save(blank)
+        }
+    }
+
+    @Test("Routines come back by name, with their exercises")
+    func routinesByName() async throws {
+        let push = routine(1, name: "Push")
+        let legs = routine(10, name: "Legs")
+        try await routines.save(push)
+        try await routines.save(legs)
+
+        #expect(try await routines.routines() == [legs, push])
+    }
+
+    @Test("An older routine edit never overwrites a newer one")
+    func staleRoutineSkipped() async throws {
+        let original = routine(1, name: "Push")
+        var renamed = original
+        renamed.name = "Push A"
+        renamed.revision = clock.tick(now: start)
+        try await routines.save(renamed)
+
+        try await routines.save(original)
+
+        #expect(try await routines.routines().map(\.name) == ["Push A"])
+    }
+}
