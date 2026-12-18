@@ -52,3 +52,24 @@ struct RoutineValidationTests {
         #expect(throws: ValidationError(field: .targetReps)) { try entry.validate() }
     }
 }
+
+struct RoutineRestTests {
+    private let exercise = Exercise(
+        id: Fixture.id(3),
+        name: "Bench Press",
+        muscleGroup: .chest,
+        equipment: .barbell,
+        defaultRest: .seconds(150),
+        revision: HybridLogicalClock(node: Fixture.id(9)).latest
+    )
+
+    @Test("Rest comes from the routine first, then the exercise, then the app default")
+    func restPrecedence() {
+        var entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 5)
+
+        #expect(entry.rest(for: nil) == RoutineExercise.fallbackRest)
+        #expect(entry.rest(for: exercise) == .seconds(150))
+        entry.rest = .seconds(60)
+        #expect(entry.rest(for: exercise) == .seconds(60))
+    }
+}
