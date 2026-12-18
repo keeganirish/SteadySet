@@ -1,0 +1,3 @@
+# DesignSystem is where token values are defined, so literals are expected here.
+disabled_rules:
+  - no_magic_numbers

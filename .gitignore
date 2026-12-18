@@ -1,0 +1,25 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+*.xcuserstate
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# Secrets (S-05): real values live here, templates are committed as *.example
+Secrets.xcconfig
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# macOS
+.DS_Store
