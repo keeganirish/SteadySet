@@ -51,6 +51,23 @@ struct RoutineEditorModelTests {
         #expect(await fixture.stores.routines().map(\.name) == ["Push A"])
     }
 
+    @Test("Tapping a day adds it to the schedule, tapping again takes it off, and edits keep it")
+    func schedulesWeekdays() async throws {
+        let creator = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
+        creator.name = "Push"
+        creator.add(try fixture.bench)
+        creator.toggle(.monday)
+        creator.toggle(.thursday)
+        creator.toggle(.monday)
+        _ = await creator.save()
+        let saved = try #require(await fixture.stores.routines().first)
+
+        let editor = RoutineEditorModel(editing: saved, dependencies: fixture.dependencies)
+
+        #expect(saved.weekdays == [.thursday])
+        #expect(editor.weekdays == [.thursday])
+    }
+
     @Test("A failed save is reported and nothing is stored")
     func reportsSaveFailure() async throws {
         let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
