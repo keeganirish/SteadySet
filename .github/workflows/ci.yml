@@ -5,9 +5,9 @@
 
 name: CI
 
+# Every PR, not only those into main, so stacked PRs get checked before their base merges.
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
