@@ -37,6 +37,18 @@ targets:
       - package: Logging
       - package: Dashboard
       - package: Snapshot
+      - target: SteadySetWidgets
+  SteadySetWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: App/SteadySetWidgets
+    configFiles:
+      Debug: App/Config/SteadySetWidgets.xcconfig
+      Release: App/Config/SteadySetWidgets.xcconfig
+    dependencies:
+      - package: DesignSystem
+      - package: Snapshot
   SteadySetUITests:
     type: bundle.ui-testing
     platform: iOS
