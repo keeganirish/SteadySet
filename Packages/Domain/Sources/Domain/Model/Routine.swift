@@ -1,0 +1,93 @@
+import Foundation
+
+/// A saved plan the person starts in one tap.
+///
+/// Its exercises sync with it as one record: routines are edited rarely and on one device at a
+/// time, so per-exercise conflict handling would add schema without saving real edits.
+public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
+    /// Stable across devices.
+    public let id: UUID
+    /// Shown on the start screen, widgets and Shortcuts.
+    public var name: String
+    /// In the order they're performed.
+    public var exercises: [RoutineExercise]
+    /// The gym this routine is usually done at, if any.
+    public var gymProfileID: UUID?
+    /// Set when the person deletes it; past workouts keep a link to it.
+    public var deletedAt: Date?
+    /// When this version was written; see ``Revisioned``.
+    public var revision: HybridTimestamp
+
+    /// Creates a routine.
+    public init(
+        id: UUID,
+        name: String,
+        exercises: [RoutineExercise],
+        gymProfileID: UUID? = nil,
+        deletedAt: Date? = nil,
+        revision: HybridTimestamp
+    ) {
+        self.id = id
+        self.name = name
+        self.exercises = exercises
+        self.gymProfileID = gymProfileID
+        self.deletedAt = deletedAt
+        self.revision = revision
+    }
+}
+
+/// One exercise in a routine, with the targets a session is measured against.
+public struct RoutineExercise: Identifiable, Hashable, Sendable {
+    /// Distinguishes the same exercise appearing twice in one routine.
+    public let id: UUID
+    /// The ``Exercise`` performed.
+    public var exerciseID: UUID
+    /// Working sets planned.
+    public var targetSets: Int
+    /// Reps planned for each working set.
+    public var targetReps: Int
+    /// Planned working weight; `nil` until the person first logs it.
+    public var targetWeight: Weight?
+    /// Overrides the exercise's default rest.
+    public var rest: Duration?
+    /// Exercises sharing a group number are done as a superset or circuit.
+    public var supersetGroup: Int?
+
+    /// Creates a routine entry.
+    public init(
+        id: UUID,
+        exerciseID: UUID,
+        targetSets: Int,
+        targetReps: Int,
+        targetWeight: Weight? = nil,
+        rest: Duration? = nil,
+        supersetGroup: Int? = nil
+    ) {
+        self.id = id
+        self.exerciseID = exerciseID
+        self.targetSets = targetSets
+        self.targetReps = targetReps
+        self.targetWeight = targetWeight
+        self.rest = rest
+        self.supersetGroup = supersetGroup
+    }
+}
+
+extension Routine: Validatable {
+    /// Requires a name and valid targets on every exercise.
+    public func validate() throws(ValidationError) {
+        try ValidationError.checkName(name)
+        for exercise in exercises {
+            try exercise.validate()
+        }
+    }
+}
+
+extension RoutineExercise: Validatable {
+    /// Requires realistic set and rep targets and rest.
+    public func validate() throws(ValidationError) {
+        try ValidationError.check(Limits.targetSets.contains(targetSets), .targetSets)
+        try ValidationError.check(Limits.targetReps.contains(targetReps), .targetReps)
+        try ValidationError.checkRest(rest)
+    }
+}
