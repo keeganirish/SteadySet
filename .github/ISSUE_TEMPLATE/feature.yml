@@ -1,0 +1,16 @@
+name: Feature
+description: A change to what the app does
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: User problem, description: "Who needs this and why. Link the spec section." }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: Done when, description: "Checkable acceptance criteria." }
+    validations: { required: true }
+  - type: textarea
+    id: data
+    attributes: { label: Data and privacy impact, description: "New fields stored or synced? Health data? (P-01, S-06)" }
+    validations: { required: true }
