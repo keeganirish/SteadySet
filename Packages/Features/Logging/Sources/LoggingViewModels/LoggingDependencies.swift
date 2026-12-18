@@ -1,0 +1,68 @@
+import Domain
+import Foundation
+
+/// The alerts when a rest ends, kept behind a seam so tests can observe them.
+public protocol RestAlerts: Sendable {
+    /// Arranges an alert at `date` in case the app isn't on screen then.
+    func schedule(at date: Date) async
+    /// Withdraws the scheduled alert, as when rest is skipped or changed.
+    func cancel() async
+    /// Plays the end-of-rest sound while the app is on screen.
+    func play() async
+}
+
+/// What the logging screens need from the app, injected so tests control storage, time and IDs.
+public struct LoggingDependencies: Sendable {
+    /// Where workouts, exercises and routines are kept.
+    public struct Stores: Sendable {
+        let workouts: any WorkoutStore
+        let exercises: any ExerciseStore
+        let routines: any RoutineStore
+
+        /// Collects the stores.
+        public init(workouts: any WorkoutStore, exercises: any ExerciseStore, routines: any RoutineStore) {
+            self.workouts = workouts
+            self.exercises = exercises
+            self.routines = routines
+        }
+    }
+
+    let workouts: any WorkoutStore
+    let exercises: any ExerciseStore
+    let routines: any RoutineStore
+    let revisions: RevisionClock
+    let alerts: any RestAlerts
+    let now: @Sendable () -> Date
+    let makeID: @Sendable () -> UUID
+    let sleep: @Sendable (Duration) async throws -> Void
+    let unit: WeightUnit
+
+    /// Collects the dependencies. `unit` is the person's unit, used unless an exercise overrides it.
+    public init(
+        stores: Stores,
+        revisions: RevisionClock,
+        alerts: any RestAlerts,
+        time: (now: @Sendable () -> Date, sleep: @Sendable (Duration) async throws -> Void),
+        makeID: @escaping @Sendable () -> UUID,
+        unit: WeightUnit
+    ) {
+        workouts = stores.workouts
+        exercises = stores.exercises
+        routines = stores.routines
+        self.revisions = revisions
+        self.alerts = alerts
+        (now, sleep) = time
+        self.makeID = makeID
+        self.unit = unit
+    }
+}
+
+/// What went wrong, for the screen to explain.
+public enum LoggingFailure: Error, Equatable, Sendable {
+    /// The workout or its history couldn't be read.
+    case loadFailed
+    /// A change couldn't be saved; the screen shows the last saved state instead.
+    case saveFailed
+    /// A typed weight or rep count is outside what can be lifted.
+    case invalidValue
+}
