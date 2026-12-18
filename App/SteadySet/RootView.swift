@@ -14,12 +14,15 @@ struct RootView: View {
     @State private var routines: RoutineListModel
     @State private var history: HistoryModel
     @State private var log: WorkoutLogModel
+    @Environment(\.scenePhase) private var scenePhase
+    private let widgets: WidgetSnapshots
 
     init(dependencies: AppDependencies) {
         _summary = State(initialValue: DashboardModel(dependencies: dependencies.dashboard))
         _routines = State(initialValue: RoutineListModel(dependencies: dependencies.routines))
         _history = State(initialValue: HistoryModel(dependencies: dependencies.logging))
         _log = State(initialValue: WorkoutLogModel(dependencies: dependencies.logging))
+        widgets = dependencies.widgets
     }
 
     var body: some View {
@@ -35,10 +38,20 @@ struct RootView: View {
         .fullScreenCover(isPresented: .constant(log.isActive)) {
             WorkoutLogView(model: log)
         }
-        .task { await log.restore() }
+        .task {
+            await log.restore()
+            await widgets.publish()
+        }
         .onChange(of: log.isActive) {
-            // A finished or discarded workout changes the streak and what's due next.
-            Task { await summary.load() }
+            // Starting, finishing or discarding a workout changes the streak and what's due next.
+            Task {
+                await summary.load()
+                await widgets.publish()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Routine edits reach the widgets when the person leaves the app.
+            if phase == .background { Task { await widgets.publish() } }
         }
     }
 
