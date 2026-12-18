@@ -1,8 +1,8 @@
 import Domain
 import Foundation
-import Logging
+import LoggingViewModels
 import Persistence
-import Routines
+import RoutinesViewModels
 import SwiftData
 
 /// The composition root: the one place that creates stores, clocks and IDs and hands them to
