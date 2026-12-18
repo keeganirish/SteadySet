@@ -98,10 +98,7 @@ private struct RoutineEntryRow: View {
                 Text("routineEditor.sets \(entry.targetSets)", bundle: .module)
                     .font(.body.monospacedDigit())
             }
-            Stepper(value: $entry.targetReps, in: RoutineExercise.targetRepsRange) {
-                Text("routineEditor.reps \(entry.targetReps)", bundle: .module)
-                    .font(.body.monospacedDigit())
-            }
+            repRangeSteppers
             Stepper {
                 Text("routineEditor.rest \(rest.formatted(.time(pattern: .minuteSecond)))", bundle: .module)
                     .font(.body.monospacedDigit())
@@ -112,5 +109,35 @@ private struct RoutineEntryRow: View {
             }
         }
         .padding(.vertical, Spacing.xSmall)
+    }
+
+    // Each end's stepper stops at the other end, so the range can never invert.
+    @ViewBuilder private var repRangeSteppers: some View {
+        let limits = RoutineExercise.targetRepsRange
+        let range = entry.repRange
+        Stepper(value: minReps, in: limits.lowerBound...range.upperBound) {
+            Text("routineEditor.minReps \(range.lowerBound)", bundle: .module)
+                .font(.body.monospacedDigit())
+        }
+        Stepper(value: maxReps, in: range.lowerBound...limits.upperBound) {
+            Text("routineEditor.maxReps \(range.upperBound)", bundle: .module)
+                .font(.body.monospacedDigit())
+        }
+    }
+
+    private var minReps: Binding<Int> {
+        Binding {
+            entry.repRange.lowerBound
+        } set: { low in
+            entry.repRange = low...max(low, entry.repRange.upperBound)
+        }
+    }
+
+    private var maxReps: Binding<Int> {
+        Binding {
+            entry.repRange.upperBound
+        } set: { high in
+            entry.repRange = min(high, entry.repRange.lowerBound)...high
+        }
     }
 }
