@@ -22,6 +22,13 @@ public enum ExerciseLibrary {
         exercises.contains { $0.id == id }
     }
 
+    /// Whether `id` names a built-in single-joint lift, such as a curl, which moves up in
+    /// smaller steps than a compound lift. The person's own exercises count as compound.
+    public static func isIsolation(_ id: UUID) -> Bool {
+        guard let index = exercises.firstIndex(where: { $0.id == id }) else { return false }
+        return entries[index].rest == .short
+    }
+
     /// Built-ins with the person's changes applied, followed by their own exercises by name.
     public static func merged(with stored: [Exercise]) -> [Exercise] {
         let storedByID = Dictionary(stored.map { ($0.id, $0) }) { first, _ in first }
@@ -50,7 +57,7 @@ public enum ExerciseLibrary {
         return UUID(uuid: bytes)
     }
 
-    /// Seconds between sets: longer for heavy compound lifts, shorter for isolation work.
+    /// Seconds between sets: longer for heavy compound lifts, short for isolation work.
     private enum Rest: Int64 {
         case heavy = 180
         case standard = 120
