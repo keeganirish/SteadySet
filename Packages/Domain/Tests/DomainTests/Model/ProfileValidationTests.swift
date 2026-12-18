@@ -35,4 +35,30 @@ struct ProfileValidationTests {
 
         #expect(throws: ValidationError(field: .name)) { try gym.validate() }
     }
+
+    @Test("Onboarding answers need at least one training day; skipping onboarding is valid")
+    func requiresTrainingDays() throws {
+        let training = TrainingProfile(
+            goal: .general,
+            experience: .new,
+            weekdays: [],
+            tier: .bodyweight,
+            hasPullUpBar: false
+        )
+        let answered = UserProfile(
+            id: Fixture.id(1),
+            weightUnit: .pounds,
+            training: training,
+            revision: try Fixture.timestamp()
+        )
+        let skipped = UserProfile(
+            id: Fixture.id(1),
+            weightUnit: .pounds,
+            hasFinishedOnboarding: true,
+            revision: try Fixture.timestamp()
+        )
+
+        #expect(throws: ValidationError(field: .trainingDays)) { try answered.validate() }
+        #expect(throws: Never.self) { try skipped.validate() }
+    }
 }

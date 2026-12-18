@@ -10,6 +10,15 @@ public protocol ExerciseStore: Sendable {
     func save(_ exercise: Exercise) async throws
 }
 
+/// Reads and writes the person's profile, with the same guarantees as ``ExerciseStore``.
+public protocol ProfileStore: Sendable {
+    /// The profile, or nil before the first save.
+    func profile() async throws -> UserProfile?
+
+    /// Saves a new or changed profile.
+    func save(_ profile: UserProfile) async throws
+}
+
 /// Reads and writes routines, with the same guarantees as ``ExerciseStore``.
 public protocol RoutineStore: Sendable {
     /// Every live routine.
