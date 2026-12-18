@@ -4,6 +4,9 @@ typealias ExerciseEntity = SchemaV1.ExerciseEntity
 typealias RoutineEntity = SchemaV1.RoutineEntity
 typealias WorkoutEntity = SchemaV1.WorkoutEntity
 typealias WorkoutSetEntity = SchemaV1.WorkoutSetEntity
+typealias BodyMetricEntity = SchemaV1.BodyMetricEntity
+typealias GymProfileEntity = SchemaV1.GymProfileEntity
+typealias UserProfileEntity = SchemaV1.UserProfileEntity
 
 enum MigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
