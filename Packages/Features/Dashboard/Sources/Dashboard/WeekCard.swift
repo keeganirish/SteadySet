@@ -22,7 +22,7 @@ struct WeekCard: View {
     }
 }
 
-/// A weekday letter over a marker whose shape, not only its colour, says what the day came to.
+/// A weekday letter over a marker for what the day came to.
 private struct DayColumn: View {
     let day: Date
     let status: PlanDay
@@ -33,7 +33,7 @@ private struct DayColumn: View {
             Text(day, format: .dateTime.weekday(.narrow))
                 .font(.caption2)
                 .foregroundStyle(Palette.secondaryText)
-            marker
+            DayMarker(kind)
                 .frame(width: markerSize, height: markerSize)
         }
         .frame(maxWidth: .infinity)
@@ -41,23 +41,13 @@ private struct DayColumn: View {
         .accessibilityLabel(label)
     }
 
-    @ViewBuilder private var marker: some View {
+    private var kind: DayMarker.Kind {
         switch status {
-        case .trained:
-            Circle().fill(Palette.accent)
-        case .due:
-            Circle().strokeBorder(Palette.accent, lineWidth: Size.ringStroke)
-        case .planned:
-            Circle().strokeBorder(Palette.secondaryText)
-        case .missed:
-            Image(systemName: "xmark")
-                .accessibilityHidden(true)
-                .font(.caption2.bold())
-                .foregroundStyle(Palette.secondaryText)
-        case .rest:
-            Circle()
-                .fill(Palette.secondaryText)
-                .frame(width: Spacing.xSmall, height: Spacing.xSmall)
+        case .trained: .done
+        case .due: .due
+        case .planned: .planned
+        case .missed: .missed
+        case .rest: .rest
         }
     }
 

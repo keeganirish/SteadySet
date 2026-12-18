@@ -41,6 +41,8 @@ public enum Size {
     public static let ringStroke: CGFloat = 4
     /// A day marker in a week row, before Dynamic Type scaling.
     public static let dayMarker: CGFloat = 28
+    /// A day marker on a Lock Screen widget, where space is tight.
+    public static let compactDayMarker: CGFloat = 12
     /// The streak ring on the summary screen, before Dynamic Type scaling.
     public static let streakRing: CGFloat = 64
 }
