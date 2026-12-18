@@ -10,13 +10,13 @@ struct RoutineUpdateTests {
             id: Fixture.id(30),
             name: "Push",
             exercises: [
-                RoutineExercise(id: Fixture.id(31), exerciseID: SessionFixture.bench, targetSets: 3, targetReps: 5)
+                RoutineExercise(id: Fixture.id(31), exerciseID: SessionFixture.bench, targetSets: 3, repRange: 5...8)
             ],
             revision: try Fixture.timestamp()
         )
     }
 
-    @Test("Targets become the set count, heaviest weight and best reps at that weight")
+    @Test("Targets become the set count and heaviest weight; the rep range stays as planned")
     mutating func adoptsPerformance() throws {
         let sets = [
             try fixture.set(SessionFixture.bench, position: 0, reps: 8, pounds: 135),
@@ -29,7 +29,7 @@ struct RoutineUpdateTests {
 
         let entry = try #require(updated.exercises.first)
         #expect(entry.targetSets == 3)
-        #expect(entry.targetReps == 6)
+        #expect(entry.repRange == 5...8)
         #expect(entry.targetWeight == sets[1].weight)
         #expect(updated.revision == (try SessionFixture.later()))
     }
@@ -43,16 +43,16 @@ struct RoutineUpdateTests {
 
         #expect(updated.exercises.first == original.exercises.first)
         #expect(updated.exercises.last?.exerciseID == SessionFixture.row)
-        #expect(updated.exercises.last?.targetReps == 10)
+        #expect(updated.exercises.last?.repRange == 10...10)
     }
 
-    @Test("Zero-rep sets can't produce a target the routine would reject")
+    @Test("A zero-rep set added mid-workout can't produce a range the routine would reject")
     mutating func clampsToLimits() throws {
-        let sets = [try fixture.set(SessionFixture.bench, position: 0, reps: 0, pounds: 225)]
+        let sets = [try fixture.set(SessionFixture.row, position: 0, reps: 0, pounds: 225)]
 
         let updated = try routine().updated(toMatch: sets, revision: try SessionFixture.later()) { fixture.makeID() }
 
         try updated.validate()
-        #expect(updated.exercises.first?.targetReps == 1)
+        #expect(updated.exercises.last?.repRange == 1...1)
     }
 }

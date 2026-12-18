@@ -33,25 +33,42 @@ extension ProgressionRule {
     ///
     /// Only sessions at or above the current target count, so the sessions that earned the last
     /// increase can't earn another. A session succeeds when it has at least the target number of
-    /// working sets and every one reaches the target reps. Sessions with no checked-off working
-    /// sets, such as a skipped exercise, are ignored rather than counted as misses.
+    /// working sets and every one reaches the top of the rep range, and misses when any set falls
+    /// below the bottom; anything between is progress at this weight. Sessions with no checked-off
+    /// working sets, such as a skipped exercise, are ignored rather than counted as misses.
     public func suggestion(for target: RoutineExercise, sessions: [[WorkoutSet]]) -> ProgressionSuggestion? {
         guard let weight = target.targetWeight else { return nil }
         let outcomes = sessions.lazy
             .map { $0.filter { $0.kind == .working && $0.completedAt != nil && $0.deletedAt == nil } }
             .filter { !$0.isEmpty }
             .prefix { $0.allSatisfy { $0.weight >= weight } }
-            .map { $0.count >= target.targetSets && $0.allSatisfy { $0.reps >= target.targetReps } }
+            .map { Outcome(of: $0, against: target) }
         guard let latest = outcomes.first else { return .hold(at: weight) }
         let run = outcomes.prefix { $0 == latest }.count
 
-        if latest, run >= increaseAfter, let raised = Weight(grams: weight.grams + increment.grams) {
+        if latest == .topOfRange, run >= increaseAfter, let raised = Weight(grams: weight.grams + increment.grams) {
             return .increase(to: raised)
         }
-        if !latest, run >= deloadAfter {
+        if latest == .belowRange, run >= deloadAfter {
             return .deload(to: deloaded(weight))
         }
         return .hold(at: weight)
+    }
+
+    private enum Outcome {
+        case topOfRange, withinRange, belowRange
+
+        init(of working: [WorkoutSet], against target: RoutineExercise) {
+            if working.contains(where: { $0.reps < target.repRange.lowerBound }) {
+                self = .belowRange
+            } else if working.count >= target.targetSets,
+                working.allSatisfy({ $0.reps >= target.repRange.upperBound })
+            {
+                self = .topOfRange
+            } else {
+                self = .withinRange
+            }
+        }
     }
 
     /// Drops by `deloadPercent`, then rounds to the nearest `increment` so the bar is loadable.
