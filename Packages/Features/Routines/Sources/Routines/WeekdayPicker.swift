@@ -7,6 +7,8 @@ struct WeekdayPicker: View {
     let selection: Set<Weekday>
     let onToggle: (Weekday) -> Void
     @Environment(\.calendar) private var calendar
+    // Scales with Dynamic Type so the day letter never clips inside its circle.
+    @ScaledMetric(relativeTo: .subheadline) private var circleSize = Size.calendarDay
 
     var body: some View {
         HStack(spacing: Spacing.xxSmall) {
@@ -31,10 +33,11 @@ struct WeekdayPicker: View {
             Text(verbatim: calendar.veryShortStandaloneWeekdaySymbols[index])
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isOn ? Palette.surface : Palette.primaryText)
-                .frame(width: Size.calendarDay, height: Size.calendarDay)
+                .frame(width: circleSize, height: circleSize)
                 .background(Circle().fill(isOn ? Palette.accent : Palette.background))
                 .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
                 .contentShape(Rectangle())
+                .animation(Motion.snappy, value: isOn)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isOn)
