@@ -1,0 +1,139 @@
+import Domain
+import Foundation
+
+extension ExerciseEntity {
+    convenience init(_ exercise: Exercise) {
+        self.init(id: exercise.id, name: exercise.name, muscleGroup: "", equipment: "", revision: "")
+        update(from: exercise)
+    }
+
+    func update(from exercise: Exercise) {
+        name = exercise.name
+        muscleGroup = exercise.muscleGroup.rawValue
+        equipment = exercise.equipment.rawValue
+        weightUnit = exercise.weightUnit?.rawValue
+        defaultRestSeconds = exercise.defaultRest?.wholeSeconds
+        deletedAt = exercise.deletedAt
+        revision = exercise.revision.encoded
+    }
+
+    func domainValue() throws(PersistenceError) -> Exercise {
+        Exercise(
+            id: id,
+            name: name,
+            muscleGroup: try Column.decode(muscleGroup, as: MuscleGroup.self, record: id),
+            equipment: try Column.decode(equipment, as: Equipment.self, record: id),
+            weightUnit: try Column.decodeIfPresent(weightUnit, as: WeightUnit.self, record: id),
+            defaultRest: defaultRestSeconds.map { .seconds($0) },
+            deletedAt: deletedAt,
+            revision: try Column.revision(revision, record: id)
+        )
+    }
+}
+
+extension RoutineEntity {
+    convenience init(_ routine: Routine) throws(PersistenceError) {
+        self.init(id: routine.id, name: routine.name, exercises: Data(), revision: "")
+        try update(from: routine)
+    }
+
+    func update(from routine: Routine) throws(PersistenceError) {
+        name = routine.name
+        exercises = try StoredRoutineExercise.encode(routine.exercises)
+        gymProfileID = routine.gymProfileID
+        deletedAt = routine.deletedAt
+        revision = routine.revision.encoded
+    }
+
+    func domainValue() throws(PersistenceError) -> Routine {
+        Routine(
+            id: id,
+            name: name,
+            exercises: try StoredRoutineExercise.decode(exercises, routine: id),
+            gymProfileID: gymProfileID,
+            deletedAt: deletedAt,
+            revision: try Column.revision(revision, record: id)
+        )
+    }
+}
+
+/// The JSON shape of a routine's exercises. Frozen with `SchemaV1`: renaming a key here would
+/// make every saved routine unreadable, so changes go through a schema migration.
+private struct StoredRoutineExercise: Codable {
+    struct Progression: Codable {
+        var increaseAfter: Int
+        var incrementGrams: Int
+        var deloadAfter: Int
+        var deloadPercent: Int
+    }
+
+    var id: UUID
+    var exerciseID: UUID
+    var targetSets: Int
+    var targetReps: Int
+    var targetGrams: Int?
+    var restSeconds: Int?
+    var supersetGroup: Int?
+    var progression: Progression?
+
+    static func encode(_ exercises: [RoutineExercise]) throws(PersistenceError) -> Data {
+        let encoder = JSONEncoder()
+        // Stable bytes for equal routines, so an unchanged routine never looks edited.
+        encoder.outputFormatting = .sortedKeys
+        do {
+            return try encoder.encode(exercises.map(Self.init))
+        } catch {
+            throw .storeFailed
+        }
+    }
+
+    static func decode(_ data: Data, routine id: UUID) throws(PersistenceError) -> [RoutineExercise] {
+        let stored: [Self]
+        do {
+            stored = try JSONDecoder().decode([Self].self, from: data)
+        } catch {
+            throw .corruptRecord(id: id)
+        }
+        return try stored.map { exercise throws(PersistenceError) in try exercise.domainValue(routine: id) }
+    }
+
+    init(_ exercise: RoutineExercise) {
+        id = exercise.id
+        exerciseID = exercise.exerciseID
+        targetSets = exercise.targetSets
+        targetReps = exercise.targetReps
+        targetGrams = exercise.targetWeight?.grams
+        restSeconds = exercise.rest?.wholeSeconds
+        supersetGroup = exercise.supersetGroup
+        progression = exercise.progression.map {
+            Progression(
+                increaseAfter: $0.increaseAfter,
+                incrementGrams: $0.increment.grams,
+                deloadAfter: $0.deloadAfter,
+                deloadPercent: $0.deloadPercent
+            )
+        }
+    }
+
+    private func domainValue(routine: UUID) throws(PersistenceError) -> RoutineExercise {
+        RoutineExercise(
+            id: id,
+            exerciseID: exerciseID,
+            targetSets: targetSets,
+            targetReps: targetReps,
+            targetWeight: try targetGrams.map { grams throws(PersistenceError) in
+                try Column.weight(grams, record: routine)
+            },
+            rest: restSeconds.map { .seconds($0) },
+            supersetGroup: supersetGroup,
+            progression: try progression.map { rule throws(PersistenceError) in
+                ProgressionRule(
+                    increaseAfter: rule.increaseAfter,
+                    increment: try Column.weight(rule.incrementGrams, record: routine),
+                    deloadAfter: rule.deloadAfter,
+                    deloadPercent: rule.deloadPercent
+                )
+            }
+        )
+    }
+}
