@@ -1,32 +1,33 @@
 # SteadySet
 
-A free, ad-free strength-training tracker for iOS. Fast set logging, weekly streaks and
+A free, ad-free strength-training tracker for iOS: fast set logging, weekly streaks and
 widgets, built offline-first in SwiftUI with Supabase sync.
 
-> **Status: pre-development.** The engineering rules, CI and repository settings are in
-> place; the Xcode project and app code come next. Nothing here is runnable yet.
+Status: in development and not yet on the App Store. Routines, workout logging with a rest
+timer, and workout history are implemented on local storage. Sync, streaks, widgets, Live
+Activities and Health are not built yet.
 
-## Why
+## Purpose
 
-Most lifting apps put the features people want behind a subscription or bury the core
-loop under social feeds and upsells. SteadySet is the opposite bet: every feature you
-actually want, nothing behind a paywall, and logging a set takes a tap or two.
+Most lifting apps put core features behind a subscription or surround the logging screen
+with social feeds and upsells. SteadySet includes every feature lifters use, with nothing
+behind a paywall, and logging a set takes one or two taps.
 
 ## Planned for v1
 
-- **Set logging** built for the gym floor, with a rest timer as a Live Activity on the
+- Set logging designed for use between sets, with the rest timer as a Live Activity on the
   Lock Screen.
-- **Routines** you build once and start in one tap.
-- **Progress**: personal records, estimated one-rep max and volume per exercise.
-- **Weekly streaks**: a thin ring that fills as you hit your weekly target, on the dashboard,
+- Routines built once and started in one tap.
+- Progress: personal records, estimated one-rep max and volume per exercise.
+- Weekly streaks: a thin ring that fills toward the weekly target, shown on the dashboard,
   the widget and the app icon.
-- **Two Home Screen widgets**, including this week's streak.
-- **Reminders** through local notifications; no push server.
-- **Apple Health** integration (such as body weight) that stays on the device and is never synced.
-- **Works offline and signed out.** Sign in only if you want sync across devices.
-- **Your data is yours**: full export, and account deletion that removes it from the server.
+- Two Home Screen widgets, including the current week's streak.
+- Reminders through local notifications, with no push server.
+- Apple Health integration (such as body weight); Health data stays on the device and is never synced.
+- Full use offline and signed out. Signing in is needed only for sync across devices.
+- Full data export, and account deletion that removes the account's data from the server.
 
-Out of scope on purpose: social feeds, progress photos, ads, a paid tier.
+Out of scope: social feeds, progress photos, ads and a paid tier.
 
 ## Stack
 
@@ -53,23 +54,24 @@ App (composition root)
     Data/Health       HealthKit, isolated from Sync
 ```
 
-- **Local-first.** The device is the source of truth; every write lands in SwiftData first
-  and syncs later through a queue that survives app kills and offline stretches.
-- **Conflict handling.** Last-writer-wins per set, ordered by a hybrid logical clock or a
-  server timestamp, never raw device time (the choice gets an ADR). Deletes are soft, and pushes are idempotent upserts keyed on a
-  client-generated UUID, so a retry can never duplicate a set.
-- **Health data cannot leak by construction.** `Data/Sync` has no dependency on
-  `Data/Health`, so nothing read from HealthKit can reach a sync payload.
-- **Feature modules are Swift packages** (Logging, Routines, Progress, Health, Settings) that
-  never import each other or touch SwiftData directly; they go through repositories.
+- Local-first: the device is the source of truth. Every write lands in SwiftData first and
+  syncs later through a queue that survives app termination and offline periods.
+- Conflicts resolve last-writer-wins per record, ordered by a hybrid logical clock rather
+  than raw device time ([ADR 0001](docs/adr/0001-hybrid-logical-clock-for-sync.md)). Deletes
+  are soft, and pushes are idempotent upserts keyed on a client-generated UUID, so a retry
+  cannot duplicate a set.
+- `Data/Sync` has no dependency on `Data/Health`, so nothing read from HealthKit can reach a
+  sync payload.
+- Features are Swift packages (Logging, Routines, Progress, Health, Settings) that never
+  import each other or use SwiftData directly; they go through repositories.
 
 Significant decisions are recorded as ADRs in [`docs/adr/`](docs/adr/).
 
 ## Engineering standards
 
 Priorities, in order: security (protection, privacy, data integrity), maintainability,
-simplicity. The full rulebook is [`ENGINEERING.md`](ENGINEERING.md), and each rule says how
-it's enforced: CI, a git hook or review. Highlights:
+simplicity. The full rulebook is [`ENGINEERING.md`](ENGINEERING.md); each rule states how
+it is enforced (CI, a git hook or review). Main points:
 
 - Small Conventional Commits, PRs under 400 lines, rebase-only merges into a protected `main`.
 - Coverage gates: Domain 90%, Data 75%, view models 70%.
@@ -86,7 +88,7 @@ Workflow, setup and repository settings are in [`CONTRIBUTING.md`](CONTRIBUTING.
 
 ```sh
 scripts/bootstrap.sh   # one-time: install git hooks
-scripts/verify.sh      # same checks as CI (needs the Xcode project)
+scripts/verify.sh      # same checks as CI; the app build and UI tests need macOS
 ```
 
 ## License
