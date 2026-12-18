@@ -57,7 +57,10 @@ jobs:
 
       - name: Branch name (G-03)
         if: github.event_name == 'pull_request'
-        run: bash scripts/check-branch-name.sh "${{ github.head_ref }}"
+        # Branch names are attacker-controlled on fork PRs; pass via env, never inline.
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: bash scripts/check-branch-name.sh "$HEAD_REF"
 
       - name: PR and commit size (G-01, G-04)
         if: github.event_name == 'pull_request'
