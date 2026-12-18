@@ -32,6 +32,14 @@ public final class DashboardModel {
         return dependencies.calendar.dateComponents([.day], from: today, to: day).day
     }
 
+    /// This week's finished workouts against its workout days, for the streak ring. A workout on
+    /// a rest day counts as both, so the ring can fill but never overflow.
+    public var weekProgress: (done: Int, planned: Int) {
+        let done = week.filter { $0.status == .trained }.count
+        let open = week.filter { [.missed, .due, .planned].contains($0.status) }.count
+        return (done, done + open)
+    }
+
     /// Reads finished workouts and routines, then works out everything on the screen.
     public func load() async {
         let workouts: [Workout]

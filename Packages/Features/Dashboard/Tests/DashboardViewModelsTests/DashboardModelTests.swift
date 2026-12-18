@@ -33,6 +33,7 @@ struct DashboardModelTests {
         // Monday done, Tuesday rest; Wednesday is due and doesn't count yet.
         #expect(model.streak == 2)
         #expect(model.week.map(\.status) == [.trained, .rest, .due, .rest, .planned, .rest, .rest])
+        #expect(model.weekProgress == (done: 1, planned: 3))
     }
 
     @Test("A missed day is offered until dismissed, and stays dismissed on reload")
