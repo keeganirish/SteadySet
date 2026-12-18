@@ -18,6 +18,8 @@ packages:
     path: Packages/Features/Logging
   Dashboard:
     path: Packages/Features/Dashboard
+  Snapshot:
+    path: Packages/Data/Snapshot
 targets:
   SteadySet:
     type: application
@@ -34,6 +36,7 @@ targets:
       - package: Routines
       - package: Logging
       - package: Dashboard
+      - package: Snapshot
   SteadySetUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -60,3 +63,4 @@ schemes:
         - package: Routines/RoutinesViewModelsTests
         - package: Logging/LoggingViewModelsTests
         - package: Dashboard/DashboardViewModelsTests
+        - package: Snapshot/SnapshotTests

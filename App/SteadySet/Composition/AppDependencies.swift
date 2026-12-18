@@ -4,6 +4,7 @@ import Foundation
 import LoggingViewModels
 import Persistence
 import RoutinesViewModels
+import Snapshot
 import SwiftData
 
 /// The composition root: the one place that creates stores, clocks and IDs and hands them to
@@ -13,13 +14,12 @@ struct AppDependencies {
     let dashboard: DashboardDependencies
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
+    let widgets: WidgetSnapshots
 
     /// Opens the store and wires every feature to it.
     static func live() throws -> Self {
         let useMemory = ProcessInfo.processInfo.arguments.contains(AppConfig.inMemoryStoreArgument)
-        let container = try PersistentStore.makeContainer(
-            at: useMemory ? .inMemory : .appGroup(identifier: AppConfig.appGroup)
-        )
+        let container = try openStore(inMemory: useMemory)
         let defaults = UserDefaults(suiteName: AppConfig.appGroup) ?? .standard
         let workouts = WorkoutRepository(modelContainer: container)
         let exercises = ExerciseRepository(modelContainer: container)
@@ -44,8 +44,13 @@ struct AppDependencies {
                 time: (now: now, sleep: { try await Task.sleep(for: $0) }),
                 makeID: makeID,
                 unit: .pounds
-            )
+            ),
+            widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now)
         )
+    }
+
+    private static func openStore(inMemory: Bool) throws -> ModelContainer {
+        try PersistentStore.makeContainer(at: inMemory ? .inMemory : .appGroup(identifier: AppConfig.appGroup))
     }
 }
 
@@ -80,6 +85,26 @@ extension DashboardDependencies {
             workouts: workouts,
             routines: routines,
             dismissedMissedDay: StoredMissedDay(defaults: defaults).dismissedDay(),
+            calendar: .autoupdatingCurrent,
+            now: now
+        )
+    }
+}
+
+extension WidgetSnapshots {
+    /// Snapshots in the App Group container. Off for the in-memory store UI tests use, so test
+    /// data never reaches real widgets.
+    static func live(
+        workouts: any WorkoutStore,
+        routines: any RoutineStore,
+        isEnabled: Bool,
+        now: @escaping @Sendable () -> Date
+    ) -> Self {
+        let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppConfig.appGroup)
+        return Self(
+            workouts: workouts,
+            routines: routines,
+            file: isEnabled ? container.map(SnapshotFile.init(directory:)) : nil,
             calendar: .autoupdatingCurrent,
             now: now
         )
