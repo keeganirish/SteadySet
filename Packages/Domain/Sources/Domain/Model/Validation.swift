@@ -14,9 +14,14 @@ public struct ValidationError: Error, Equatable, Sendable {
     /// Every field the domain validates.
     public enum Field: String, Sendable {
         case name
+        case note
         case rest
+        case reps
         case targetSets
         case targetReps
+        case rpe
+        case position
+        case endedAt
     }
 
     /// The offending field.
@@ -31,9 +36,12 @@ public struct ValidationError: Error, Equatable, Sendable {
 /// Limits shared by validation and, via migrations, the server schema.
 enum Limits {
     static let nameLength = 1...100
+    static let noteLength = 0...2_000
     static let restSeconds: ClosedRange<Int64> = 0...3_600
+    static let reps = 0...1_000
     static let targetSets = 1...20
     static let targetReps = 1...100
+    static let rpe = 1.0...10.0
 }
 
 extension ValidationError {
@@ -44,6 +52,10 @@ extension ValidationError {
     static func checkName(_ name: String) throws(Self) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         try check(Limits.nameLength.contains(trimmed.count), .name)
+    }
+
+    static func checkNote(_ note: String?) throws(Self) {
+        try check(Limits.noteLength.contains(note?.count ?? 0), .note)
     }
 
     static func checkRest(_ rest: Duration?) throws(Self) {
