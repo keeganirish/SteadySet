@@ -5,30 +5,6 @@ import Testing
 struct ProfileValidationTests {
     private let measuredAt = Date(timeIntervalSince1970: 1_797_000_000)
 
-    @Test("A weekly target must fit in a week", arguments: [0, 8])
-    func rejectsImpossibleWeeklyTarget(target: Int) throws {
-        let profile = UserProfile(
-            id: Fixture.id(1),
-            weightUnit: .pounds,
-            weeklyTarget: target,
-            revision: try Fixture.timestamp()
-        )
-
-        #expect(throws: ValidationError(field: .weeklyTarget)) { try profile.validate() }
-    }
-
-    @Test("Every target from one to seven is valid", arguments: 1...7)
-    func acceptsWeeklyTargets(target: Int) throws {
-        let profile = UserProfile(
-            id: Fixture.id(1),
-            weightUnit: .pounds,
-            weeklyTarget: target,
-            revision: try Fixture.timestamp()
-        )
-
-        #expect(throws: Never.self) { try profile.validate() }
-    }
-
     @Test("Circumferences must be positive and humanly possible", arguments: [0, 3_001])
     func rejectsImpossibleCircumference(millimetres: Int) throws {
         let metric = BodyMetric(

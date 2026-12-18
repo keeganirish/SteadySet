@@ -9,8 +9,6 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     public let id: UUID
     /// Unit for display and input, unless an exercise overrides it.
     public var weightUnit: WeightUnit
-    /// Workouts per week the streak measures against.
-    public var weeklyTarget: Int
     /// The gym profile applied to new workouts.
     public var activeGymProfileID: UUID?
     /// When this version was written; see ``Revisioned``.
@@ -20,21 +18,12 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     public init(
         id: UUID,
         weightUnit: WeightUnit,
-        weeklyTarget: Int,
         activeGymProfileID: UUID? = nil,
         revision: HybridTimestamp
     ) {
         self.id = id
         self.weightUnit = weightUnit
-        self.weeklyTarget = weeklyTarget
         self.activeGymProfileID = activeGymProfileID
         self.revision = revision
-    }
-}
-
-extension UserProfile: Validatable {
-    /// Requires a weekly target of one to seven workouts, since the streak counts days.
-    public func validate() throws(ValidationError) {
-        try ValidationError.check(Limits.weeklyTarget.contains(weeklyTarget), .weeklyTarget)
     }
 }
