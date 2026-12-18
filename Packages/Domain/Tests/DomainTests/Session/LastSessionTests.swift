@@ -51,7 +51,7 @@ struct LastSessionTests {
             id: Fixture.id(30),
             name: "Push",
             exercises: [
-                RoutineExercise(id: Fixture.id(31), exerciseID: SessionFixture.bench, targetSets: 3, targetReps: 5)
+                RoutineExercise(id: Fixture.id(31), exerciseID: SessionFixture.bench, targetSets: 3, repRange: 5...8)
             ],
             revision: try Fixture.timestamp()
         )
@@ -79,10 +79,10 @@ struct LastSessionTests {
                     id: Fixture.id(31),
                     exerciseID: SessionFixture.row,
                     targetSets: 2,
-                    targetReps: 10,
+                    repRange: 10...12,
                     targetWeight: target
                 ),
-                RoutineExercise(id: Fixture.id(32), exerciseID: SessionFixture.bench, targetSets: 1, targetReps: 12),
+                RoutineExercise(id: Fixture.id(32), exerciseID: SessionFixture.bench, targetSets: 1, repRange: 12...15),
             ],
             revision: try Fixture.timestamp()
         )
