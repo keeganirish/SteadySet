@@ -5,7 +5,7 @@ import Foundation
 ///
 /// It keeps the contract every real store guarantees: validate before saving, skip stale
 /// revisions, and hide soft-deleted records. Call ``setFailsWrites(_:)`` to exercise error paths.
-public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
+public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore, ProfileStore {
     /// Thrown by every write while ``failsWrites`` is on.
     public struct WriteFailure: Error {}
 
@@ -13,6 +13,7 @@ public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
     private var storedRoutines: [UUID: Routine] = [:]
     private var storedWorkouts: [UUID: Workout] = [:]
     private var storedSets: [UUID: WorkoutSet] = [:]
+    private var storedProfiles: [UUID: UserProfile] = [:]
 
     private var failsWrites = false
 
@@ -42,6 +43,16 @@ public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
     /// Validates and stores, keeping the newer revision.
     public func save(_ routine: Routine) throws {
         try write(routine, into: &storedRoutines)
+    }
+
+    /// The one saved profile, if any.
+    public func profile() -> UserProfile? {
+        storedProfiles.values.first
+    }
+
+    /// Validates and stores, keeping the newer revision.
+    public func save(_ profile: UserProfile) throws {
+        try write(profile, into: &storedProfiles)
     }
 
     /// The latest live workout without an end.
