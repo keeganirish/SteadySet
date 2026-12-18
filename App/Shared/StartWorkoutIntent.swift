@@ -21,17 +21,20 @@ struct StartWorkoutIntent: LiveActivityIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         if let id = UUID(uuidString: routineID) {
-            await WorkoutLauncher.start?(id)
+            await WidgetActions.startWorkout?(id)
         }
         return .result()
     }
 }
 
-/// Where the intent hands a routine to the app. The app sets `start` at launch; it stays `nil`
-/// in the widget extension, where the intent never runs.
+/// Where intents hand their work to the app. The app sets these at launch; they stay `nil` in
+/// the widget extension, where these intents never run.
 @MainActor
-enum WorkoutLauncher {
-    static var start: ((UUID) async -> Void)?
+enum WidgetActions {
+    /// Starts a routine's workout.
+    static var startWorkout: (@MainActor (UUID) async -> Void)?
+    /// Ends the current rest.
+    static var skipRest: (@MainActor () async -> Void)?
 }
 
 /// The link a widget opens to bring the app to a routine's workout.

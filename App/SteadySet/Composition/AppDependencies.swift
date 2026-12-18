@@ -41,7 +41,7 @@ struct AppDependencies {
             logging: LoggingDependencies(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
                 revisions: revisions,
-                alerts: NotificationRestAlerts(now: now),
+                alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
                 time: (now: now, sleep: { try await Task.sleep(for: $0) }),
                 makeID: makeID,
                 unit: .pounds
