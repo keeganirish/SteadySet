@@ -8,7 +8,7 @@ import Observation
 /// being typed, and ``restore()`` picks up where the person left off.
 @MainActor
 @Observable
-public final class WorkoutLogModel {
+public final class WorkoutLogModel: Identifiable {
     /// The workout being logged or corrected; `nil` when none is open.
     public internal(set) var workout: Workout?
     /// Its live sets, grouped by exercise for display.
