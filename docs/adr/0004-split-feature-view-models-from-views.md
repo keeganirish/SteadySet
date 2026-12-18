@@ -17,7 +17,8 @@ feature would otherwise write its own.
 ## Decision
 
 Each feature package has two targets: `<Feature>ViewModels` (Foundation, Observation and
-Domain only) and `<Feature>` (SwiftUI views, string catalog, DesignSystem). Tests target the
+Domain only) and `<Feature>` (SwiftUI views and string catalog). Only the view target depends
+on the local `DesignSystem` package, for tokens and shared components such as the undo banner. Tests target the
 view models. `Domain` gains a `DomainTestDoubles` library with an in-memory store that keeps
 the repository contract (validation, stale-revision skip, soft-delete filtering) and a
 predictable ID sequence; only test targets depend on it. The package dependencies added are
