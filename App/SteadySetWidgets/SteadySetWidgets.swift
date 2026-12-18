@@ -8,5 +8,6 @@ struct SteadySetWidgets: WidgetBundle {
         TodayWidget()
         StreakWidget()
         WeekWidget()
+        RestActivityWidget()
     }
 }

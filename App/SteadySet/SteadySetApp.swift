@@ -13,7 +13,8 @@ struct SteadySetApp: App {
     init() {
         launch = Result { try AppDependencies.live() }.map { ($0, WorkoutLogModel(dependencies: $0.logging)) }
         if case .success(let (dependencies, log)) = launch {
-            WorkoutLauncher.start = { await dependencies.startWorkout(routineID: $0, in: log) }
+            WidgetActions.startWorkout = { await dependencies.startWorkout(routineID: $0, in: log) }
+            WidgetActions.skipRest = { log.rest.skip() }
         }
     }
 
