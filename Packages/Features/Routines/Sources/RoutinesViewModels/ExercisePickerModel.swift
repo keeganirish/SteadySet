@@ -67,7 +67,7 @@ public final class ExercisePickerModel {
             failure = .saveFailed
             return nil
         }
-        catalog = ExerciseCatalog(catalog.all + [exercise])
+        catalog = catalog.adding(exercise)
         return exercise
     }
 }

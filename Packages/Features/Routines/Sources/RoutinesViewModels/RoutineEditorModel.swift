@@ -56,9 +56,7 @@ public final class RoutineEditorModel: Identifiable {
 
     /// Appends `exercise` with three sets of eight, a common starting point the person adjusts.
     public func add(_ exercise: Exercise) {
-        if catalog[exercise.id] == nil {
-            catalog = ExerciseCatalog(catalog.all + [exercise])
-        }
+        catalog = catalog.adding(exercise)
         entries.append(
             RoutineExercise(
                 id: dependencies.makeID(),
