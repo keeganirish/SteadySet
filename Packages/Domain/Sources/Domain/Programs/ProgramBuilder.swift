@@ -11,7 +11,7 @@ public struct PlannedRoutine: Sendable {
 }
 
 /// Builds a weekly plan from onboarding answers: a split template by number of days, reps,
-/// sets and rest by goal and experience, and exercises for a full gym. Deterministic apart
+/// sets and rest by goal and experience, and exercises by equipment. Deterministic apart
 /// from the IDs it's given, so every combination can be tested.
 public enum ProgramBuilder {
     /// The plan for `request`, one routine per split day, weekdays assigned in calendar order.
@@ -58,7 +58,11 @@ public enum ProgramBuilder {
     }
 
     private static func exerciseName(for slot: Slot, _ request: TrainingProfile) -> String? {
-        gymOverride(for: slot, request) ?? gymChoices[slot]
+        if request.tier == .fullGym, let name = gymOverride(for: slot, request) { return name }
+        if request.tier != .fullGym, request.hasPullUpBar, let name = barOverride(for: slot, request.tier) {
+            return name
+        }
+        return choices[slot]?.name(for: request.tier)
     }
 
     /// Heavier barbell lifts for strength and athletic goals; a machine squat for new lifters.
@@ -72,22 +76,51 @@ public enum ProgramBuilder {
         }
     }
 
-    /// The full-gym exercise for each slot, by library name.
-    private static let gymChoices: [Slot: String] = [
-        .squat: "Barbell Back Squat",
-        .hinge: "Romanian Deadlift",
-        .singleLeg: "Bulgarian Split Squat",
-        .horizontalPush: "Barbell Bench Press",
-        .verticalPush: "Overhead Press",
-        .horizontalPull: "Seated Cable Row",
-        .verticalPull: "Lat Pulldown",
-        .hamstring: "Lying Leg Curl",
-        .biceps: "Barbell Curl",
-        .triceps: "Triceps Pushdown",
-        .calves: "Standing Calf Raise",
-        .core: "Cable Crunch",
-        .jump: "Box Jump",
-        .broadJump: "Broad Jump",
-        .swing: "Kettlebell Swing",
+    private static func barOverride(for slot: Slot, _ tier: EquipmentTier) -> String? {
+        switch slot {
+        case .verticalPull: "Pull-Up"
+        case .core where tier == .dumbbells: "Hanging Leg Raise"
+        default: nil
+        }
+    }
+
+    /// The exercise for each slot by tier, by library name. Without a pull-up bar the vertical
+    /// pull falls back to the tier's row, which the per-day duplicate check then drops.
+    private static let choices: [Slot: Choice] = [
+        .squat: Choice("Barbell Back Squat", "Goblet Squat", "Bodyweight Squat"),
+        .hinge: Choice("Romanian Deadlift", "Dumbbell Romanian Deadlift", "Glute Bridge"),
+        .singleLeg: Choice("Bulgarian Split Squat", "Bulgarian Split Squat", "Bulgarian Split Squat"),
+        .horizontalPush: Choice("Barbell Bench Press", "Dumbbell Bench Press", "Push-Up"),
+        .verticalPush: Choice("Overhead Press", "Dumbbell Shoulder Press", "Pike Push-Up"),
+        .horizontalPull: Choice("Seated Cable Row", "One-Arm Dumbbell Row", "Inverted Row"),
+        .verticalPull: Choice("Lat Pulldown", "One-Arm Dumbbell Row", "Inverted Row"),
+        .hamstring: Choice("Lying Leg Curl", "Dumbbell Romanian Deadlift", "Glute Bridge"),
+        .biceps: Choice("Barbell Curl", "Dumbbell Curl", nil),
+        .triceps: Choice("Triceps Pushdown", "Overhead Triceps Extension", "Dip"),
+        .calves: Choice("Standing Calf Raise", "Single-Leg Calf Raise", "Single-Leg Calf Raise"),
+        .core: Choice("Cable Crunch", "Dead Bug", "Dead Bug"),
+        .jump: Choice("Box Jump", "Box Jump", "Box Jump"),
+        .broadJump: Choice("Broad Jump", "Broad Jump", "Broad Jump"),
+        .swing: Choice("Kettlebell Swing", nil, nil),
     ]
+
+    private struct Choice {
+        let fullGym: String
+        let dumbbells: String?
+        let bodyweight: String?
+
+        init(_ fullGym: String, _ dumbbells: String?, _ bodyweight: String?) {
+            self.fullGym = fullGym
+            self.dumbbells = dumbbells
+            self.bodyweight = bodyweight
+        }
+
+        func name(for tier: EquipmentTier) -> String? {
+            switch tier {
+            case .fullGym: fullGym
+            case .dumbbells: dumbbells
+            case .bodyweight: bodyweight
+            }
+        }
+    }
 }
