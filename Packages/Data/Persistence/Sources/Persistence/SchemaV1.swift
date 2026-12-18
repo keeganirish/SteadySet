@@ -148,6 +148,13 @@ enum SchemaV1: VersionedSchema {
         @Attribute(.unique) var id: UUID
         var weightUnit: String
         var activeGymProfileID: UUID?
+        var trainingGoal: String?
+        var trainingExperience: String?
+        var trainingTier: String?
+        /// Same bit layout as `RoutineEntity.weekdays`.
+        var trainingWeekdays: Int = 0
+        var hasPullUpBar = false
+        var hasFinishedOnboarding = false
         var revision: String
 
         init(id: UUID, weightUnit: String, revision: String) {
