@@ -24,16 +24,6 @@ public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
         failsWrites = fails
     }
 
-    /// Every set ever saved, including deleted ones, to check what reached storage.
-    public func allSets() -> [WorkoutSet] {
-        Array(storedSets.values)
-    }
-
-    /// Every workout ever saved, including deleted and unfinished ones.
-    public func allWorkouts() -> [Workout] {
-        Array(storedWorkouts.values)
-    }
-
     /// Live exercises, in no particular order.
     public func exercises() -> [Exercise] {
         storedExercises.values.filter { $0.deletedAt == nil }
@@ -87,11 +77,6 @@ public actor InMemoryStores: ExerciseStore, RoutineStore, WorkoutStore {
         for set in sets {
             try write(set, into: &storedSets)
         }
-    }
-
-    /// Validates and stores, keeping the newer revision.
-    public func save(_ set: WorkoutSet) throws {
-        try write(set, into: &storedSets)
     }
 
     private func write<Record: Identifiable<UUID> & Revisioned & Validatable>(

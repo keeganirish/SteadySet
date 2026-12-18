@@ -12,10 +12,6 @@ public enum Spacing {
     public static let medium: CGFloat = 12
     /// Screen margins and between cards.
     public static let large: CGFloat = 16
-    /// Between sections.
-    public static let xLarge: CGFloat = 24
-    /// Around a screen's hero element, such as the rest timer.
-    public static let xxLarge: CGFloat = 40
 }
 
 /// Corner radii, always drawn continuous.
@@ -47,8 +43,6 @@ extension Font {
     public static let setHint = Font.system(.footnote, design: .rounded).monospacedDigit()
     /// The rest timer countdown.
     public static let timer = Font.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
-    /// Headline numbers in summaries, such as total volume.
-    public static let statValue = Font.system(.title2, design: .rounded, weight: .bold).monospacedDigit()
 }
 
 /// Animations. Springs so motion can be interrupted mid-flight, as Apple's own UI does.
