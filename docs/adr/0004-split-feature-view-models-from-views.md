@@ -36,3 +36,4 @@ local paths, not third-party code.
 - View models compile and run their tests on Linux; views are checked by the macOS CI build and UI tests.
 - The coverage gate applies to every feature's view models by name.
 - One more target per feature, and the app imports both.
+- Routines and Logging are the first two packages laid out this way; later features follow it.
