@@ -183,4 +183,4 @@ jobs:
         run: |
           brew install periphery
           periphery scan --project "$XCODE_PROJECT" --schemes "$XCODE_SCHEME" \
-            --retain-swift-ui-previews --strict --quiet
+            --retain-swift-ui-previews --retain-equatable-properties --strict --quiet
