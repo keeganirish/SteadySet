@@ -6,6 +6,9 @@ public struct Weight: Hashable, Comparable, Sendable {
     /// Heavier than any plausible lift or body weight; anything above it is a typo or corrupt data.
     public static let maximum = Self(uncheckedGrams: maximumGrams)
 
+    /// Nothing lifted, as for a bodyweight set or an exercise never logged.
+    public static let zero = Self(uncheckedGrams: 0)
+
     private static let maximumGrams = 2_000_000
 
     /// The canonical stored value.
