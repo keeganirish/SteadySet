@@ -5,11 +5,11 @@ import Testing
 @testable import LoggingViewModels
 
 @MainActor
-struct ActiveWorkoutModelTests {
+struct WorkoutLogModelTests {
     private let fixture = LoggingFixture()
 
-    private func started(sets: Int = 2) async throws -> ActiveWorkoutModel {
-        let model = ActiveWorkoutModel(dependencies: fixture.dependencies)
+    private func started(sets: Int = 2) async throws -> WorkoutLogModel {
+        let model = WorkoutLogModel(dependencies: fixture.dependencies)
         await model.start(try await fixture.routine(sets: sets))
         return model
     }
@@ -52,7 +52,7 @@ struct ActiveWorkoutModelTests {
         let set = try #require(model.setList.sets.first)
         await model.toggleCompletion(of: set.id)
 
-        let relaunched = ActiveWorkoutModel(dependencies: fixture.dependencies)
+        let relaunched = WorkoutLogModel(dependencies: fixture.dependencies)
         await relaunched.restore()
 
         #expect(relaunched.workout == model.workout)

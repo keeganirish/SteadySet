@@ -1,13 +1,14 @@
 import Domain
 import Foundation
 
-extension ActiveWorkoutModel {
-    /// Checks off a set, or unchecks it. Checking one off starts the rest for its exercise.
+extension WorkoutLogModel {
+    /// Checks off a set, or unchecks it. Checking one off during a workout starts the rest for
+    /// its exercise.
     public func toggleCompletion(of setID: UUID) async {
         guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
         set.completedAt = set.completedAt == nil ? dependencies.now() : nil
         guard await commit(set) else { return }
-        if set.completedAt != nil {
+        if set.completedAt != nil, isActive {
             startRest(after: set)
         }
     }

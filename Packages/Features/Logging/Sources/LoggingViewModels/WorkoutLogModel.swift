@@ -2,12 +2,14 @@ import Domain
 import Foundation
 import Observation
 
-/// The workout in progress. Every change is saved as it happens, so a crash or a killed app
-/// loses at most the field being typed, and ``restore()`` picks up where the person left off.
+/// One workout's log: the one in progress, or a past one opened from history to correct.
+///
+/// Every change is saved as it happens, so a crash or a killed app loses at most the field
+/// being typed, and ``restore()`` picks up where the person left off.
 @MainActor
 @Observable
-public final class ActiveWorkoutModel {
-    /// The workout being logged; `nil` when none is in progress.
+public final class WorkoutLogModel {
+    /// The workout being logged or corrected; `nil` when none is open.
     public internal(set) var workout: Workout?
     /// Its live sets, grouped by exercise for display.
     public internal(set) var setList = SetList([])
@@ -31,7 +33,21 @@ public final class ActiveWorkoutModel {
     }
 
     /// Whether a workout is in progress.
-    public var isActive: Bool { workout != nil }
+    public var isActive: Bool { workout != nil && workout?.endedAt == nil }
+
+    /// Opens a finished workout to correct its sets. Last-session hints are left out, since
+    /// "last time" means nothing for a past session.
+    public func open(_ finished: Workout) async {
+        do {
+            let sets = try await dependencies.workouts.sets(inWorkout: finished.id)
+            catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
+            routine = try await dependencies.routines.routines().first { $0.id == finished.routineID }
+            setList = SetList(sets)
+            workout = finished
+        } catch {
+            failure = .loadFailed
+        }
+    }
 
     /// Reloads an unfinished workout after a relaunch or crash.
     public func restore() async {
