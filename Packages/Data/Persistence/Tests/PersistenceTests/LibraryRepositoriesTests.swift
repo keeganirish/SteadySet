@@ -1,19 +1,21 @@
 import Domain
 import Foundation
+import SwiftData
 import Testing
 
 @testable import Persistence
 
 final class LibraryRepositoriesTests {
     private let start = Date(timeIntervalSince1970: 1_797_000_000)
-    private let exercises: ExerciseRepository
-    private let routines: RoutineRepository
+    // A model context doesn't keep its container alive, so the test owns the container and
+    // reaches the store through it.
+    private let container: ModelContainer
+    private var exercises: ExerciseRepository { ExerciseRepository(modelContainer: container) }
+    private var routines: RoutineRepository { RoutineRepository(modelContainer: container) }
     private var clock = HybridLogicalClock(node: StoreFixture.id(99))
 
     init() throws {
-        let container = try PersistentStore.makeContainer(at: .inMemory)
-        exercises = ExerciseRepository(modelContainer: container)
-        routines = RoutineRepository(modelContainer: container)
+        container = try PersistentStore.makeContainer(at: .inMemory)
     }
 
     private func exercise(_ id: UInt8, name: String) -> Exercise {
