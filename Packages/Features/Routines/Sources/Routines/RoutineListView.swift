@@ -1,0 +1,156 @@
+import DesignSystem
+import Domain
+import RoutinesViewModels
+import SwiftUI
+
+/// The routines tab: start a workout in one tap, or create and edit routines.
+public struct RoutineListView: View {
+    @Bindable private var model: RoutineListModel
+    @State private var editor: RoutineEditorModel?
+    private let onStart: (Routine) -> Void
+
+    /// A list driven by `model`; `onStart` begins a workout from the chosen routine.
+    public init(model: RoutineListModel, onStart: @escaping (Routine) -> Void) {
+        self.model = model
+        self.onStart = onStart
+    }
+
+    /// The list, or an invitation to create the first routine.
+    public var body: some View {
+        NavigationStack {
+            content
+                .background(Palette.background)
+                .navigationTitle(Text("routines.title", bundle: .module))
+                .toolbar { toolbar }
+                .safeAreaInset(edge: .bottom) { undoBanner }
+                .animation(Motion.smooth, value: model.recentlyDeleted?.id)
+                .sheet(item: $editor, onDismiss: reload) { editor in
+                    RoutineEditorView(model: editor)
+                }
+                .failureAlert($model.failure)
+                .task { await model.load() }
+        }
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                editor = model.makeEditor(for: nil)
+            } label: {
+                Label {
+                    Text("routines.new", bundle: .module)
+                } icon: {
+                    Image(systemName: "plus")
+                }
+            }
+            .accessibilityIdentifier("routines.new")
+        }
+    }
+
+    private func reload() {
+        Task { await model.load() }
+    }
+
+    @ViewBuilder private var content: some View {
+        if model.routines.isEmpty {
+            ContentUnavailableView {
+                Label {
+                    Text("routines.empty.title", bundle: .module)
+                } icon: {
+                    Image(systemName: "list.bullet.rectangle.portrait")
+                }
+            } description: {
+                Text("routines.empty.message", bundle: .module)
+            } actions: {
+                Button {
+                    editor = model.makeEditor(for: nil)
+                } label: {
+                    Text("routines.new", bundle: .module)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Palette.accent)
+            }
+        } else {
+            List {
+                ForEach(model.routines) { routine in
+                    RoutineRow(
+                        name: routine.name,
+                        exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
+                        onEdit: { editor = model.makeEditor(for: routine) },
+                        onStart: { onStart(routine) }
+                    )
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            Task { await model.remove(routine) }
+                        } label: {
+                            Label {
+                                Text("common.delete", bundle: .module)
+                            } icon: {
+                                Image(systemName: "trash")
+                            }
+                        }
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+        }
+    }
+
+    @ViewBuilder private var undoBanner: some View {
+        if model.recentlyDeleted != nil {
+            UndoBanner(
+                message: Text("routines.deleted", bundle: .module),
+                actionTitle: Text("common.undo", bundle: .module),
+                onUndo: { Task { await model.undoDelete() } },
+                onDismiss: { model.dismissUndo() }
+            )
+        }
+    }
+}
+
+private struct RoutineRow: View {
+    let name: String
+    let exerciseNames: [String]
+    let onEdit: () -> Void
+    let onStart: () -> Void
+
+    private static let summaryLineLimit = 2
+
+    var body: some View {
+        HStack(spacing: Spacing.medium) {
+            editButton
+            startButton
+        }
+        .padding(.vertical, Spacing.xSmall)
+    }
+
+    private var editButton: some View {
+        Button(action: onEdit) {
+            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                Text(verbatim: name)
+                    .font(.headline)
+                    .foregroundStyle(Palette.primaryText)
+                Text(verbatim: exerciseNames.formatted(.list(type: .and)))
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(Self.summaryLineLimit)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("routines.edit.hint", bundle: .module))
+    }
+
+    private var startButton: some View {
+        Button(action: onStart) {
+            Text("routines.start", bundle: .module)
+                .bold()
+                .frame(minHeight: Size.minimumTapTarget)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Palette.accent)
+        .accessibilityLabel(Text("routines.start.label \(name)", bundle: .module))
+        .accessibilityIdentifier("routines.start")
+    }
+}
