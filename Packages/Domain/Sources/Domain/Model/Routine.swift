@@ -48,8 +48,8 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
     public var exerciseID: UUID
     /// Working sets planned.
     public var targetSets: Int
-    /// Reps planned for each working set.
-    public var targetReps: Int
+    /// Reps aimed for in each working set; reaching the top on every set earns more weight.
+    public var repRange: ClosedRange<Int>
     /// Planned working weight; `nil` until the person first logs it.
     public var targetWeight: Weight?
     /// Overrides the exercise's default rest.
@@ -64,7 +64,7 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         id: UUID,
         exerciseID: UUID,
         targetSets: Int,
-        targetReps: Int,
+        repRange: ClosedRange<Int>,
         targetWeight: Weight? = nil,
         rest: Duration? = nil,
         supersetGroup: Int? = nil,
@@ -73,7 +73,7 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         self.id = id
         self.exerciseID = exerciseID
         self.targetSets = targetSets
-        self.targetReps = targetReps
+        self.repRange = repRange
         self.targetWeight = targetWeight
         self.rest = rest
         self.supersetGroup = supersetGroup
@@ -96,7 +96,7 @@ extension RoutineExercise {
     public static let fallbackRest = Duration.seconds(fallbackRestSeconds)
     /// Working sets a routine can plan, for steppers to match validation.
     public static let targetSetsRange = Limits.targetSets
-    /// Reps a routine can plan per set.
+    /// Reps either end of a rep range can be.
     public static let targetRepsRange = Limits.targetReps
     /// Rest a routine or exercise can set.
     public static let restRange =
@@ -117,7 +117,10 @@ extension RoutineExercise: Validatable {
     /// Requires realistic set and rep targets, rest and progression rule.
     public func validate() throws(ValidationError) {
         try ValidationError.check(Limits.targetSets.contains(targetSets), .targetSets)
-        try ValidationError.check(Limits.targetReps.contains(targetReps), .targetReps)
+        try ValidationError.check(
+            Limits.targetReps.contains(repRange.lowerBound) && Limits.targetReps.contains(repRange.upperBound),
+            .targetReps
+        )
         try ValidationError.checkRest(rest)
         try progression?.validate()
     }

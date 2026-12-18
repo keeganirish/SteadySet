@@ -19,7 +19,7 @@ struct ProgressionRuleTests {
             id: Fixture.id(1),
             exerciseID: Fixture.exerciseID,
             targetSets: 3,
-            targetReps: 5,
+            repRange: 3...5,
             targetWeight: weight
         )
     }
@@ -55,9 +55,18 @@ struct ProgressionRuleTests {
         #expect(suggestion == .hold(at: try weight(100)))
     }
 
-    @Test("Missing reps in two sessions in a row deloads by the percentage")
+    @Test("Reps inside the range hold the weight, however many sessions in a row")
+    func holdsWithinRange() throws {
+        let sessions = [try session(100, reps: [5, 4, 4]), try session(100, reps: [4, 4, 3])]
+
+        let suggestion = try rule().suggestion(for: try target(kilograms: 100), sessions: sessions)
+
+        #expect(suggestion == .hold(at: try weight(100)))
+    }
+
+    @Test("Falling below the range in two sessions in a row deloads by the percentage")
     func deloadsAfterMisses() throws {
-        let sessions = [try session(100, reps: [5, 4, 3]), try session(100, reps: [5, 5, 4])]
+        let sessions = [try session(100, reps: [5, 4, 2]), try session(100, reps: [5, 2, 4])]
 
         let suggestion = try rule().suggestion(for: try target(kilograms: 100), sessions: sessions)
 
@@ -83,20 +92,20 @@ struct ProgressionRuleTests {
 
     @Test("A zero increment, which validation rejects, still deloads instead of dividing by zero")
     func zeroIncrementDeloadsUnrounded() throws {
-        let sessions = [try session(100, reps: [3, 3, 3]), try session(100, reps: [3, 3, 3])]
+        let sessions = [try session(100, reps: [2, 2, 2]), try session(100, reps: [2, 2, 2])]
 
         let suggestion = try rule(increment: 0).suggestion(for: try target(kilograms: 100), sessions: sessions)
 
         #expect(suggestion == .deload(to: try weight(90)))
     }
 
-    @Test("Too few working sets is a miss, even if every rep was hit")
-    func tooFewSetsIsMiss() throws {
+    @Test("Too few working sets never earns an increase, even at the top of the range")
+    func tooFewSetsHolds() throws {
         let sessions = [try session(100, reps: [5, 5]), try session(100, reps: [5, 5])]
 
         let suggestion = try rule().suggestion(for: try target(kilograms: 100), sessions: sessions)
 
-        #expect(suggestion == .deload(to: try weight(90)))
+        #expect(suggestion == .hold(at: try weight(100)))
     }
 
     @Test("Sessions at the previous, lighter weight don't count towards the next increase")

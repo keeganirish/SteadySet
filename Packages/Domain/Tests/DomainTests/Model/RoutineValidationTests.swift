@@ -32,7 +32,7 @@ struct RoutineValidationTests {
 
     @Test("A routine is only valid if every exercise in it is")
     func routineChecksItsExercises() throws {
-        let valid = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 5)
+        let valid = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, repRange: 5...8)
         var invalid = valid
         invalid.targetSets = 0
         let routine = Routine(
@@ -45,9 +45,9 @@ struct RoutineValidationTests {
         #expect(throws: ValidationError(field: .targetSets)) { try routine.validate() }
     }
 
-    @Test("Rep targets must be achievable")
+    @Test("A rep range must start at one rep or more")
     func rejectsZeroRepTarget() {
-        let entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 0)
+        let entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, repRange: 0...5)
 
         #expect(throws: ValidationError(field: .targetReps)) { try entry.validate() }
     }
@@ -65,7 +65,7 @@ struct RoutineRestTests {
 
     @Test("Rest comes from the routine first, then the exercise, then the app default")
     func restPrecedence() {
-        var entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, targetReps: 5)
+        var entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, repRange: 5...8)
 
         #expect(entry.rest(for: nil) == RoutineExercise.fallbackRest)
         #expect(entry.rest(for: exercise) == .seconds(150))
