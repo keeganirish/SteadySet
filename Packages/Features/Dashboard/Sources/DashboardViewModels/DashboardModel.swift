@@ -2,80 +2,61 @@ import Domain
 import Foundation
 import Observation
 
-/// The dashboard: recent weeks on a calendar, the streak, and the routine to do next.
+/// The summary screen: the routine to do next, the streak, this week, and a missed routine
+/// to make up.
 @MainActor
 @Observable
 public final class DashboardModel {
-    /// Weeks on the calendar, including this one.
-    public static let weeksShown = 5
-
-    /// Recent weeks, oldest first.
-    public private(set) var weeks: [StreakWeek] = []
-    /// The streak and this week's progress.
-    public private(set) var streak = StreakSummary(weeks: 0, daysThisWeek: 0, targetThisWeek: 0)
-    /// The suggested next routine; `nil` until the person has a routine.
-    public private(set) var nextRoutine: Routine?
-    /// Workouts per week the streak measures against.
-    public private(set) var weeklyTarget = UserProfile.defaultWeeklyTarget
+    /// The routine to do next and the day it's due; `nil` until the person has a routine.
+    public private(set) var next: NextRoutine?
+    /// Days in a row of done workout days and rest days.
+    public private(set) var streak = 0
+    /// Each day of this week and what it came to, in the order the person's week starts.
+    public private(set) var week: [(day: Date, status: PlanDay)] = []
+    /// A routine whose day was missed, offered for today until done or dismissed.
+    public private(set) var missed: (routine: Routine, day: Date)?
     /// The last error, until the screen shows it and clears it.
     public var failure: DashboardFailure?
 
-    private var profile: UserProfile?
-    private var workoutDates: [Date] = []
     private let dependencies: DashboardDependencies
 
-    /// A dashboard backed by `dependencies`.
+    /// A summary backed by `dependencies`.
     public init(dependencies: DashboardDependencies) {
         self.dependencies = dependencies
     }
 
-    /// Reads finished workouts, routines and the profile, then works out the streak.
+    /// Whole days from today until the next routine is due; `nil` when it has no schedule.
+    public var daysUntilNext: Int? {
+        guard let day = next?.day else { return nil }
+        let today = dependencies.calendar.startOfDay(for: dependencies.now())
+        return dependencies.calendar.dateComponents([.day], from: today, to: day).day
+    }
+
+    /// Reads finished workouts and routines, then works out everything on the screen.
     public func load() async {
+        let workouts: [Workout]
+        let routines: [Routine]
         do {
-            let finished = try await dependencies.workouts.finishedWorkouts()
-            let routines = try await dependencies.routines.routines()
-            profile = try await dependencies.profiles.profile()
-            weeklyTarget = profile?.weeklyTarget ?? UserProfile.defaultWeeklyTarget
-            workoutDates = finished.compactMap(\.endedAt)
-            nextRoutine = Routine.next(from: routines, after: finished)
-            updateStreak()
+            workouts = try await dependencies.workouts.finishedWorkouts()
+            routines = try await dependencies.routines.routines()
         } catch {
             failure = .loadFailed
-        }
-    }
-
-    /// Saves a new weekly target, creating the profile the first time.
-    public func setWeeklyTarget(_ target: Int) async {
-        guard target != weeklyTarget else { return }
-        let revision = await dependencies.revisions.next()
-        var changed = profile ?? newProfile(weeklyTarget: target, revision: revision)
-        changed.weeklyTarget = target
-        changed.revision = revision
-        do {
-            try await dependencies.profiles.save(changed)
-        } catch {
-            failure = .saveFailed
             return
         }
-        profile = changed
-        weeklyTarget = target
-        updateStreak()
-    }
-
-    private func newProfile(weeklyTarget: Int, revision: HybridTimestamp) -> UserProfile {
-        UserProfile(
-            id: dependencies.makeID(),
-            weightUnit: dependencies.unit,
-            weeklyTarget: weeklyTarget,
-            revision: revision
-        )
-    }
-
-    private func updateStreak() {
-        let history = StreakHistory(weeklyTarget: weeklyTarget, workouts: workoutDates)
-        let counter = WeeklyStreak(calendar: dependencies.calendar)
         let now = dependencies.now()
-        streak = counter.summary(of: history, now: now)
-        weeks = counter.weeks(of: history, now: now, count: Self.weeksShown)
+        let calendar = dependencies.calendar
+        let plan = DailyStreak(routines: routines, workouts: workouts, calendar: calendar)
+        streak = plan.count(now: now)
+        week = plan.week(containing: now)
+        next = Routine.next(from: routines, after: workouts, now: now, calendar: calendar)
+        let offer = Routine.missed(from: routines, after: workouts, now: now, calendar: calendar)
+        missed = offer?.day == dependencies.dismissedMissedDay.read() ? nil : offer
+    }
+
+    /// Keeps the normal schedule: the missed routine isn't offered again.
+    public func dismissMissed() {
+        guard let day = missed?.day else { return }
+        dependencies.dismissedMissedDay.write(day)
+        missed = nil
     }
 }

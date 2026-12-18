@@ -13,22 +13,26 @@ struct DashboardFixture {
 
     let stores = InMemoryStores()
     let ids = SequentialIDs()
-    let dependencies: DashboardDependencies
-    private let calendar: Calendar
+    let dismissed = DismissedDayStore()
+    let calendar: Calendar
+    private let revisions: RevisionClock
 
     init() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try TimeZone(identifier: "UTC").orThrow()
         calendar.firstWeekday = Self.monday
         self.calendar = calendar
-        let ids = ids
-        dependencies = DashboardDependencies(
-            stores: .init(workouts: stores, routines: stores, profiles: stores),
-            revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
+        revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
+    }
+
+    var dependencies: DashboardDependencies {
+        let dismissed = dismissed
+        return DashboardDependencies(
+            workouts: stores,
+            routines: stores,
+            dismissedMissedDay: .init(read: { dismissed.day }, write: { dismissed.day = $0 }),
             calendar: calendar,
-            now: { Self.now },
-            makeID: { ids.make() },
-            unit: .pounds
+            now: { Self.now }
         )
     }
 
@@ -40,21 +44,33 @@ struct DashboardFixture {
             routineID: routine?.id,
             startedAt: ended,
             endedAt: ended,
-            revision: await dependencies.revisions.next()
+            revision: await revisions.next()
         )
         try await stores.save(workout, sets: [])
     }
 
-    /// Saves a routine with no exercises.
-    func saveRoutine(_ name: String) async throws -> Routine {
+    /// Saves a routine with no exercises, scheduled on `weekdays`.
+    func saveRoutine(_ name: String, on weekdays: Set<Weekday> = []) async throws -> Routine {
         let routine = Routine(
             id: ids.make(),
             name: name,
             exercises: [],
-            revision: await dependencies.revisions.next()
+            weekdays: weekdays,
+            revision: await revisions.next()
         )
         try await stores.save(routine)
         return routine
+    }
+}
+
+/// Stands in for the app's defaults: one remembered day, readable from any thread.
+final class DismissedDayStore: @unchecked Sendable {  // SAFETY: every access to `stored` holds `lock`.
+    private let lock = NSLock()
+    private var stored: Date?
+
+    var day: Date? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
     }
 }
 
