@@ -34,10 +34,8 @@ public enum Size {
     public static let minimumTapTarget: CGFloat = 44
     /// Width of a reps or weight field, enough for "1000" or "999.5" at large type.
     public static let valueField: CGFloat = 76
-    /// Diameter of the rest timer ring.
-    public static let restRing: CGFloat = 220
-    /// Stroke of the rest timer ring.
-    public static let ringStroke: CGFloat = 10
+    /// Stroke of a ``ProgressRing``.
+    public static let ringStroke: CGFloat = 4
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
