@@ -8,6 +8,8 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     /// The weekly target until the person picks one: low enough that a new streak is easy to
     /// start, and changeable from the dashboard.
     public static let defaultWeeklyTarget = 3
+    /// Weekly targets a person can pick; the streak counts days, so seven at most.
+    public static let weeklyTargetRange = Limits.weeklyTarget
 
     /// Stable across devices; matches the account ID once the person signs in.
     public let id: UUID
@@ -39,6 +41,6 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
 extension UserProfile: Validatable {
     /// Requires a weekly target of one to seven workouts, since the streak counts days.
     public func validate() throws(ValidationError) {
-        try ValidationError.check(Limits.weeklyTarget.contains(weeklyTarget), .weeklyTarget)
+        try ValidationError.check(Self.weeklyTargetRange.contains(weeklyTarget), .weeklyTarget)
     }
 }
