@@ -1,0 +1,74 @@
+import Domain
+import DomainTestDoubles
+import Foundation
+
+@testable import LoggingViewModels
+
+/// Records what the rest timer asked of the alerts, in order.
+actor RecordedAlerts: RestAlerts {
+    enum Event: Equatable {
+        case scheduled(Date)
+        case cancelled
+        case played
+    }
+
+    private(set) var events: [Event] = []
+
+    func schedule(at date: Date) { events.append(.scheduled(date)) }
+    func cancel() { events.append(.cancelled) }
+    func play() { events.append(.played) }
+}
+
+/// Stores, alerts, a fixed clock and predictable IDs for one test.
+struct LoggingFixture {
+    private static let nowSeconds: TimeInterval = 1_797_000_000
+    private static let targetReps = 5
+    static let now = Date(timeIntervalSince1970: nowSeconds)
+
+    let stores = InMemoryStores()
+    let ids = SequentialIDs()
+    let alerts = RecordedAlerts()
+    let dependencies: LoggingDependencies
+
+    /// `restEnds` decides whether a rest runs to its end or stays running for the test.
+    init(restEnds: Bool = false) {
+        let ids = ids
+        dependencies = LoggingDependencies(
+            stores: .init(workouts: stores, exercises: stores, routines: stores),
+            revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
+            alerts: alerts,
+            time: (now: { Self.now }, sleep: { _ in if !restEnds { throw CancellationError() } }),
+            makeID: { ids.make() },
+            unit: .pounds
+        )
+    }
+
+    var bench: Exercise {
+        get throws {
+            guard let bench = ExerciseLibrary.exercises.first else { throw FixtureError.emptyLibrary }
+            return bench
+        }
+    }
+
+    /// A stored routine of `sets` × 5 bench press.
+    func routine(sets: Int) async throws -> Routine {
+        let entry = RoutineExercise(
+            id: ids.make(),
+            exerciseID: try bench.id,
+            targetSets: sets,
+            targetReps: Self.targetReps
+        )
+        let routine = Routine(
+            id: ids.make(),
+            name: "Push",
+            exercises: [entry],
+            revision: await dependencies.revisions.next()
+        )
+        try await stores.save(routine)
+        return routine
+    }
+}
+
+enum FixtureError: Error {
+    case emptyLibrary
+}

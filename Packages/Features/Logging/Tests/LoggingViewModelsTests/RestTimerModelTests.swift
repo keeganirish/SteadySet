@@ -1,0 +1,56 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import LoggingViewModels
+
+@MainActor
+struct RestTimerModelTests {
+    private let minute = Duration.seconds(60)
+
+    @Test("A rest that runs out plays the alert and counts as finished")
+    func finishes() async {
+        let fixture = LoggingFixture(restEnds: true)
+        let timer = RestTimerModel(dependencies: fixture.dependencies)
+
+        timer.start(minute)
+        await timer.countdown?.value
+
+        #expect(!timer.isRunning)
+        #expect(timer.finishedCount == 1)
+        #expect(await fixture.alerts.events.last == .played)
+    }
+
+    @Test("Plus and minus move the end by one step and reschedule the alert")
+    func adjusts() async {
+        let fixture = LoggingFixture()
+        let timer = RestTimerModel(dependencies: fixture.dependencies)
+        let end = LoggingFixture.now.addingTimeInterval(minute.timeInterval)
+        let step = RoutineExercise.restAdjustment.timeInterval
+
+        timer.start(minute)
+        timer.adjust(longer: true)
+        #expect(timer.endsAt == end.addingTimeInterval(step))
+
+        timer.adjust(longer: false)
+        timer.adjust(longer: false)
+        await timer.alertChanges?.value
+
+        #expect(timer.endsAt == end.addingTimeInterval(-step))
+        #expect(await fixture.alerts.events.last == .scheduled(end.addingTimeInterval(-step)))
+    }
+
+    @Test("Skipping, or shortening below zero, ends the rest and withdraws the alert")
+    func skips() async {
+        let fixture = LoggingFixture()
+        let timer = RestTimerModel(dependencies: fixture.dependencies)
+
+        timer.start(RoutineExercise.restAdjustment)
+        timer.adjust(longer: false)
+        await timer.alertChanges?.value
+
+        #expect(!timer.isRunning)
+        #expect(timer.finishedCount == 0)
+        #expect(await fixture.alerts.events.last == .cancelled)
+    }
+}
