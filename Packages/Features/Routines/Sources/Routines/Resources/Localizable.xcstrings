@@ -565,6 +565,28 @@
         }
       }
     },
+    "routineEditor.startingWeight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting weight"
+          }
+        }
+      }
+    },
+    "routineEditor.startingWeight.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        }
+      }
+    },
     "routines.deleted" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -605,6 +627,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Routines Yet"
+          }
+        }
+      }
+    },
+    "routines.error.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That value is out of range, so it wasn't applied."
           }
         }
       }
@@ -682,6 +715,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Routines"
+          }
+        }
+      }
+    },
+    "unit.kilograms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg"
+          }
+        }
+      }
+    },
+    "unit.pounds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lb"
           }
         }
       }

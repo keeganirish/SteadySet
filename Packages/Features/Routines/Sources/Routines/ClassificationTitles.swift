@@ -42,6 +42,7 @@ extension RoutinesFailure {
         switch self {
         case .loadFailed: "routines.error.load"
         case .saveFailed: "routines.error.save"
+        case .invalidValue: "routines.error.invalid"
         }
     }
 }
@@ -66,6 +67,15 @@ extension View {
             }
         } message: { failure in
             Text(failure.messageKey, bundle: .module)
+        }
+    }
+}
+
+extension WeightUnit {
+    var symbolKey: LocalizedStringKey {
+        switch self {
+        case .pounds: "unit.pounds"
+        case .kilograms: "unit.kilograms"
         }
     }
 }
