@@ -49,12 +49,7 @@ struct RoutineEditorView: View {
     private var exercises: some View {
         Section {
             ForEach($model.entries) { $entry in
-                RoutineEntryRow(
-                    entry: $entry,
-                    name: model.catalog[entry.exerciseID]?.name ?? "",
-                    rest: model.rest(of: entry),
-                    onAdjustRest: { longer in model.adjustRest(of: entry.id, longer: longer) }
-                )
+                row(for: $entry)
             }
             .onDelete { model.removeEntries(at: $0) }
             .onMove { model.moveEntries(from: $0, to: $1) }
@@ -71,6 +66,18 @@ struct RoutineEditorView: View {
         } header: {
             Text("routineEditor.exercises", bundle: .module)
         }
+    }
+
+    private func row(for entry: Binding<RoutineExercise>) -> some View {
+        let value = entry.wrappedValue
+        return RoutineEntryRow(
+            entry: entry,
+            name: model.catalog[value.exerciseID]?.name ?? "",
+            rest: model.rest(of: value),
+            unit: model.unit(of: value),
+            onAdjustRest: { longer in model.adjustRest(of: value.id, longer: longer) },
+            onStartingWeight: { weight in model.setStartingWeight(weight, for: value.id) }
+        )
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -99,7 +106,10 @@ private struct RoutineEntryRow: View {
     @Binding var entry: RoutineExercise
     let name: String
     let rest: Duration
+    let unit: WeightUnit
     let onAdjustRest: (_ longer: Bool) -> Void
+    let onStartingWeight: (Double?) -> Void
+    @State private var startingWeight: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -110,6 +120,7 @@ private struct RoutineEntryRow: View {
                     .font(.body.monospacedDigit())
             }
             repRangeSteppers
+            startingWeightField
             Stepper {
                 Text("routineEditor.rest \(rest.formatted(.time(pattern: .minuteSecond)))", bundle: .module)
                     .font(.body.monospacedDigit())
@@ -120,6 +131,35 @@ private struct RoutineEntryRow: View {
             }
         }
         .padding(.vertical, Spacing.xSmall)
+    }
+
+    // Blank is a valid answer: the first session fills it in from what was lifted.
+    private var startingWeightField: some View {
+        LabeledContent {
+            HStack(spacing: Spacing.xSmall) {
+                TextField(
+                    value: $startingWeight,
+                    format: WeightText.format,
+                    prompt: Text("routineEditor.startingWeight.prompt", bundle: .module)
+                ) {
+                    Text("routineEditor.startingWeight", bundle: .module)
+                }
+                .numberEntry(allowsDecimal: true)
+                .multilineTextAlignment(.trailing)
+                .font(.body.monospacedDigit())
+                .frame(width: Size.valueField)
+                Text(unit.symbolKey, bundle: .module)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+        } label: {
+            Text("routineEditor.startingWeight", bundle: .module)
+        }
+        .frame(minHeight: Size.minimumTapTarget)
+        .onAppear { startingWeight = entry.targetWeight?.value(in: unit) }
+        .onChange(of: startingWeight) { _, value in
+            if value != entry.targetWeight?.value(in: unit) { onStartingWeight(value) }
+        }
+        .onChange(of: entry.targetWeight) { _, weight in startingWeight = weight?.value(in: unit) }
     }
 
     // Each end's stepper stops at the other end, so the range can never invert.
