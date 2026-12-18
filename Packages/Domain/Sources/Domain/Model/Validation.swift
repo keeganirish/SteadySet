@@ -24,6 +24,10 @@ public struct ValidationError: Error, Equatable, Sendable {
         case endedAt
         case circumference
         case weeklyTarget
+        case increment
+        case increaseAfter
+        case deloadAfter
+        case deloadPercent
     }
 
     /// The offending field.
@@ -46,6 +50,8 @@ enum Limits {
     static let rpe = 1.0...10.0
     static let circumferenceMillimetres = 1...3_000
     static let weeklyTarget = 1...7
+    static let progressionSessions = 1...10
+    static let deloadPercent = 1...50
 }
 
 extension ValidationError {

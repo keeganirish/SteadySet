@@ -52,6 +52,8 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
     public var rest: Duration?
     /// Exercises sharing a group number are done as a superset or circuit.
     public var supersetGroup: Int?
+    /// How the target weight moves between sessions; `nil` means the person adjusts it by hand.
+    public var progression: ProgressionRule?
 
     /// Creates a routine entry.
     public init(
@@ -61,7 +63,8 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         targetReps: Int,
         targetWeight: Weight? = nil,
         rest: Duration? = nil,
-        supersetGroup: Int? = nil
+        supersetGroup: Int? = nil,
+        progression: ProgressionRule? = nil
     ) {
         self.id = id
         self.exerciseID = exerciseID
@@ -70,6 +73,7 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         self.targetWeight = targetWeight
         self.rest = rest
         self.supersetGroup = supersetGroup
+        self.progression = progression
     }
 }
 
@@ -84,10 +88,11 @@ extension Routine: Validatable {
 }
 
 extension RoutineExercise: Validatable {
-    /// Requires realistic set and rep targets and rest.
+    /// Requires realistic set and rep targets, rest and progression rule.
     public func validate() throws(ValidationError) {
         try ValidationError.check(Limits.targetSets.contains(targetSets), .targetSets)
         try ValidationError.check(Limits.targetReps.contains(targetReps), .targetReps)
         try ValidationError.checkRest(rest)
+        try progression?.validate()
     }
 }
