@@ -22,7 +22,7 @@ actor RecordedAlerts: RestAlerts {
 /// Stores, alerts, a fixed clock and predictable IDs for one test.
 struct LoggingFixture {
     private static let nowSeconds: TimeInterval = 1_797_000_000
-    private static let targetReps = 5
+    private static let repRange = 5...8
     static let now = Date(timeIntervalSince1970: nowSeconds)
 
     let stores = InMemoryStores()
@@ -56,7 +56,7 @@ struct LoggingFixture {
             id: ids.make(),
             exerciseID: try bench.id,
             targetSets: sets,
-            targetReps: Self.targetReps
+            repRange: Self.repRange
         )
         let routine = Routine(
             id: ids.make(),

@@ -430,6 +430,52 @@
         }
       }
     },
+    "routineEditor.maxReps %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up to %lld reps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "routineEditor.minReps %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At least %lld reps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "routineEditor.name" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -459,29 +505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Routine"
-          }
-        }
-      }
-    },
-    "routineEditor.reps %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rep"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld reps"
-                }
-              }
-            }
           }
         }
       }
