@@ -87,6 +87,28 @@ extension Routine: Validatable {
     }
 }
 
+extension RoutineExercise {
+    /// Rest when neither the routine nor the exercise sets one.
+    public static let fallbackRest = Duration.seconds(fallbackRestSeconds)
+    /// Working sets a routine can plan, for steppers to match validation.
+    public static let targetSetsRange = Limits.targetSets
+    /// Reps a routine can plan per set.
+    public static let targetRepsRange = Limits.targetReps
+    /// Rest a routine or exercise can set.
+    public static let restRange =
+        Duration.seconds(Limits.restSeconds.lowerBound)...Duration.seconds(Limits.restSeconds.upperBound)
+    /// How far one tap moves a rest, in the editor and on the running timer.
+    public static let restAdjustment = Duration.seconds(restAdjustmentSeconds)
+
+    private static let fallbackRestSeconds: Int64 = 90
+    private static let restAdjustmentSeconds: Int64 = 15
+
+    /// The rest after a set: this entry's override, else the exercise's default, else ``fallbackRest``.
+    public func rest(for exercise: Exercise?) -> Duration {
+        rest ?? exercise?.defaultRest ?? Self.fallbackRest
+    }
+}
+
 extension RoutineExercise: Validatable {
     /// Requires realistic set and rep targets, rest and progression rule.
     public func validate() throws(ValidationError) {
