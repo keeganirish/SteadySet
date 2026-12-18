@@ -22,15 +22,22 @@ enum Fixture {
         try #require(HybridTimestamp(encoded: revision))
     }
 
-    static func set(reps: Int, kilograms: Double, kind: SetKind = .working) throws -> WorkoutSet {
+    static func set(
+        reps: Int,
+        kilograms: Double,
+        kind: SetKind = .working,
+        id: UUID = setID,
+        completedAt: Date? = nil
+    ) throws -> WorkoutSet {
         WorkoutSet(
-            id: setID,
+            id: id,
             workoutID: workoutID,
             exerciseID: exerciseID,
             position: 0,
             kind: kind,
             reps: reps,
             weight: try #require(Weight(kilograms, .kilograms)),
+            completedAt: completedAt,
             revision: try timestamp()
         )
     }
