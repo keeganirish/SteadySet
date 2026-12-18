@@ -1,6 +1,6 @@
 import Foundation
 
-/// How a set counts towards progress. Only working sets feed records and overload rules.
+/// How a set counts towards progress. Warm-ups never set records; overload rules read only working sets.
 public enum SetKind: String, CaseIterable, Sendable {
     case warmUp
     case working
