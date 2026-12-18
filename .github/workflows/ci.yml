@@ -109,7 +109,7 @@ jobs:
         run: swift format lint --strict --recursive --configuration .swift-format App Packages
       - name: SwiftLint (C, A, S rules)
         run: |
-          apt-get update -qq && apt-get install -y -qq unzip > /dev/null
+          apt-get update -qq && apt-get install -y -qq curl unzip > /dev/null
           curl -sSfL -o swiftlint.zip \
             "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
           unzip -q swiftlint.zip swiftlint -d /usr/local/bin
@@ -123,7 +123,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Load build settings
-        run: cat ci.env >> "$GITHUB_ENV"
+        # GITHUB_ENV takes bare KEY=value lines; ci.env also has comments and shell quoting.
+        run: grep -E '^[A-Z_]+=' ci.env | tr -d '"' >> "$GITHUB_ENV"
       - name: Package tests and coverage gates (C-05, T-09, A-06)
         run: bash scripts/test-packages.sh
       - name: Build and test, warnings as errors (C-05, T-*)
