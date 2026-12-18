@@ -32,6 +32,10 @@ public enum Size {
     public static let valueField: CGFloat = 76
     /// Stroke of a ``ProgressRing``.
     public static let ringStroke: CGFloat = 4
+    /// The streak ring on the dashboard.
+    public static let streakRing: CGFloat = 64
+    /// One day on the dashboard calendar.
+    public static let calendarDay: CGFloat = 28
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
@@ -43,6 +47,8 @@ extension Font {
     public static let setHint = Font.system(.footnote, design: .rounded).monospacedDigit()
     /// The rest timer countdown.
     public static let timer = Font.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
+    /// Headline numbers in summaries, such as the streak.
+    public static let statValue = Font.system(.title, design: .rounded, weight: .bold).monospacedDigit()
 }
 
 /// Animations. Springs so motion can be interrupted mid-flight, as Apple's own UI does.
