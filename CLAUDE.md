@@ -23,7 +23,7 @@ examples), the ADRs in `docs/adr/` that touch your area.
 
 ## Workflow
 
-1. Branch `type/short-kebab` from `main`.
+1. Branch `type/short-kebab` from `main`. Hosted Claude Code sessions use the `claude/…` branch they are assigned.
 2. Commit each working step: `type(scope): imperative summary` (≤ 72 chars), ≤ ~150 lines.
 3. Run `scripts/verify.sh` (lint, format, tests) before pushing.
 4. Open a PR with the template filled; self-review against its checklist first.

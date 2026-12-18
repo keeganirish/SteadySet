@@ -134,7 +134,7 @@ Full threat model and reporting policy: [`SECURITY.md`](SECURITY.md).
 |---|---|---|
 | G-01 | **Small, frequent commits.** One logical change per commit; aim ≤ 150 changed lines. Each commit builds and passes tests on its own. Commit as soon as a step works. | 📋 · ⚠️ commit-size check |
 | G-02 | **Conventional Commits**: `type(scope): imperative summary` ≤ 72 chars. Types: `feat fix refactor perf test docs build ci chore style revert`. Scopes: `app logging routines progress health settings domain persistence sync design widgets ci deps docs`. Body says *why* when not obvious. | 🔁 `commit-msg` hook + 🤖 `scripts/check-commits.sh` |
-| G-03 | Branches: `type/short-kebab-description` (e.g. `feat/log-set-entry`, `fix/streak-dst-boundary`). Short-lived: merge within ~2 days. | 🤖 branch-name check |
+| G-03 | Branches: `type/short-kebab-description` (e.g. `feat/log-set-entry`, `fix/streak-dst-boundary`). Bot branches keep their tool's prefix (`dependabot/…`, `claude/…`). Short-lived: merge within ~2 days. | 🤖 branch-name check |
 | G-04 | PRs: one purpose, ≤ 400 changed lines (excluding lockfiles, String Catalogs and generated files), filled template, linked issue. | 🤖 PR-size check · PR template |
 | G-05 | `main` is protected by a ruleset: PR required, all checks green, linear history, no force-push, no deletion, conversations resolved. Merge method: **rebase** so the small commits stay visible in history. | GitHub ruleset (`.github/rulesets/main.json`) |
 | G-06 | Never commit: `xcuserdata`, `.DS_Store`, build output, `.env`, real secrets, large binaries. | 🔁 + 🤖 forbidden-file check + `.gitignore` |
