@@ -3,17 +3,13 @@
 A free, ad-free strength-training tracker for iOS: fast set logging, weekly streaks and
 widgets, built offline-first in SwiftUI with Supabase sync.
 
-Status: in development and not yet on the App Store. Routines, workout logging with a rest
-timer, and workout history are implemented on local storage. Sync, streaks, widgets, Live
-Activities and Health are not built yet.
-
 ## Purpose
 
 Most lifting apps put core features behind a subscription or surround the logging screen
 with social feeds and upsells. SteadySet includes every feature lifters use, with nothing
 behind a paywall, and logging a set takes one or two taps.
 
-## Planned for v1
+## v1 scope
 
 - Set logging designed for use between sets, with the rest timer as a Live Activity on the
   Lock Screen.
