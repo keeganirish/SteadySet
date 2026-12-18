@@ -52,4 +52,33 @@ struct ProfileMappingTests {
 
         #expect(try UserProfileEntity(profile).domainValue() == profile)
     }
+
+    @Test("Onboarding answers survive a round trip")
+    func trainingRoundTrips() throws {
+        let training = TrainingProfile(
+            goal: .strength,
+            experience: .experienced,
+            weekdays: [.monday, .wednesday, .friday],
+            tier: .dumbbells,
+            hasPullUpBar: true
+        )
+        let profile = UserProfile(
+            id: StoreFixture.id(40),
+            weightUnit: .kilograms,
+            training: training,
+            hasFinishedOnboarding: true,
+            revision: try revision()
+        )
+
+        #expect(try UserProfileEntity(profile).domainValue() == profile)
+    }
+
+    @Test("A stored goal without its other answers is corruption")
+    func partialTrainingIsCorrupt() throws {
+        let profile = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: try revision())
+        let entity = UserProfileEntity(profile)
+        entity.trainingGoal = TrainingGoal.muscle.rawValue
+
+        #expect(throws: PersistenceError.corruptRecord(id: profile.id)) { try entity.domainValue() }
+    }
 }
