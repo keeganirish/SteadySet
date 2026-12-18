@@ -15,6 +15,17 @@ public actor WorkoutRepository: WorkoutStore {
         return try modelContext.fetchMapped(descriptor).first?.domainValue()
     }
 
+    /// Finished, live workouts, newest first, for history and last-session lookups.
+    public func finishedWorkouts() throws(PersistenceError) -> [Workout] {
+        let descriptor = FetchDescriptor<WorkoutEntity>(
+            predicate: #Predicate { $0.endedAt != nil && $0.deletedAt == nil },
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+        )
+        return try modelContext.fetchMapped(descriptor).map { workout throws(PersistenceError) in
+            try workout.domainValue()
+        }
+    }
+
     /// Live sets of a workout, ordered by position.
     public func sets(inWorkout workoutID: UUID) throws(PersistenceError) -> [WorkoutSet] {
         let descriptor = FetchDescriptor<WorkoutSetEntity>(
@@ -24,12 +35,19 @@ public actor WorkoutRepository: WorkoutStore {
         return try modelContext.fetchMapped(descriptor).map { set throws(PersistenceError) in try set.domainValue() }
     }
 
-    /// Live sets of an exercise across all workouts.
+    /// Live sets of an exercise across all live workouts.
+    ///
+    /// Deleting a workout doesn't touch its sets, so they're filtered here; otherwise a deleted
+    /// session could still be offered as "last time".
     public func sets(ofExercise exerciseID: UUID) throws(PersistenceError) -> [WorkoutSet] {
+        let deletedWorkouts = FetchDescriptor<WorkoutEntity>(predicate: #Predicate { $0.deletedAt != nil })
+        let hidden = try Set(modelContext.fetchMapped(deletedWorkouts).map(\.id))
         let descriptor = FetchDescriptor<WorkoutSetEntity>(
             predicate: #Predicate { $0.exerciseID == exerciseID && $0.deletedAt == nil }
         )
-        return try modelContext.fetchMapped(descriptor).map { set throws(PersistenceError) in try set.domainValue() }
+        return try modelContext.fetchMapped(descriptor)
+            .filter { !hidden.contains($0.workoutID) }
+            .map { set throws(PersistenceError) in try set.domainValue() }
     }
 
     /// Validates and saves the workout and its sets atomically; stale revisions are skipped.

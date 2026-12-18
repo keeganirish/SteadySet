@@ -8,10 +8,14 @@ public protocol WorkoutStore: Sendable {
     /// The workout that was started but never finished, to restore after a crash or relaunch.
     func unfinishedWorkout() async throws -> Workout?
 
+    /// Finished workouts, newest first.
+    func finishedWorkouts() async throws -> [Workout]
+
     /// Sets of one workout in logging order.
     func sets(inWorkout workoutID: UUID) async throws -> [WorkoutSet]
 
-    /// Every set of one exercise, for records and overload suggestions.
+    /// Every set of one exercise outside deleted workouts, for records, overload suggestions
+    /// and last-session values.
     func sets(ofExercise exerciseID: UUID) async throws -> [WorkoutSet]
 
     /// Saves a workout and its sets in one transaction, so a crash leaves all or none (D-03).
