@@ -10,20 +10,21 @@
 
 Tick every box or explain why it doesn't apply. Rule IDs refer to ENGINEERING.md.
 
-**Scope**
+### Scope
 - [ ] One purpose, under 400 changed lines; unrelated changes are in another PR (G-04, M-04)
 - [ ] Each commit is one logical step with a Conventional Commit message (G-01, G-02)
-- [ ] I searched for existing code before adding new types or helpers; nothing is duplicated (M-01)
+- [ ] Searched for existing code before adding types or functions; nothing is duplicated (M-01)
 - [ ] Anything this replaces is deleted; no unused code, parameters or options (M-02)
 
-**Code**
+### Code
 - [ ] Follows the canonical pattern in `docs/patterns/` (M-03)
 - [ ] No literal colours, sizes, strings, URLs or config values (C-11 to C-13)
 - [ ] Comments explain why, not what; no placeholder text (C-15, C-16)
+- [ ] Prose is direct and concise, with no emojis (W-01 to W-03)
 - [ ] Errors are handled or mapped, never swallowed (C-03, A-10)
 - [ ] Accessibility: labels, traits, Dynamic Type checked (C-18)
 
-**Security, privacy, data integrity**
+### Security, privacy, data integrity
 - [ ] No new data leaves the device, or `docs/data-inventory.md` and the privacy manifest are updated (P-01, S-14)
 - [ ] Health data stays in `Data/Health` and is never logged or synced (S-06)
 - [ ] New tables have RLS enabled + forced, `auth.uid()` policies and SQL tests (S-01, T-06)
@@ -32,12 +33,12 @@ Tick every box or explain why it doesn't apply. Rule IDs refer to ENGINEERING.md
 - [ ] No secrets, tokens or personal data in code, logs or fixtures (S-04, S-05, S-08)
 - [ ] New dependency? ADR added, verified real, pinned exactly (A-09, S-10)
 
-**Tests**
+### Tests
 - [ ] New logic has tests that would fail if the logic broke (T-01)
 - [ ] Bug fix starts with a failing test (T-05)
 - [ ] Tests are deterministic: injected clock, calendar, locale (T-04)
-- [ ] I ran `scripts/verify.sh` locally and it passed
+- [ ] `scripts/verify.sh` ran locally and passed
 
 ## Decisions
 
-<!-- Any decision worth an ADR? Link it. One line for the Decisions Made list. -->
+<!-- Link the ADR for any significant decision. Add one line for the Decisions Made list. -->
