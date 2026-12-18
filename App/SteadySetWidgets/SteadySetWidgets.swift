@@ -5,6 +5,7 @@ import WidgetKit
 @main
 struct SteadySetWidgets: WidgetBundle {
     var body: some Widget {
+        TodayWidget()
         StreakWidget()
         WeekWidget()
     }
