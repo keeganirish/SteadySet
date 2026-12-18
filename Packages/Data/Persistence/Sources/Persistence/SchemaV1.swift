@@ -47,6 +47,8 @@ enum SchemaV1: VersionedSchema {
         var name: String
         /// JSON, because a routine's exercises sync and resolve as one record with it.
         var exercises: Data
+        /// One bit per weekday, bit 0 for Sunday, so a schedule is a single column on the server too.
+        var weekdays: Int = 0
         var gymProfileID: UUID?
         var deletedAt: Date?
         var revision: String
