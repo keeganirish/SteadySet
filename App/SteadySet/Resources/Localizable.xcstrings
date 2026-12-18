@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "history.empty.message" : {
+      "comment" : "Explains the empty history on a new install.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts you log will show up here."
+          }
+        }
+      }
+    },
+    "history.empty.title" : {
+      "comment" : "Title shown when no workouts have been logged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Workouts Yet"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
