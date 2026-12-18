@@ -1,3 +1,4 @@
+import DashboardViewModels
 import Domain
 import Foundation
 import LoggingViewModels
@@ -11,37 +12,65 @@ import SwiftData
 struct AppDependencies {
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
+    let dashboard: DashboardDependencies
+
+    private static let now: @Sendable () -> Date = { Date() }
+    private static let makeID: @Sendable () -> UUID = { UUID() }
+    private static let unit = WeightUnit.pounds
 
     /// Opens the store and wires every feature to it.
     static func live() throws -> Self {
         let useMemory = ProcessInfo.processInfo.arguments.contains(AppConfig.inMemoryStoreArgument)
-        let container = try PersistentStore.makeContainer(
-            at: useMemory ? .inMemory : .appGroup(identifier: AppConfig.appGroup)
+        let stores = Stores(
+            container: try PersistentStore.makeContainer(
+                at: useMemory ? .inMemory : .appGroup(identifier: AppConfig.appGroup)
+            )
         )
-        let defaults = UserDefaults(suiteName: AppConfig.appGroup) ?? .standard
-        let workouts = WorkoutRepository(modelContainer: container)
-        let exercises = ExerciseRepository(modelContainer: container)
-        let routineStore = RoutineRepository(modelContainer: container)
-        let revisions = StoredRevisions(defaults: defaults).clock()
-        let now: @Sendable () -> Date = { Date() }
-        let makeID: @Sendable () -> UUID = { UUID() }
+        let revisions = StoredRevisions(defaults: UserDefaults(suiteName: AppConfig.appGroup) ?? .standard).clock()
         return Self(
             routines: RoutinesDependencies(
-                exercises: exercises,
-                routines: routineStore,
+                exercises: stores.exercises,
+                routines: stores.routines,
                 revisions: revisions,
                 now: now,
                 makeID: makeID
             ),
             logging: LoggingDependencies(
-                stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
+                stores: .init(workouts: stores.workouts, exercises: stores.exercises, routines: stores.routines),
                 revisions: revisions,
                 alerts: NotificationRestAlerts(now: now),
                 time: (now: now, sleep: { try await Task.sleep(for: $0) }),
                 makeID: makeID,
-                unit: .pounds
-            )
+                unit: unit
+            ),
+            dashboard: dashboard(stores, revisions: revisions)
         )
+    }
+
+    private static func dashboard(_ stores: Stores, revisions: RevisionClock) -> DashboardDependencies {
+        DashboardDependencies(
+            stores: .init(workouts: stores.workouts, routines: stores.routines, profiles: stores.profiles),
+            revisions: revisions,
+            calendar: .autoupdatingCurrent,
+            now: now,
+            makeID: makeID,
+            unit: unit
+        )
+    }
+}
+
+/// Every repository, opened on one container.
+private struct Stores {
+    let workouts: WorkoutRepository
+    let exercises: ExerciseRepository
+    let routines: RoutineRepository
+    let profiles: ProfileRepository
+
+    init(container: ModelContainer) {
+        workouts = WorkoutRepository(modelContainer: container)
+        exercises = ExerciseRepository(modelContainer: container)
+        routines = RoutineRepository(modelContainer: container)
+        profiles = ProfileRepository(modelContainer: container)
     }
 }
 

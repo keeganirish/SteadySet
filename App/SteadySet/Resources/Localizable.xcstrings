@@ -66,6 +66,17 @@
           }
         }
       }
+    },
+    "tab.summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
