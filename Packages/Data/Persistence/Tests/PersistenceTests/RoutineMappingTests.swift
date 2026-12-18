@@ -58,7 +58,7 @@ struct RoutineMappingTests {
                     exerciseID: StoreFixture.exerciseID,
                     targetSets: 3,
                     targetReps: 5,
-                    targetWeight: try #require(Weight(grams: 102_058)),
+                    targetWeight: Weight(grams: 102_058),
                     rest: .seconds(180),
                     supersetGroup: 1,
                     progression: rule
