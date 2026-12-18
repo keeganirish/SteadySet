@@ -1,0 +1,84 @@
+import Domain
+import Foundation
+
+extension ActiveWorkoutModel {
+    /// Checks off a set, or unchecks it. Checking one off starts the rest for its exercise.
+    public func toggleCompletion(of setID: UUID) async {
+        guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
+        set.completedAt = set.completedAt == nil ? dependencies.now() : nil
+        guard await commit(set) else { return }
+        if set.completedAt != nil {
+            startRest(after: set)
+        }
+    }
+
+    /// Sets the weight, typed in the exercise's unit.
+    public func updateWeight(of setID: UUID, to value: Double) async {
+        guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
+        guard let weight = Weight(value, unit(of: set.exerciseID)) else {
+            failure = .invalidValue
+            return
+        }
+        set.weight = weight
+        await commit(set)
+    }
+
+    /// Sets the rep count.
+    public func updateReps(of setID: UUID, to reps: Int) async {
+        guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
+        set.reps = reps
+        do {
+            try set.validate()
+        } catch {
+            failure = .invalidValue
+            return
+        }
+        await commit(set)
+    }
+
+    /// Adds a copy of the exercise's last set, ready to check off.
+    public func repeatLastSet(of exerciseID: UUID) async {
+        let previous = setList
+        let revision = await dependencies.revisions.next()
+        let changed = setList.repeatLastSet(of: exerciseID, id: dependencies.makeID(), revision: revision)
+        await commit(changed, reverting: previous)
+    }
+
+    /// Removes a set from the workout.
+    public func removeSet(_ setID: UUID) async {
+        let previous = setList
+        let revision = await dependencies.revisions.next()
+        let changed = setList.remove(setID, at: dependencies.now(), revision: revision)
+        await commit(changed, reverting: previous)
+    }
+
+    private func startRest(after set: WorkoutSet) {
+        let exercise = catalog[set.exerciseID]
+        let entry = routine?.exercises.first { $0.exerciseID == set.exerciseID }
+        rest.start(entry?.rest(for: exercise) ?? exercise?.defaultRest ?? RoutineExercise.fallbackRest)
+    }
+
+    @discardableResult
+    private func commit(_ set: WorkoutSet) async -> Bool {
+        let previous = setList
+        var revised = set
+        revised.revision = await dependencies.revisions.next()
+        setList.replace(revised)
+        return await commit([revised], reverting: previous)
+    }
+
+    /// Saves `changed` in one transaction, or puts the list back as it was so the screen never
+    /// shows a set that isn't stored.
+    @discardableResult
+    private func commit(_ changed: [WorkoutSet], reverting previous: SetList) async -> Bool {
+        guard let workout, !changed.isEmpty else { return false }
+        do {
+            try await dependencies.workouts.save(workout, sets: changed)
+            return true
+        } catch {
+            setList = previous
+            failure = .saveFailed
+            return false
+        }
+    }
+}
