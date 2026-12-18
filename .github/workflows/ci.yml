@@ -124,7 +124,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Load build settings
         # GITHUB_ENV takes bare KEY=value lines; ci.env also has comments and shell quoting.
-        run: grep -E '^[A-Z_]+=' ci.env | tr -d '"' >> "$GITHUB_ENV"
+        run: grep -E '^[A-Z][A-Z0-9_]*=' ci.env | tr -d '"' >> "$GITHUB_ENV"
       - name: Package tests and coverage gates (C-05, T-09, A-06)
         run: bash scripts/test-packages.sh
       - name: Generate Xcode project (ADR 0003)
