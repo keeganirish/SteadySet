@@ -71,7 +71,7 @@ extension WorkoutLogModel {
     /// Saves `changed` in one transaction, or puts the list back as it was so the screen never
     /// shows a set that isn't stored.
     @discardableResult
-    private func commit(_ changed: [WorkoutSet], reverting previous: SetList) async -> Bool {
+    func commit(_ changed: [WorkoutSet], reverting previous: SetList) async -> Bool {
         guard let workout, !changed.isEmpty else { return false }
         do {
             try await dependencies.workouts.save(workout, sets: changed)

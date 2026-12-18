@@ -50,7 +50,7 @@ struct LoggingFixture {
         }
     }
 
-    /// A stored routine of `sets` × 5 bench press.
+    /// A stored routine of `sets` sets of 5 to 8 bench press.
     func routine(sets: Int) async throws -> Routine {
         let entry = RoutineExercise(
             id: ids.make(),
