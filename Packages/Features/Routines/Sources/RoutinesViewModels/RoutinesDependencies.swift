@@ -32,24 +32,3 @@ public enum RoutinesFailure: Error, Equatable, Sendable {
     /// A change couldn't be saved and was not applied.
     case saveFailed
 }
-
-/// Every exercise the person can pick, built-ins first, looked up by ID.
-public struct ExerciseCatalog: Sendable {
-    /// Built-ins, then the person's own by name.
-    public let all: [Exercise]
-    private let byID: [UUID: Exercise]
-
-    init(_ exercises: [Exercise]) {
-        all = exercises
-        byID = Dictionary(exercises.map { ($0.id, $0) }) { first, _ in first }
-    }
-
-    static func load(from store: any ExerciseStore) async throws -> Self {
-        Self(ExerciseLibrary.merged(with: try await store.exercises()))
-    }
-
-    /// The exercise with `id`, if it still exists.
-    public subscript(id: UUID) -> Exercise? {
-        byID[id]
-    }
-}
