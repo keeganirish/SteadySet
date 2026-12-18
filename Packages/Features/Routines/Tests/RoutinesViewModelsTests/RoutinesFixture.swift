@@ -1,0 +1,37 @@
+import Domain
+import DomainTestDoubles
+import Foundation
+
+@testable import RoutinesViewModels
+
+/// A store, clock and ID sequence shared by one test.
+struct RoutinesFixture {
+    private static let nowSeconds: TimeInterval = 1_797_000_000
+    static let now = Date(timeIntervalSince1970: nowSeconds)
+
+    let stores = InMemoryStores()
+    let ids = SequentialIDs()
+    let dependencies: RoutinesDependencies
+
+    init() {
+        let ids = ids
+        dependencies = RoutinesDependencies(
+            exercises: stores,
+            routines: stores,
+            revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
+            now: { Self.now },
+            makeID: { ids.make() }
+        )
+    }
+
+    var bench: Exercise {
+        get throws {
+            guard let bench = ExerciseLibrary.exercises.first else { throw FixtureError.emptyLibrary }
+            return bench
+        }
+    }
+}
+
+enum FixtureError: Error {
+    case emptyLibrary
+}
