@@ -8,8 +8,8 @@ import Testing
 struct FinishWorkoutTests {
     private let fixture = LoggingFixture()
 
-    private func loggedOneOfTwoSets() async throws -> ActiveWorkoutModel {
-        let model = ActiveWorkoutModel(dependencies: fixture.dependencies)
+    private func loggedOneOfTwoSets() async throws -> WorkoutLogModel {
+        let model = WorkoutLogModel(dependencies: fixture.dependencies)
         await model.start(try await fixture.routine(sets: 2))
         let set = try #require(model.setList.sets.first)
         await model.updateReps(of: set.id, to: 7)
@@ -66,7 +66,7 @@ struct FinishWorkoutTests {
 
     @Test("Last session's values are shown beside the matching set")
     func showsLastTime() async throws {
-        let first = ActiveWorkoutModel(dependencies: fixture.dependencies)
+        let first = WorkoutLogModel(dependencies: fixture.dependencies)
         await first.start(try await fixture.routine(sets: 2))
         let done = try #require(first.setList.sets.first)
         await first.updateReps(of: done.id, to: 9)
@@ -74,7 +74,7 @@ struct FinishWorkoutTests {
         await first.finish(updatingRoutine: false)
         let routine = try #require(await fixture.stores.routines().first)
 
-        let second = ActiveWorkoutModel(dependencies: fixture.dependencies)
+        let second = WorkoutLogModel(dependencies: fixture.dependencies)
         await second.start(routine)
 
         let sets = second.setList.sets

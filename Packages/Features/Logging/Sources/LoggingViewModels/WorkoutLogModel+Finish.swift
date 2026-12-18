@@ -1,7 +1,7 @@
 import Domain
 import Foundation
 
-extension ActiveWorkoutModel {
+extension WorkoutLogModel {
     /// Whether any set has been checked off, which is what makes a workout worth saving.
     public var hasCompletedSets: Bool {
         setList.sets.contains { $0.completedAt != nil }
