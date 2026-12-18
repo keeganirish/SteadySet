@@ -11,9 +11,49 @@ enum SchemaV1: VersionedSchema {
 
     static var models: [any PersistentModel.Type] {
         [
+            ExerciseEntity.self,
+            RoutineEntity.self,
             WorkoutEntity.self,
             WorkoutSetEntity.self,
         ]
+    }
+
+    @Model
+    final class ExerciseEntity {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        var muscleGroup: String
+        var equipment: String
+        var weightUnit: String?
+        var defaultRestSeconds: Int?
+        var deletedAt: Date?
+        var revision: String
+
+        init(id: UUID, name: String, muscleGroup: String, equipment: String, revision: String) {
+            self.id = id
+            self.name = name
+            self.muscleGroup = muscleGroup
+            self.equipment = equipment
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class RoutineEntity {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        /// JSON, because a routine's exercises sync and resolve as one record with it.
+        var exercises: Data
+        var gymProfileID: UUID?
+        var deletedAt: Date?
+        var revision: String
+
+        init(id: UUID, name: String, exercises: Data, revision: String) {
+            self.id = id
+            self.name = name
+            self.exercises = exercises
+            self.revision = revision
+        }
     }
 
     @Model

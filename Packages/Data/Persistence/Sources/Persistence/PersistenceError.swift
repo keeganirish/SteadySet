@@ -23,6 +23,15 @@ enum Column {
         return value
     }
 
+    static func decodeIfPresent<Value: RawRepresentable<String>>(
+        _ raw: String?,
+        as type: Value.Type,
+        record id: UUID
+    ) throws(PersistenceError) -> Value? {
+        guard let raw else { return nil }
+        return try decode(raw, as: type, record: id)
+    }
+
     static func revision(_ encoded: String, record id: UUID) throws(PersistenceError) -> HybridTimestamp {
         guard let revision = HybridTimestamp(encoded: encoded) else { throw .corruptRecord(id: id) }
         return revision
@@ -32,4 +41,8 @@ enum Column {
         guard let weight = Weight(grams: grams) else { throw .corruptRecord(id: id) }
         return weight
     }
+}
+
+extension Duration {
+    var wholeSeconds: Int { Int(components.seconds) }
 }
