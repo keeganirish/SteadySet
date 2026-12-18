@@ -16,6 +16,8 @@ packages:
     path: Packages/Features/Routines
   Logging:
     path: Packages/Features/Logging
+  Dashboard:
+    path: Packages/Features/Dashboard
 targets:
   SteadySet:
     type: application
@@ -31,6 +33,7 @@ targets:
       - package: Persistence
       - package: Routines
       - package: Logging
+      - package: Dashboard
   SteadySetUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -56,3 +59,4 @@ schemes:
         - package: Persistence/PersistenceTests
         - package: Routines/RoutinesViewModelsTests
         - package: Logging/LoggingViewModelsTests
+        - package: Dashboard/DashboardViewModelsTests

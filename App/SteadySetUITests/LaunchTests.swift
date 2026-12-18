@@ -7,14 +7,14 @@ final class LaunchTests: XCTestCase {
 
     // Also the screenshot CI attaches to every PR, so reviewers without a Mac can see the app.
     @MainActor
-    func test_launch_newInstall_invitesFirstRoutine() {
+    func test_launch_newInstall_showsSummary() {
         let app = XCUIApplication()
         app.launchArguments = ["--in-memory-store"]
 
         app.launch()
 
-        XCTAssertTrue(app.buttons["routines.new"].firstMatch.waitForExistence(timeout: 10))
-        attachScreenshot(of: app, named: "1 Routines – new install")
+        XCTAssertTrue(app.staticTexts["dashboard.next.empty"].waitForExistence(timeout: 10))
+        attachScreenshot(of: app, named: "1 Summary – new install")
     }
 }
 

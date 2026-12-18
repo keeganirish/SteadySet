@@ -1,6 +1,6 @@
 import XCTest
 
-/// The v1 loop end to end: create a routine, log a set, finish, find it in history.
+/// The v1 loop end to end: create a routine, log a set, finish, see it on the summary and in history.
 final class CoreLoopTests: XCTestCase {
     private let timeout: TimeInterval = 10
     private let exerciseName = "Barbell Bench Press"
@@ -15,6 +15,7 @@ final class CoreLoopTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
         app.launch()
 
+        app.tabBars.buttons["Routines"].tap()
         createRoutine(named: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
@@ -33,9 +34,13 @@ final class CoreLoopTests: XCTestCase {
         attachScreenshot(of: app, named: "6 Finish options")
         app.buttons["Save Workout"].tap()
 
+        app.tabBars.buttons["Summary"].tap()
+        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "7 Summary after a workout")
+
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
-        attachScreenshot(of: app, named: "7 History")
+        attachScreenshot(of: app, named: "8 History")
     }
 
     @MainActor
