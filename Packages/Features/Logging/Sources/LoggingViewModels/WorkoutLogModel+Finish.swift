@@ -47,7 +47,7 @@ extension WorkoutLogModel {
         reset()
     }
 
-    private func save(_ routine: Routine) async {
+    func save(_ routine: Routine) async {
         do {
             try await dependencies.routines.save(routine)
         } catch {
