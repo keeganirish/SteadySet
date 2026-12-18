@@ -1,0 +1,52 @@
+import Foundation
+
+/// A value the person can type, checked before it's saved or synced.
+///
+/// The same limits are mirrored as server `CHECK` constraints (D-06), so a buggy or hostile
+/// client can't store what the app itself would reject.
+public protocol Validatable {
+    /// Throws for the first field that breaks a rule.
+    func validate() throws(ValidationError)
+}
+
+/// The field that failed validation, for the form to highlight.
+public struct ValidationError: Error, Equatable, Sendable {
+    /// Every field the domain validates.
+    public enum Field: String, Sendable {
+        case name
+        case rest
+        case targetSets
+        case targetReps
+    }
+
+    /// The offending field.
+    public let field: Field
+
+    /// Creates an error for `field`.
+    public init(field: Field) {
+        self.field = field
+    }
+}
+
+/// Limits shared by validation and, via migrations, the server schema.
+enum Limits {
+    static let nameLength = 1...100
+    static let restSeconds: ClosedRange<Int64> = 0...3_600
+    static let targetSets = 1...20
+    static let targetReps = 1...100
+}
+
+extension ValidationError {
+    static func check(_ isValid: Bool, _ field: Field) throws(Self) {
+        guard isValid else { throw ValidationError(field: field) }
+    }
+
+    static func checkName(_ name: String) throws(Self) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        try check(Limits.nameLength.contains(trimmed.count), .name)
+    }
+
+    static func checkRest(_ rest: Duration?) throws(Self) {
+        try check(rest.map { Limits.restSeconds.contains($0.components.seconds) } ?? true, .rest)
+    }
+}
