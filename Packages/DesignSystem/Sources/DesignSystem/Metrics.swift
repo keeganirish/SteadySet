@@ -41,6 +41,8 @@ public enum Size {
     public static let ringStroke: CGFloat = 4
     /// A day marker in a week row, before Dynamic Type scaling.
     public static let dayMarker: CGFloat = 28
+    /// The streak ring on the summary screen, before Dynamic Type scaling.
+    public static let streakRing: CGFloat = 64
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
@@ -50,6 +52,8 @@ extension Font {
     public static let setValue = Font.system(.title3, design: .rounded, weight: .semibold).monospacedDigit()
     /// Small numbers such as last session's values.
     public static let setHint = Font.system(.footnote, design: .rounded).monospacedDigit()
+    /// A headline number such as the streak.
+    public static let statValue = Font.system(.title, design: .rounded, weight: .bold).monospacedDigit()
     /// The rest timer countdown.
     public static let timer = Font.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
 }
