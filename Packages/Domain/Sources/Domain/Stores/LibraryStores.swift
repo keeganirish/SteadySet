@@ -1,0 +1,20 @@
+/// Reads and writes the person's own exercises and their changes to built-ins.
+///
+/// Like ``WorkoutStore``, implementations hide soft-deleted records, validate before saving
+/// and skip stale revisions.
+public protocol ExerciseStore: Sendable {
+    /// Stored exercises, including any built-in the person has changed.
+    func exercises() async throws -> [Exercise]
+
+    /// Saves a new or changed exercise.
+    func save(_ exercise: Exercise) async throws
+}
+
+/// Reads and writes routines, with the same guarantees as ``ExerciseStore``.
+public protocol RoutineStore: Sendable {
+    /// Every live routine.
+    func routines() async throws -> [Routine]
+
+    /// Saves a new or changed routine; a routine with `deletedAt` set is hidden from then on.
+    func save(_ routine: Routine) async throws
+}
