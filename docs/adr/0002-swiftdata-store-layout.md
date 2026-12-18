@@ -13,7 +13,7 @@ detail that has changed between OS releases.
 
 The `Data/Persistence` package depends on the local `Domain` package. That is a path
 dependency, not a third-party one, but the dependency check (A-09) asks for an ADR whenever
-a `.package(` line is added, and the decisions below deserve one anyway.
+a `.package(` line is added, and the decisions below need a record regardless.
 
 ## Decision
 
