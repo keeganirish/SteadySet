@@ -33,7 +33,7 @@ final class LibraryRepositoriesTests {
             id: StoreFixture.id(id + 1),
             exerciseID: StoreFixture.exerciseID,
             targetSets: 3,
-            targetReps: 8
+            repRange: 8...12
         )
         return Routine(id: StoreFixture.id(id), name: name, exercises: [entry], revision: clock.tick(now: start))
     }
