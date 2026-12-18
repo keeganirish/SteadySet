@@ -266,6 +266,50 @@
         }
       }
     },
+    "log.increase.detail %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every set reached the top of the rep range at %1$@ %2$@ last time."
+          }
+        }
+      }
+    },
+    "log.increase.dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current weight"
+          }
+        }
+      }
+    },
+    "log.increase.step %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "log.increase.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for more weight"
+          }
+        }
+      }
+    },
     "log.repeatLastSet" : {
       "extractionState" : "manual",
       "localizations" : {
