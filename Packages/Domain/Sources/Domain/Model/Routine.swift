@@ -11,6 +11,8 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
     public var name: String
     /// In the order they're performed.
     public var exercises: [RoutineExercise]
+    /// Days of the week it's planned for; empty when it isn't on a schedule.
+    public var weekdays: Set<Weekday>
     /// The gym this routine is usually done at, if any.
     public var gymProfileID: UUID?
     /// Set when the person deletes it; past workouts keep a link to it.
@@ -23,6 +25,7 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
         id: UUID,
         name: String,
         exercises: [RoutineExercise],
+        weekdays: Set<Weekday> = [],
         gymProfileID: UUID? = nil,
         deletedAt: Date? = nil,
         revision: HybridTimestamp
@@ -30,6 +33,7 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
         self.id = id
         self.name = name
         self.exercises = exercises
+        self.weekdays = weekdays
         self.gymProfileID = gymProfileID
         self.deletedAt = deletedAt
         self.revision = revision
