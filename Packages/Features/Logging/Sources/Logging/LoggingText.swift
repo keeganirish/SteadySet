@@ -21,12 +21,6 @@ extension LoggingFailure {
     }
 }
 
-/// Weights are shown with at most two decimals, enough for 2.5 lb or 1.25 kg plates.
-enum WeightText {
-    private static let maximumDecimals = 2
-    static let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...maximumDecimals))
-}
-
 extension View {
     /// Shows `failure` as an alert and clears it when dismissed.
     func failureAlert(_ failure: Binding<LoggingFailure?>) -> some View {

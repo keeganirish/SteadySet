@@ -24,6 +24,13 @@ public enum Radius {
     public static let large: CGFloat = 20
 }
 
+/// Weights are shown with at most two decimals, enough for 2.5 lb or 1.25 kg plates.
+public enum WeightText {
+    private static let maximumDecimals = 2
+    /// The format for any weight on screen or in a field.
+    public static let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...maximumDecimals))
+}
+
 /// Fixed sizes that aren't spacing.
 public enum Size {
     /// Apple's minimum hit target; every tappable control is at least this big.

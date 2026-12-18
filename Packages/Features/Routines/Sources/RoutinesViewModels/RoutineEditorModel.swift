@@ -93,6 +93,26 @@ public final class RoutineEditorModel: Identifiable {
         entry.rest(for: catalog[entry.exerciseID])
     }
 
+    /// The unit `entry`'s starting weight is typed in.
+    public func unit(of entry: RoutineExercise) -> WeightUnit {
+        catalog[entry.exerciseID]?.weightUnit ?? dependencies.unit
+    }
+
+    /// Sets the weight an entry starts from, typed in its unit, or clears it with `nil` for
+    /// an exercise whose weight the person doesn't know yet.
+    public func setStartingWeight(_ value: Double?, for entryID: UUID) {
+        guard let index = entries.firstIndex(where: { $0.id == entryID }) else { return }
+        guard let value else {
+            entries[index].targetWeight = nil
+            return
+        }
+        guard let weight = Weight(value, unit(of: entries[index])) else {
+            failure = .invalidValue
+            return
+        }
+        entries[index].targetWeight = weight
+    }
+
     /// Lengthens or shortens one entry's rest by one step, within the allowed range.
     public func adjustRest(of entryID: UUID, longer: Bool) {
         guard let index = entries.firstIndex(where: { $0.id == entryID }) else { return }

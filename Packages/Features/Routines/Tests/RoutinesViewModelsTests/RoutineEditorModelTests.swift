@@ -68,6 +68,36 @@ struct RoutineEditorModelTests {
         #expect(editor.weekdays == [.thursday])
     }
 
+    @Test("Starting weights are optional per exercise and saved in the person's unit")
+    func startingWeights() async throws {
+        let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
+        editor.name = "Push"
+        editor.add(try fixture.bench)
+        editor.add(try fixture.bench)
+        let known = try #require(editor.entries.first?.id)
+
+        editor.setStartingWeight(135, for: known)
+        _ = await editor.save()
+
+        let saved = try #require(await fixture.stores.routines().first)
+        #expect(saved.exercises.map(\.targetWeight) == [Weight(135, .pounds), nil])
+    }
+
+    @Test("A weight out of range is reported and not applied; clearing removes it")
+    func invalidStartingWeight() throws {
+        let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
+        editor.add(try fixture.bench)
+        let entry = try #require(editor.entries.first?.id)
+        editor.setStartingWeight(95, for: entry)
+
+        editor.setStartingWeight(-5, for: entry)
+        #expect(editor.failure == .invalidValue)
+        #expect(editor.entries.first?.targetWeight == Weight(95, .pounds))
+
+        editor.setStartingWeight(nil, for: entry)
+        #expect(editor.entries.first?.targetWeight == nil)
+    }
+
     @Test("A failed save is reported and nothing is stored")
     func reportsSaveFailure() async throws {
         let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
