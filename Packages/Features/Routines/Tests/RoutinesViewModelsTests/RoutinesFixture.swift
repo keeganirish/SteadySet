@@ -20,7 +20,8 @@ struct RoutinesFixture {
             routines: stores,
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
             now: { Self.now },
-            makeID: { ids.make() }
+            makeID: { ids.make() },
+            unit: .pounds
         )
     }
 

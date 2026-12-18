@@ -8,20 +8,23 @@ public struct RoutinesDependencies: Sendable {
     let revisions: RevisionClock
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> UUID
+    let unit: WeightUnit
 
-    /// Collects the dependencies.
+    /// Collects the dependencies. `unit` is the person's unit, used unless an exercise overrides it.
     public init(
         exercises: any ExerciseStore,
         routines: any RoutineStore,
         revisions: RevisionClock,
         now: @escaping @Sendable () -> Date,
-        makeID: @escaping @Sendable () -> UUID
+        makeID: @escaping @Sendable () -> UUID,
+        unit: WeightUnit
     ) {
         self.exercises = exercises
         self.routines = routines
         self.revisions = revisions
         self.now = now
         self.makeID = makeID
+        self.unit = unit
     }
 }
 
@@ -31,4 +34,6 @@ public enum RoutinesFailure: Error, Equatable, Sendable {
     case loadFailed
     /// A change couldn't be saved and was not applied.
     case saveFailed
+    /// A typed value is out of range and was not applied.
+    case invalidValue
 }
