@@ -6,3 +6,8 @@ INFOPLIST_KEY_CFBundleDisplayName = SteadySet
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+
+// The store lives in this App Group so the widgets and Live Activity can read it.
+APP_GROUP_IDENTIFIER = group.com.keeganirish.steadyset
+INFOPLIST_FILE = App/SteadySet/Info.plist
+CODE_SIGN_ENTITLEMENTS = App/SteadySet/SteadySet.entitlements
