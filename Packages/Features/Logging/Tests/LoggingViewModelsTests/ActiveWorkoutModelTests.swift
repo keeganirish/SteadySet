@@ -1,0 +1,109 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import LoggingViewModels
+
+@MainActor
+struct ActiveWorkoutModelTests {
+    private let fixture = LoggingFixture()
+
+    private func started(sets: Int = 2) async throws -> ActiveWorkoutModel {
+        let model = ActiveWorkoutModel(dependencies: fixture.dependencies)
+        await model.start(try await fixture.routine(sets: sets))
+        return model
+    }
+
+    @Test("Starting stores the workout and every planned set before the first tap")
+    func startSavesPlan() async throws {
+        let model = try await started(sets: 3)
+
+        let workout = try #require(model.workout)
+        #expect(await fixture.stores.unfinishedWorkout() == workout)
+        #expect(await fixture.stores.sets(inWorkout: workout.id).count == 3)
+    }
+
+    @Test("A second start while a workout is in progress changes nothing")
+    func startIsIgnoredWhileActive() async throws {
+        let model = try await started()
+        let first = model.workout
+
+        await model.start(try await fixture.routine(sets: 1))
+
+        #expect(model.workout == first)
+    }
+
+    @Test("Checking off a set saves it and starts the exercise's rest")
+    func checkOffSavesAndRests() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+
+        await model.toggleCompletion(of: set.id)
+
+        let stored = await fixture.stores.sets(inWorkout: set.workoutID).first { $0.id == set.id }
+        #expect(stored?.completedAt == LoggingFixture.now)
+        let rest = try #require(try fixture.bench.defaultRest)
+        #expect(model.rest.endsAt == LoggingFixture.now.addingTimeInterval(rest.timeInterval))
+    }
+
+    @Test("A relaunch restores the workout with its checked-off sets")
+    func restoresAfterRelaunch() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+        await model.toggleCompletion(of: set.id)
+
+        let relaunched = ActiveWorkoutModel(dependencies: fixture.dependencies)
+        await relaunched.restore()
+
+        #expect(relaunched.workout == model.workout)
+        #expect(relaunched.setList.sets.map(\.completedAt) == [LoggingFixture.now, nil])
+        #expect(relaunched.routine?.name == "Push")
+    }
+
+    @Test("A weight is stored in grams from the exercise's unit")
+    func updatesWeight() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+
+        await model.updateWeight(of: set.id, to: 135)
+
+        let stored = await fixture.stores.sets(inWorkout: set.workoutID).first { $0.id == set.id }
+        #expect(stored?.weight == Weight(135, .pounds))
+    }
+
+    @Test("Impossible values are refused and nothing is saved", arguments: [-5.0, .infinity])
+    func rejectsInvalidWeight(value: Double) async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+
+        await model.updateWeight(of: set.id, to: value)
+        await model.updateReps(of: set.id, to: -1)
+
+        #expect(model.failure == .invalidValue)
+        #expect(await fixture.stores.sets(inWorkout: set.workoutID).first == set)
+    }
+
+    @Test("Repeat last set adds a stored copy after the exercise's sets")
+    func repeatsLastSet() async throws {
+        let model = try await started()
+        let exerciseID = try fixture.bench.id
+
+        await model.repeatLastSet(of: exerciseID)
+
+        let workoutID = try #require(model.workout?.id)
+        #expect(model.setList.sets.count == 3)
+        #expect(await fixture.stores.sets(inWorkout: workoutID).map(\.id) == model.setList.sets.map(\.id))
+    }
+
+    @Test("A failed save puts the screen back to what's stored")
+    func revertsOnFailure() async throws {
+        let model = try await started()
+        let before = model.setList
+        await fixture.stores.setFailsWrites(true)
+
+        await model.removeSet(try #require(before.sets.first).id)
+
+        #expect(model.setList == before)
+        #expect(model.failure == .saveFailed)
+    }
+}
