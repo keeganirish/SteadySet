@@ -1,3 +1,4 @@
+import DashboardViewModels
 import Domain
 import Foundation
 import LoggingViewModels
@@ -9,6 +10,7 @@ import SwiftData
 /// features, so everything below it is injected and testable (C-08).
 @MainActor
 struct AppDependencies {
+    let dashboard: DashboardDependencies
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
 
@@ -26,6 +28,7 @@ struct AppDependencies {
         let now: @Sendable () -> Date = { Date() }
         let makeID: @Sendable () -> UUID = { UUID() }
         return Self(
+            dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
             routines: RoutinesDependencies(
                 exercises: exercises,
                 routines: routineStore,
@@ -61,6 +64,39 @@ private struct StoredRevisions {
             node: UUID(),
             now: { Date() },
             persist: { defaults.defaults.set($0.encoded, forKey: Self.latestKey) }
+        )
+    }
+}
+
+extension DashboardDependencies {
+    /// The summary reads the same stores and follows the person's calendar settings as they change.
+    static func live(
+        workouts: any WorkoutStore,
+        routines: any RoutineStore,
+        defaults: UserDefaults,
+        now: @escaping @Sendable () -> Date
+    ) -> Self {
+        Self(
+            workouts: workouts,
+            routines: routines,
+            dismissedMissedDay: StoredMissedDay(defaults: defaults).dismissedDay(),
+            calendar: .autoupdatingCurrent,
+            now: now
+        )
+    }
+}
+
+/// Keeps the missed day the person declined, so the offer doesn't return on the next launch.
+private struct StoredMissedDay {
+    private static let key = "dashboard.dismissedMissedDay"
+
+    let defaults: UserDefaults
+
+    func dismissedDay() -> DashboardDependencies.DismissedMissedDay {
+        let defaults = SharedDefaults(defaults: defaults)
+        return .init(
+            read: { defaults.defaults.object(forKey: Self.key) as? Date },
+            write: { defaults.defaults.set($0, forKey: Self.key) }
         )
     }
 }
