@@ -1,4 +1,5 @@
 import Domain
+import RoutinesViewModels
 import SwiftUI
 
 extension MuscleGroup {
