@@ -17,7 +17,7 @@ struct DashboardModelTests {
         #expect(model.weeks.allSatisfy { week in week.days.allSatisfy { !$0.trained } })
         #expect(model.streak.weeks == 0)
         #expect(model.weeklyTarget == UserProfile.defaultWeeklyTarget)
-        #expect(model.nextRoutine == nil)
+        #expect(model.next == nil)
     }
 
     @Test("Finished workouts fill the calendar and build the streak")
@@ -46,7 +46,23 @@ struct DashboardModelTests {
 
         await model.load()
 
-        #expect(model.nextRoutine?.id == push.id)
+        #expect(model.next?.routine.id == push.id)
+        #expect(model.daysUntilNext == nil)
+    }
+
+    @Test("A scheduled routine is suggested with the days until it's due")
+    func suggestsScheduledRoutine() async throws {
+        let fixture = try DashboardFixture()
+        let inTwoDays = try #require(fixture.calendar.date(byAdding: .day, value: 2, to: DashboardFixture.now))
+        let weekday = try #require(Weekday(rawValue: fixture.calendar.component(.weekday, from: inTwoDays)))
+        _ = try await fixture.saveRoutine("Push")
+        let legs = try await fixture.saveRoutine("Legs", on: [weekday])
+        let model = DashboardModel(dependencies: fixture.dependencies)
+
+        await model.load()
+
+        #expect(model.next?.routine.id == legs.id)
+        #expect(model.daysUntilNext == 2)
     }
 
     @Test("Changing the target saves a profile and recounts the streak")

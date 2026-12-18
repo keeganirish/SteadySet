@@ -14,7 +14,7 @@ struct DashboardFixture {
     let stores = InMemoryStores()
     let ids = SequentialIDs()
     let dependencies: DashboardDependencies
-    private let calendar: Calendar
+    let calendar: Calendar
 
     init() throws {
         var calendar = Calendar(identifier: .gregorian)
@@ -45,12 +45,13 @@ struct DashboardFixture {
         try await stores.save(workout, sets: [])
     }
 
-    /// Saves a routine with no exercises.
-    func saveRoutine(_ name: String) async throws -> Routine {
+    /// Saves a routine with no exercises, scheduled on `weekdays`.
+    func saveRoutine(_ name: String, on weekdays: Set<Weekday> = []) async throws -> Routine {
         let routine = Routine(
             id: ids.make(),
             name: name,
             exercises: [],
+            weekdays: weekdays,
             revision: await dependencies.revisions.next()
         )
         try await stores.save(routine)

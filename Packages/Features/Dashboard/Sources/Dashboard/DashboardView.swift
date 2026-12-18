@@ -26,7 +26,7 @@ public struct DashboardView: View {
                             set: { target in Task { await model.setWeeklyTarget(target) } }
                         )
                     )
-                    NextWorkoutCard(routine: model.nextRoutine, onStart: onStart)
+                    NextWorkoutCard(next: model.next, daysUntil: model.daysUntilNext, onStart: onStart)
                     WeekCalendar(weeks: model.weeks)
                 }
                 .padding(Spacing.large)
