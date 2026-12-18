@@ -1,0 +1,103 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import Persistence
+
+struct RoutineMappingTests {
+    private let start = Date(timeIntervalSince1970: 1_797_000_000)
+
+    private func revision() throws -> HybridTimestamp {
+        try #require(HybridTimestamp(encoded: StoreFixture.revision))
+    }
+
+    @Test("An exercise with every optional field set survives a round trip")
+    func exerciseRoundTrips() throws {
+        let exercise = Exercise(
+            id: StoreFixture.exerciseID,
+            name: "Leg Press",
+            muscleGroup: .quadriceps,
+            equipment: .machine,
+            weightUnit: .kilograms,
+            defaultRest: .seconds(150),
+            deletedAt: start,
+            revision: try revision()
+        )
+
+        #expect(try ExerciseEntity(exercise).domainValue() == exercise)
+    }
+
+    @Test("An unknown optional unit is corruption, while a missing one is just unset")
+    func optionalColumns() throws {
+        let entity = ExerciseEntity(
+            id: StoreFixture.exerciseID,
+            name: "Row",
+            muscleGroup: MuscleGroup.back.rawValue,
+            equipment: Equipment.cable.rawValue,
+            revision: StoreFixture.revision
+        )
+
+        #expect(try entity.domainValue().weightUnit == nil)
+        entity.weightUnit = "stone"
+        #expect(throws: PersistenceError.corruptRecord(id: StoreFixture.exerciseID)) { try entity.domainValue() }
+    }
+    @Test("A routine and its exercises, rules included, survive a round trip")
+    func routineRoundTrips() throws {
+        let rule = ProgressionRule(
+            increaseAfter: 2,
+            increment: try #require(Weight(grams: 2_268)),
+            deloadAfter: 3,
+            deloadPercent: 10
+        )
+        let routine = Routine(
+            id: StoreFixture.id(10),
+            name: "Push",
+            exercises: [
+                RoutineExercise(
+                    id: StoreFixture.id(11),
+                    exerciseID: StoreFixture.exerciseID,
+                    targetSets: 3,
+                    targetReps: 5,
+                    targetWeight: try #require(Weight(grams: 102_058)),
+                    rest: .seconds(180),
+                    supersetGroup: 1,
+                    progression: rule
+                ),
+                RoutineExercise(
+                    id: StoreFixture.id(12),
+                    exerciseID: StoreFixture.exerciseID,
+                    targetSets: 2,
+                    targetReps: 12
+                ),
+            ],
+            revision: try revision()
+        )
+
+        #expect(try RoutineEntity(routine).domainValue() == routine)
+    }
+
+    @Test("Equal routines store identical bytes, so an unchanged routine never looks edited")
+    func routineEncodingIsStable() throws {
+        let exercise = RoutineExercise(
+            id: StoreFixture.id(11),
+            exerciseID: StoreFixture.exerciseID,
+            targetSets: 3,
+            targetReps: 5
+        )
+        let routine = Routine(id: StoreFixture.id(10), name: "Pull", exercises: [exercise], revision: try revision())
+
+        #expect(try RoutineEntity(routine).exercises == RoutineEntity(routine).exercises)
+    }
+
+    @Test("Unreadable routine JSON is reported as corruption")
+    func corruptRoutineJSON() {
+        let entity = RoutineEntity(
+            id: StoreFixture.id(10),
+            name: "Legs",
+            exercises: Data("{".utf8),
+            revision: StoreFixture.revision
+        )
+
+        #expect(throws: PersistenceError.corruptRecord(id: StoreFixture.id(10))) { try entity.domainValue() }
+    }
+}
