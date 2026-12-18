@@ -23,7 +23,6 @@ public struct ValidationError: Error, Equatable, Sendable {
         case position
         case endedAt
         case circumference
-        case weeklyTarget
         case increment
         case increaseAfter
         case deloadAfter
@@ -49,7 +48,6 @@ enum Limits {
     static let targetReps = 1...100
     static let rpe = 1.0...10.0
     static let circumferenceMillimetres = 1...3_000
-    static let weeklyTarget = 1...7
     static let progressionSessions = 1...10
     static let deloadPercent = 1...50
 }

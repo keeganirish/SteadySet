@@ -46,7 +46,6 @@ struct ProfileMappingTests {
         let profile = UserProfile(
             id: StoreFixture.id(40),
             weightUnit: .pounds,
-            weeklyTarget: 4,
             activeGymProfileID: StoreFixture.id(30),
             revision: try revision()
         )

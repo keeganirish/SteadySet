@@ -147,14 +147,12 @@ enum SchemaV1: VersionedSchema {
     final class UserProfileEntity {
         @Attribute(.unique) var id: UUID
         var weightUnit: String
-        var weeklyTarget: Int
         var activeGymProfileID: UUID?
         var revision: String
 
-        init(id: UUID, weightUnit: String, weeklyTarget: Int, revision: String) {
+        init(id: UUID, weightUnit: String, revision: String) {
             self.id = id
             self.weightUnit = weightUnit
-            self.weeklyTarget = weeklyTarget
             self.revision = revision
         }
     }

@@ -68,13 +68,12 @@ extension GymProfileEntity {
 
 extension UserProfileEntity {
     convenience init(_ profile: UserProfile) {
-        self.init(id: profile.id, weightUnit: "", weeklyTarget: profile.weeklyTarget, revision: "")
+        self.init(id: profile.id, weightUnit: "", revision: "")
         update(from: profile)
     }
 
     func update(from profile: UserProfile) {
         weightUnit = profile.weightUnit.rawValue
-        weeklyTarget = profile.weeklyTarget
         activeGymProfileID = profile.activeGymProfileID
         revision = profile.revision.encoded
     }
@@ -83,7 +82,6 @@ extension UserProfileEntity {
         UserProfile(
             id: id,
             weightUnit: try Column.decode(weightUnit, as: WeightUnit.self, record: id),
-            weeklyTarget: weeklyTarget,
             activeGymProfileID: activeGymProfileID,
             revision: try Column.revision(revision, record: id)
         )
