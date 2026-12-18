@@ -1,0 +1,11 @@
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = SteadySetWidgets
+PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.steadyset.widgets
+INFOPLIST_KEY_CFBundleDisplayName = SteadySet
+SKIP_INSTALL = YES
+
+// Widgets read the summary snapshot the app writes to this App Group (ADR 0005).
+APP_GROUP_IDENTIFIER = group.com.keeganirish.steadyset
+INFOPLIST_FILE = App/SteadySetWidgets/Info.plist
+CODE_SIGN_ENTITLEMENTS = App/SteadySetWidgets/SteadySetWidgets.entitlements
