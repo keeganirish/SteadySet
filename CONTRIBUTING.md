@@ -6,7 +6,8 @@ Read [`ENGINEERING.md`](ENGINEERING.md) first. It's the rulebook; this file is t
 
 ```sh
 bash scripts/bootstrap.sh                  # installs git hooks from .githooks/
-brew install swiftlint gitleaks periphery  # optional locally, always run in CI
+brew install xcodegen swiftlint gitleaks periphery  # xcodegen required; the rest also run in CI
+xcodegen generate                          # creates SteadySet.xcodeproj from project.yml
 ```
 
 `swift format` ships with Xcode 16+; nothing to install.
