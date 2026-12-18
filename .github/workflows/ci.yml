@@ -39,10 +39,10 @@ jobs:
         run: |
           source ci.env
           if git ls-files -- '*.swift' | grep -q .; then has_swift=true; else has_swift=false; fi
-          if [[ -f "$XCODE_PROJECT/project.pbxproj" ]]; then has_xcode=true; else has_xcode=false; fi
+          if [[ -f "$XCODE_SPEC" ]]; then has_xcode=true; else has_xcode=false; fi
           echo "has-swift=${has_swift}" >> "$GITHUB_OUTPUT"
           echo "has-xcode-project=${has_xcode}" >> "$GITHUB_OUTPUT"
-          echo "Swift sources: ${has_swift}. Xcode project (${XCODE_PROJECT}): ${has_xcode}."
+          echo "Swift sources: ${has_swift}. Xcode project spec (${XCODE_SPEC}): ${has_xcode}."
 
   hygiene:
     name: hygiene
@@ -127,15 +127,54 @@ jobs:
         run: grep -E '^[A-Z_]+=' ci.env | tr -d '"' >> "$GITHUB_ENV"
       - name: Package tests and coverage gates (C-05, T-09, A-06)
         run: bash scripts/test-packages.sh
-      - name: Build and test, warnings as errors (C-05, T-*)
+      - name: Generate Xcode project (ADR 0003)
+        if: needs.detect.outputs.has-xcode-project == 'true'
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec "$XCODE_SPEC"
+      # The recording and the UI tests' screenshots are uploaded below, so the app can be
+      # reviewed on every PR without a Mac.
+      - name: Build and test while recording the Simulator, warnings as errors (C-05, T-*)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: |
           set -o pipefail
+          udid="$(bash scripts/simulator-udid.sh)"
+          xcrun simctl bootstatus "$udid" -b
+          mkdir -p build/preview
+          xcrun simctl io "$udid" recordVideo --codec=h264 --force build/preview/ui-tests.mp4 &
+          recorder=$!
+          status=0
           xcodebuild test \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
-            -destination "$TEST_DESTINATION" \
+            -destination "id=$udid" \
             -enableCodeCoverage YES -resultBundlePath build/ci.xcresult \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES || status=$?
+          kill -INT "$recorder"
+          wait "$recorder" || echo "::warning::Simulator recording ended with an error."
+          exit "$status"
+      - name: Export UI test screenshots
+        if: always() && needs.detect.outputs.has-xcode-project == 'true'
+        run: |
+          if [[ -d build/ci.xcresult ]]; then
+            xcrun xcresulttool export attachments --path build/ci.xcresult --output-path build/preview
+          fi
+          {
+            echo "### App preview"
+            echo "Screenshots and a Simulator recording are in the **preview** artifact of this run."
+            echo
+            find build/preview -type f ! -name manifest.json -exec basename {} \; | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload app preview
+        if: always() && needs.detect.outputs.has-xcode-project == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: build/preview
+          retention-days: 14
+          if-no-files-found: warn
       - name: Coverage gates (T-09, A-06)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: bash scripts/check-coverage.sh build/ci.xcresult
