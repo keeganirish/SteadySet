@@ -47,5 +47,12 @@ schemes:
       targets:
         SteadySet: all
     test:
+      # The package unit tests run here too, on the iOS Simulator, so the coverage gate on this
+      # result reflects them rather than only what the UI tests happen to touch.
       targets:
         - SteadySetUITests
+        - package: Domain/DomainTests
+        - package: DesignSystem/DesignSystemTests
+        - package: Persistence/PersistenceTests
+        - package: Routines/RoutinesViewModelsTests
+        - package: Logging/LoggingViewModelsTests
