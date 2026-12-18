@@ -10,6 +10,8 @@ public final class RoutineEditorModel: Identifiable {
     public var name: String
     /// Exercises in the order they're performed.
     public var entries: [RoutineExercise]
+    /// The days it's planned for; none leaves it off the schedule.
+    public private(set) var weekdays: Set<Weekday>
     /// Exercise details for each entry.
     public private(set) var catalog = ExerciseCatalog([])
     /// The last error, until the screen shows it and clears it.
@@ -25,6 +27,7 @@ public final class RoutineEditorModel: Identifiable {
         original = routine
         name = routine?.name ?? ""
         entries = routine?.exercises ?? []
+        weekdays = routine?.weekdays ?? []
         self.dependencies = dependencies
     }
 
@@ -67,6 +70,11 @@ public final class RoutineEditorModel: Identifiable {
         )
     }
 
+    /// Adds `day` to the schedule, or takes it off if it's already there.
+    public func toggle(_ day: Weekday) {
+        if weekdays.remove(day) == nil { weekdays.insert(day) }
+    }
+
     /// Removes the entries at `offsets` from the routine.
     public func removeEntries(at offsets: IndexSet) {
         entries = entries.enumerated().filter { !offsets.contains($0.offset) }.map(\.element)
@@ -100,6 +108,7 @@ public final class RoutineEditorModel: Identifiable {
             id: original?.id ?? dependencies.makeID(),
             name: trimmedName,
             exercises: entries,
+            weekdays: weekdays,
             gymProfileID: original?.gymProfileID,
             revision: await dependencies.revisions.next()
         )
