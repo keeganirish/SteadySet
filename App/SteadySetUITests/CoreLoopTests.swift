@@ -1,0 +1,71 @@
+import XCTest
+
+/// The v1 loop end to end: create a routine, log a set, finish, find it in history.
+final class CoreLoopTests: XCTestCase {
+    private let timeout: TimeInterval = 10
+    private let exerciseName = "Barbell Bench Press"
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func test_coreLoop_createRoutineLogSetAndFinish_showsInHistory() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+
+        createRoutine(named: "Push Day", in: app)
+        attachScreenshot(of: app, named: "3 Routines")
+
+        app.buttons["routines.start"].firstMatch.tap()
+        let check = app.buttons["log.set.check"].firstMatch
+        XCTAssertTrue(check.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "4 Workout – prefilled sets")
+
+        check.tap()
+        allowNotificationsIfAsked()
+        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "5 Set checked – resting")
+
+        app.buttons["rest.skip"].tap()
+        app.buttons["log.finish"].tap()
+        attachScreenshot(of: app, named: "6 Finish options")
+        app.buttons["Save Workout"].tap()
+
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "7 History")
+    }
+
+    @MainActor
+    private func createRoutine(named name: String, in app: XCUIApplication) {
+        let newRoutine = app.buttons["routines.new"].firstMatch
+        XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
+        newRoutine.tap()
+
+        let nameField = app.textFields["routineEditor.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
+        nameField.tap()
+        nameField.typeText(name)
+
+        app.buttons["routineEditor.addExercise"].tap()
+        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
+        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "2 Exercise picker")
+        exercise.tap()
+
+        XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
+        app.buttons["routineEditor.save"].tap()
+    }
+
+    /// The first rest asks for notification permission; the alert belongs to SpringBoard.
+    @MainActor
+    private func allowNotificationsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: timeout) {
+            allow.tap()
+        }
+    }
+}
