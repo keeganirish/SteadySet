@@ -17,6 +17,11 @@ public enum ExerciseLibrary {
         )
     }
 
+    /// The built-in with this exact name; for presets, which name exercises in code.
+    static func id(named name: String) -> UUID? {
+        entries.firstIndex { $0.name == name }.map(id(at:))
+    }
+
     /// Whether `id` names a built-in, whose name and tags the person can't change.
     public static func contains(_ id: UUID) -> Bool {
         exercises.contains { $0.id == id }
@@ -106,5 +111,7 @@ public enum ExerciseLibrary {
         Entry("Cable Crunch", .core, .cable, .short),
         Entry("Wrist Curl", .forearms, .dumbbell, .short),
         Entry("Kettlebell Swing", .fullBody, .kettlebell, .standard),
+        Entry("Box Jump", .fullBody, .bodyweight, .heavy),
+        Entry("Broad Jump", .fullBody, .bodyweight, .heavy),
     ]
 }
