@@ -33,8 +33,11 @@ jobs:
     outputs:
       has-swift: ${{ steps.scan.outputs.has-swift }}
       has-xcode-project: ${{ steps.scan.outputs.has-xcode-project }}
+      code-changed: ${{ steps.changes.outputs.code-changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - id: scan
         run: |
           source ci.env
@@ -43,6 +46,21 @@ jobs:
           echo "has-swift=${has_swift}" >> "$GITHUB_OUTPUT"
           echo "has-xcode-project=${has_xcode}" >> "$GITHUB_OUTPUT"
           echo "Swift sources: ${has_swift}. Xcode project spec (${XCODE_SPEC}): ${has_xcode}."
+      # A PR that changes only documentation can't affect a build, so it skips lint and the
+      # macOS job instead of holding a scarce macOS runner. Pushes to main
+      # always run everything.
+      - id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code_changed=true
+          if [[ -n "${BASE_SHA}" ]]; then
+            # On its own line so a failed diff stops the job (bash -e) instead of reading as docs only.
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
+            if ! grep -qvE '^docs/|\.md$' <<< "${changed}"; then code_changed=false; fi
+          fi
+          echo "code-changed=${code_changed}" >> "$GITHUB_OUTPUT"
+          echo "Changes outside documentation: ${code_changed}."
 
   hygiene:
     name: hygiene
@@ -102,7 +120,7 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.2-noble
     needs: detect
-    if: needs.detect.outputs.has-swift == 'true'
+    if: needs.detect.outputs.has-swift == 'true' && needs.detect.outputs.code-changed == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: swift format (C-19)
@@ -121,7 +139,7 @@ jobs:
     # GitHub cancels it. Pinned because Intel has no "latest" label.
     runs-on: macos-26-intel
     needs: detect
-    if: needs.detect.outputs.has-swift == 'true'
+    if: needs.detect.outputs.has-swift == 'true' && needs.detect.outputs.code-changed == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Load build settings
