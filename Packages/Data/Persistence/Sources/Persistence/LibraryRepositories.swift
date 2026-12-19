@@ -5,10 +5,9 @@ import SwiftData
 /// The SwiftData-backed ``ExerciseStore``.
 @ModelActor
 public actor ExerciseRepository: ExerciseStore {
-    /// Live stored exercises; merge with ``ExerciseLibrary`` for the full list.
+    /// Every stored exercise, deleted ones included; merge with ``ExerciseLibrary`` for the full list.
     public func exercises() throws(PersistenceError) -> [Exercise] {
-        let descriptor = FetchDescriptor<ExerciseEntity>(predicate: #Predicate { $0.deletedAt == nil })
-        return try modelContext.fetchMapped(descriptor).map { exercise throws(PersistenceError) in
+        try modelContext.fetchMapped(FetchDescriptor<ExerciseEntity>()).map { exercise throws(PersistenceError) in
             try exercise.domainValue()
         }
     }
