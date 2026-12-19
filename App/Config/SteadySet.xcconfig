@@ -3,9 +3,10 @@
 PRODUCT_NAME = SteadySet
 PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.steadyset
 INFOPLIST_KEY_CFBundleDisplayName = SteadySet
-INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 
 // The store lives in this App Group so the widgets and Live Activity can read it.
 APP_GROUP_IDENTIFIER = group.com.keeganirish.steadyset
