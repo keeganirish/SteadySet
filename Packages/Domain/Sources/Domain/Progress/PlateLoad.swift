@@ -32,6 +32,11 @@ public struct PlateLoad: Equatable, Sendable {
     /// How far the loaded bar falls short of the target, in the load's unit; zero when exact.
     public let shortfall: Double
 
+    /// The bar's weight in `unit`: 45 lb or 20 kg.
+    public static func bar(in unit: WeightUnit) -> Double {
+        Double(equipment(for: unit).bar) / quartersPerUnit
+    }
+
     /// Loads a 45 lb or 20 kg bar to `target` with that unit's usual plates, heaviest first.
     /// Returns `nil` when `target` is lighter than the bar.
     public init?(target: Weight, unit: WeightUnit) {
@@ -48,7 +53,7 @@ public struct PlateLoad: Equatable, Sendable {
             remaining -= count * plate
         }
         let loaded = barQuarters + (perSideQuarters - remaining) * Self.sides
-        bar = Double(barQuarters) / Self.quartersPerUnit
+        bar = Self.bar(in: unit)
         self.perSide = perSide
         shortfall = Double(targetQuarters - loaded) / Self.quartersPerUnit
     }
