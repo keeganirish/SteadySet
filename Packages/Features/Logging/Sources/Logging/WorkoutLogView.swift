@@ -10,6 +10,7 @@ public struct WorkoutLogView<Picker: View>: View {
     @Bindable private var model: WorkoutLogModel
     @State private var isFinishing = false
     @State private var isAddingExercise = false
+    @State private var isReordering = false
     private let exercisePicker: (@escaping (Exercise) -> Void) -> Picker
 
     /// A screen for `model`'s workout in progress; `exercisePicker` builds the sheet that adds
@@ -38,6 +39,7 @@ public struct WorkoutLogView<Picker: View>: View {
                 .animation(Motion.smooth, value: model.rest.endsAt)
                 .sensoryFeedback(.success, trigger: model.rest.finishedCount)
                 .finishDialog(isPresented: $isFinishing, model: model)
+                .sheet(isPresented: $isReordering) { ReorderExercisesView(model: model) }
                 .sheet(isPresented: $isAddingExercise) {
                     exercisePicker { exercise in Task { await model.addExercise(exercise) } }
                 }
@@ -57,6 +59,20 @@ public struct WorkoutLogView<Picker: View>: View {
                 }
             }
             .accessibilityIdentifier("log.addExercise")
+        }
+        if model.setList.exercises.count > 1 {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    isReordering = true
+                } label: {
+                    Label {
+                        Text("log.reorder", bundle: .module)
+                    } icon: {
+                        Image(systemName: "arrow.up.arrow.down")
+                    }
+                }
+                .accessibilityIdentifier("log.reorder")
+            }
         }
         ToolbarItem(placement: .principal) {
             if let startedAt = model.workout?.startedAt {
