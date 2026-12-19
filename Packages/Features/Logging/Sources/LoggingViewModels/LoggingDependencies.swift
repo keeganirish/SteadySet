@@ -35,16 +35,16 @@ public struct LoggingDependencies: Sendable {
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> UUID
     let sleep: @Sendable (Duration) async throws -> Void
-    let unit: @Sendable () -> WeightUnit
+    let preferences: @Sendable () -> Preferences
 
-    /// Collects the dependencies. `unit` reads the person's current unit, used unless an exercise overrides it.
+    /// Collects the dependencies. `preferences` gives the person's unit and rest where nothing else sets them.
     public init(
         stores: Stores,
         revisions: RevisionClock,
         alerts: any RestAlerts,
         time: (now: @Sendable () -> Date, sleep: @Sendable (Duration) async throws -> Void),
         makeID: @escaping @Sendable () -> UUID,
-        unit: @escaping @Sendable () -> WeightUnit
+        preferences: @escaping @Sendable () -> Preferences
     ) {
         workouts = stores.workouts
         exercises = stores.exercises
@@ -53,7 +53,7 @@ public struct LoggingDependencies: Sendable {
         self.alerts = alerts
         (now, sleep) = time
         self.makeID = makeID
-        self.unit = unit
+        self.preferences = preferences
     }
 }
 

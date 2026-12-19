@@ -40,7 +40,7 @@ struct AppGate: View {
 
     private func finishSetup() async {
         do {
-            try await dependencies.refreshUnit()
+            try await dependencies.refreshPreferences()
         } catch {
             Self.logger.error("Profile unreadable after setup: \(error.localizedDescription, privacy: .public)")
         }

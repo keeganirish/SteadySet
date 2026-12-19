@@ -56,7 +56,8 @@ extension WorkoutLogModel {
     private func startRest(after set: WorkoutSet) {
         let exercise = catalog[set.exerciseID]
         let entry = routine?.exercises.first { $0.exerciseID == set.exerciseID }
-        rest.start(entry?.rest(for: exercise) ?? exercise?.defaultRest ?? RoutineExercise.fallbackRest)
+        let fallback = dependencies.preferences().rest
+        rest.start(entry?.rest(for: exercise, default: fallback) ?? exercise?.defaultRest ?? fallback)
     }
 
     @discardableResult
