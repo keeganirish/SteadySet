@@ -46,7 +46,16 @@ public struct SetList: Equatable, Sendable {
     public mutating func insert(_ set: WorkoutSet, revision: HybridTimestamp) -> [WorkoutSet] {
         let index = sets.lastIndex { $0.exerciseID == set.exerciseID }.map { $0 + 1 } ?? sets.endIndex
         sets.insert(set, at: index)
-        return renumber(revision: revision, alwaysIncluding: set.id)
+        return renumber(revision: revision, alwaysIncluding: [set.id])
+    }
+
+    /// Adds `newSets`, all of one exercise, before that exercise's first set, as warm-ups go.
+    @discardableResult
+    public mutating func insertFirst(_ newSets: [WorkoutSet], revision: HybridTimestamp) -> [WorkoutSet] {
+        guard let exerciseID = newSets.first?.exerciseID else { return [] }
+        let index = sets.firstIndex { $0.exerciseID == exerciseID } ?? sets.endIndex
+        sets.insert(contentsOf: newSets, at: index)
+        return renumber(revision: revision, alwaysIncluding: Set(newSets.map(\.id)))
     }
 
     /// Adds a copy of the last set of `exerciseID`, unchecked, ready to log again.
@@ -73,12 +82,12 @@ public struct SetList: Equatable, Sendable {
         var removed = sets.remove(at: index)
         removed.deletedAt = date
         removed.revision = revision
-        return [removed] + renumber(revision: revision, alwaysIncluding: nil)
+        return [removed] + renumber(revision: revision, alwaysIncluding: [])
     }
 
-    private mutating func renumber(revision: HybridTimestamp, alwaysIncluding id: UUID?) -> [WorkoutSet] {
+    private mutating func renumber(revision: HybridTimestamp, alwaysIncluding ids: Set<UUID>) -> [WorkoutSet] {
         var changed: [WorkoutSet] = []
-        for index in sets.indices where sets[index].position != index || sets[index].id == id {
+        for index in sets.indices where sets[index].position != index || ids.contains(sets[index].id) {
             sets[index].position = index
             sets[index].revision = revision
             changed.append(sets[index])

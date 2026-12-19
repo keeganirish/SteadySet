@@ -60,6 +60,24 @@ struct SetListTests {
         #expect(changed.map(\.position) == [1])
     }
 
+    @Test("Warm-ups go before their exercise's first set, and later sets shift down")
+    mutating func insertsWarmUpsFirst() throws {
+        let row = try fixture.set(SessionFixture.row, position: 0)
+        let bench = try fixture.set(SessionFixture.bench, position: 1)
+        var list = SetList([row, bench])
+        let warmUps = [
+            try fixture.set(SessionFixture.bench, position: 0, isCompleted: false),
+            try fixture.set(SessionFixture.bench, position: 0, isCompleted: false),
+        ]
+
+        let changed = list.insertFirst(warmUps, revision: try SessionFixture.later())
+
+        #expect(list.sets.map(\.id) == [row.id] + warmUps.map(\.id) + [bench.id])
+        #expect(list.sets.map(\.position) == [0, 1, 2, 3])
+        #expect(Set(changed.map(\.id)) == Set(warmUps.map(\.id) + [bench.id]))
+        #expect(list.insertFirst([], revision: try SessionFixture.later()).isEmpty)
+    }
+
     @Test("Removing a set soft-deletes it and closes the gap")
     mutating func removesSet() throws {
         let first = try fixture.set(SessionFixture.bench, position: 0)
