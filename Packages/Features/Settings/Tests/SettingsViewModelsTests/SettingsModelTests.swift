@@ -13,20 +13,61 @@ struct SettingsModelTests {
     private let stores = InMemoryStores()
     private let saved = SavedProfiles()
     private let backups = FixedBackups()
+    private let health = RecordingHealth()
     private let model: SettingsModel
 
     init() {
+        model = Self.model(stores: stores, saved: saved, backups: backups, health: health)
+    }
+
+    private static func model(
+        stores: InMemoryStores,
+        saved: SavedProfiles,
+        backups: FixedBackups,
+        health: (any HealthRecorder)?
+    ) -> SettingsModel {
         let ids = SequentialIDs()
         let saved = saved
         let revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
-        model = SettingsModel(
+        return SettingsModel(
             dependencies: SettingsDependencies(
                 stores: SettingsStores(profiles: stores, eraser: stores, exporter: backups, importer: backups),
                 revisions: revisions,
                 makeID: { ids.make() },
-                didSave: { saved.append($0) }
+                didSave: { saved.append($0) },
+                health: health
             )
         )
+    }
+
+    @Test("Saving to Health turns on when allowed, and erasing turns it off")
+    func togglesHealth() async {
+        await model.load()
+        #expect(!model.savesToHealth && model.isHealthAvailable)
+
+        await model.setSavesToHealth(true)
+        #expect(model.savesToHealth)
+        #expect(await health.isEnabled())
+
+        await model.eraseAll()
+        #expect(!model.savesToHealth)
+        #expect(!(await health.isEnabled()))
+    }
+
+    @Test("Saving to Health stays off and explains why when not allowed; it's hidden without Health")
+    func healthNotAllowed() async {
+        let declined = Self.model(
+            stores: stores,
+            saved: saved,
+            backups: backups,
+            health: RecordingHealth(allowsAccess: false)
+        )
+        await declined.setSavesToHealth(true)
+        #expect(!declined.savesToHealth)
+        #expect(declined.failure == .healthNotAllowed)
+
+        let unavailable = Self.model(stores: stores, saved: saved, backups: backups, health: nil)
+        #expect(!unavailable.isHealthAvailable)
     }
 
     @Test("Without a stored profile the standard defaults show")

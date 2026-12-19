@@ -37,8 +37,8 @@ protocol HealthStoreClient: Sendable {
     func save(_ workout: HealthWorkout) async throws
 }
 
-/// Writes finished workouts to Apple Health once the person turns saving on.
-public actor HealthWorkoutRecorder {
+/// The ``HealthRecorder`` that writes to Apple Health.
+public actor HealthWorkoutRecorder: HealthRecorder {
     private let client: any HealthStoreClient
     private let loadEnabled: @Sendable () -> Bool
     private let storeEnabled: @Sendable (Bool) -> Void

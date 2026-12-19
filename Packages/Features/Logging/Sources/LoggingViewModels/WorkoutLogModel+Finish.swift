@@ -9,7 +9,7 @@ extension WorkoutLogModel {
 
     /// Ends the workout. Sets that were planned but never checked off are removed, so history
     /// shows only what was done. With `updatingRoutine`, the routine's targets become what was
-    /// done today.
+    /// done today. A saved workout is also copied to Apple Health when the person turned that on.
     public func finish(updatingRoutine: Bool) async {
         guard var finished = workout else { return }
         let now = dependencies.now()
@@ -27,6 +27,7 @@ extension WorkoutLogModel {
             failure = .saveFailed
             return
         }
+        await dependencies.health?.record(finished)
         if updatingRoutine, let routine {
             await save(routine.updated(toMatch: setList.sets, revision: revision, makeID: dependencies.makeID))
         }

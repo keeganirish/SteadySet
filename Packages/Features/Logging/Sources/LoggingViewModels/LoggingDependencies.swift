@@ -13,23 +13,31 @@ public protocol RestAlerts: Sendable {
 
 /// What the logging screens need from the app, injected so tests control storage, time and IDs.
 public struct LoggingDependencies: Sendable {
-    /// Where workouts, exercises and routines are kept.
+    /// Where workouts, exercises and routines are kept, and where finished workouts are copied.
     public struct Stores: Sendable {
         let workouts: any WorkoutStore
         let exercises: any ExerciseStore
         let routines: any RoutineStore
+        let health: (any HealthRecorder)?
 
-        /// Collects the stores.
-        public init(workouts: any WorkoutStore, exercises: any ExerciseStore, routines: any RoutineStore) {
+        /// Collects the stores. `health` is `nil` where the device has no health store.
+        public init(
+            workouts: any WorkoutStore,
+            exercises: any ExerciseStore,
+            routines: any RoutineStore,
+            health: (any HealthRecorder)?
+        ) {
             self.workouts = workouts
             self.exercises = exercises
             self.routines = routines
+            self.health = health
         }
     }
 
     let workouts: any WorkoutStore
     let exercises: any ExerciseStore
     let routines: any RoutineStore
+    let health: (any HealthRecorder)?
     let revisions: RevisionClock
     let alerts: any RestAlerts
     let now: @Sendable () -> Date
@@ -49,6 +57,7 @@ public struct LoggingDependencies: Sendable {
         workouts = stores.workouts
         exercises = stores.exercises
         routines = stores.routines
+        health = stores.health
         self.revisions = revisions
         self.alerts = alerts
         (now, sleep) = time

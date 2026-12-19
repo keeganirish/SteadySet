@@ -28,13 +28,14 @@ struct LoggingFixture {
     let stores = InMemoryStores()
     let ids = SequentialIDs()
     let alerts = RecordedAlerts()
+    let health = RecordingHealth(enabled: true)
     let dependencies: LoggingDependencies
 
     /// `restEnds` decides whether a rest runs to its end or stays running for the test.
     init(restEnds: Bool = false) {
         let ids = ids
         dependencies = LoggingDependencies(
-            stores: .init(workouts: stores, exercises: stores, routines: stores),
+            stores: .init(workouts: stores, exercises: stores, routines: stores, health: health),
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
             alerts: alerts,
             time: (now: { Self.now }, sleep: { _ in if !restEnds { throw CancellationError() } }),
