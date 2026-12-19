@@ -11,6 +11,11 @@ extension AppDependencies {
     func startWorkout(routineID: UUID, in log: WorkoutLogModel) async {
         // The app may have been launched just for this, so pick up any unfinished workout first.
         if !log.isActive { await log.restore() }
+        do {
+            try await refreshUnit()
+        } catch {
+            Self.logger.error("Profile unreadable for widget start: \(error.localizedDescription, privacy: .public)")
+        }
         if !log.isActive {
             do {
                 if let routine = try await routineStore.routines().first(where: { $0.id == routineID }) {

@@ -14,6 +14,7 @@ final class CoreLoopTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--in-memory-store"]
         app.launch()
+        skipSetup(in: app)
 
         app.tabBars.buttons["Routines"].tap()
         createRoutine(named: "Push Day", in: app)
