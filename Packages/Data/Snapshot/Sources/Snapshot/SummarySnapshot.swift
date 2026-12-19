@@ -49,6 +49,8 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
     public let entries: [Entry]
     /// The routine of the workout in progress, if one is.
     public let activeRoutineID: UUID?
+    /// Records and volume; `nil` in snapshots written before they existed.
+    public var progress: ProgressSnapshot?
 
     /// Builds `days` entries starting at `now`, assuming no further workouts are finished.
     public init(
