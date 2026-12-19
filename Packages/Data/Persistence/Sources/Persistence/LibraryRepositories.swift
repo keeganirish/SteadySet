@@ -43,16 +43,16 @@ public actor RoutineRepository: RoutineStore {
     }
 }
 
-/// The SwiftData-backed ``ProfileStore``. Internal until the app reads the profile.
+/// The SwiftData-backed ``ProfileStore``.
 @ModelActor
-actor ProfileRepository: ProfileStore {
+public actor ProfileRepository: ProfileStore {
     /// The one stored profile, if any.
-    func profile() throws(PersistenceError) -> UserProfile? {
+    public func profile() throws(PersistenceError) -> UserProfile? {
         try modelContext.fetchMapped(FetchDescriptor<UserProfileEntity>()).first?.domainValue()
     }
 
     /// Validates and saves; a stale revision is skipped.
-    func save(_ profile: UserProfile) throws(PersistenceError) {
+    public func save(_ profile: UserProfile) throws(PersistenceError) {
         try modelContext.atomically { () throws(PersistenceError) in
             try modelContext.stage(profile, as: UserProfileEntity.self)
         }
