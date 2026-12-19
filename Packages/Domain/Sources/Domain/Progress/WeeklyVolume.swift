@@ -13,6 +13,12 @@ public struct WeekVolume: Equatable, Sendable {
         self.grams = grams
     }
 
+    /// The volume in `unit`. A week's volume is often above ``Weight/maximum``, so it isn't a
+    /// ``Weight``.
+    public func volume(in unit: WeightUnit) -> Double {
+        Double(grams) / unit.gramsPerUnit
+    }
+
     /// The `count` weeks up to and including the one containing `now`, oldest first. Sets are
     /// counted in the week their workout started, so one that runs past midnight on Sunday
     /// stays in one week; warm-ups and unfinished sets don't count.
