@@ -6,20 +6,30 @@ import Foundation
 /// The health store keeps one copy per sync identifier and replaces it only when a higher
 /// version arrives, so saving an edited workout again updates it instead of adding another.
 struct HealthWorkout: Equatable, Sendable {
+    // The 2024 Adult Compendium of Physical Activities, code 02054: weight training with
+    // multiple exercises, 8 to 15 reps, at varied resistance.
+    private static let metabolicEquivalent = 3.5
+    private static let secondsPerHour = 3_600.0
+
     let start: Date
     let end: Date
     let syncIdentifier: String
     /// The revision's wall-clock milliseconds; two edits within one millisecond keep the first.
     let syncVersion: Int
+    /// Estimated active energy, or `nil` without a body weight to base it on.
+    let kilocalories: Double?
 
     /// `nil` for a workout still in progress, deleted, or with no duration, none of which
-    /// belong in the health store.
-    init?(_ workout: Workout) {
+    /// belong in the health store. Energy is estimated as MET times body weight in kilograms
+    /// times hours, when `bodyMassKilograms` is known.
+    init?(_ workout: Workout, bodyMassKilograms: Double?) {
         guard let end = workout.endedAt, workout.deletedAt == nil, end > workout.startedAt else { return nil }
         start = workout.startedAt
         self.end = end
         syncIdentifier = Self.syncIdentifier(of: workout)
         syncVersion = Int(workout.revision.milliseconds)
+        let hours = end.timeIntervalSince(workout.startedAt) / Self.secondsPerHour
+        kilocalories = bodyMassKilograms.map { Self.metabolicEquivalent * $0 * hours }
     }
 
     /// The identifier the health store files `workout`'s copy under.
@@ -38,6 +48,9 @@ enum HealthSaveError: Error {
 protocol HealthStoreClient: Sendable {
     /// Shows the permission prompt if needed; returns whether saving workouts is allowed.
     func requestWorkoutAccess() async throws -> Bool
+    /// The most recent body weight in Health, in kilograms, or `nil` if there is none or
+    /// reading it isn't allowed.
+    func latestBodyMassKilograms() async throws -> Double?
     /// Saves one workout.
     func save(_ workout: HealthWorkout) async throws
     /// Deletes this app's workouts filed under `syncIdentifier`.
@@ -76,7 +89,10 @@ public actor HealthWorkoutRecorder: HealthRecorder {
 
     /// Saves `workout` when saving is on and the workout is finished and not deleted.
     public func record(_ workout: Workout) async {
-        guard loadEnabled(), let saved = HealthWorkout(workout) else { return }
+        guard loadEnabled() else { return }
+        // Without a body weight the workout is still saved, just without calories.
+        let bodyMass = try? await client.latestBodyMassKilograms()
+        guard let saved = HealthWorkout(workout, bodyMassKilograms: bodyMass) else { return }
         do {
             try await client.save(saved)
         } catch {

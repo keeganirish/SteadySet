@@ -15,7 +15,7 @@ not add a second copy.
 
 A `Health` package in `Packages/Data` implements Domain's `HealthRecorder`. Saving is off
 until the person turns it on in Settings, which is when HealthKit asks for permission to
-write workouts; nothing is read. The on or off choice is kept in this device's
+write workouts and energy and to read body weight. The on or off choice is kept in this device's
 `UserDefaults`. A finished workout is written with `HKWorkoutBuilder` as traditional strength
 training, with the workout's ID as `HKMetadataKeySyncIdentifier` and its revision time as
 `HKMetadataKeySyncVersion`, so a later edit replaces the earlier copy. HealthKit calls sit in
@@ -32,7 +32,9 @@ through it. The package depends only on `Domain` and is a local path, not third-
 
 ## Consequences
 
-Workouts appear in Health and the Fitness app with their duration. Calories need a body
-weight and are left for a later change. Saves happen in the app while it is open, since
+Workouts appear in Health and the Fitness app with their duration. When Health has a body
+weight, the workout also carries an active energy estimate of 3.5 MET (2024 Adult Compendium
+of Physical Activities, code 02054) times body weight times hours. The body weight is read
+only for this and is never stored or synced. Deleting a workout deletes its Health copy. Saves happen in the app while it is open, since
 HealthKit can refuse writes while the device is locked. The HealthKit client cannot run in
 CI, so its few lines are verified on a device.
