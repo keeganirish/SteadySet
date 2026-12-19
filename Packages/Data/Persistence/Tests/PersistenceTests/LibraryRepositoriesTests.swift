@@ -97,4 +97,22 @@ final class LibraryRepositoriesTests {
         try await profiles.save(finished)
         #expect(try await profiles.profile() == finished)
     }
+
+    @Test("Erasing removes every record, live or soft-deleted")
+    func eraseRemovesEverything() async throws {
+        var deleted = exercise(1, name: "Old Row")
+        deleted.deletedAt = start
+        try await exercises.save(deleted)
+        try await exercises.save(exercise(2, name: "Cable Row"))
+        try await routines.save(routine(10, name: "Pull"))
+        let profile = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: clock.tick(now: start))
+        try await profiles.save(profile)
+
+        try await StoreEraser(modelContainer: container).eraseAll()
+
+        let context = ModelContext(container)
+        #expect(try context.fetchCount(FetchDescriptor<ExerciseEntity>()) == 0)
+        #expect(try await routines.routines().isEmpty)
+        #expect(try await profiles.profile() == nil)
+    }
 }
