@@ -5,7 +5,8 @@ import Foundation
 /// Like ``WorkoutStore``, implementations hide soft-deleted records, validate before saving
 /// and skip stale revisions.
 public protocol ExerciseStore: Sendable {
-    /// Stored exercises, including any built-in the person has changed.
+    /// Stored exercises, including any built-in the person has changed and any they deleted,
+    /// so past workouts keep their names.
     func exercises() async throws -> [Exercise]
 
     /// Saves a new or changed exercise.
