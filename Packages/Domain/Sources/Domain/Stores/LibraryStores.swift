@@ -27,3 +27,10 @@ public protocol RoutineStore: Sendable {
     /// Saves a new or changed routine; a routine with `deletedAt` set is hidden from then on.
     func save(_ routine: Routine) async throws
 }
+
+/// Removes everything the person has stored on this device, for Settings' delete-all action.
+public protocol DataEraser: Sendable {
+    /// Permanently deletes every workout, set, routine, exercise, metric and profile. Unlike
+    /// other deletes this is not soft: the person asked for the data to be gone.
+    func eraseAll() async throws
+}
