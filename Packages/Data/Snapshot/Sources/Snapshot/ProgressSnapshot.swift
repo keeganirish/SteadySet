@@ -5,44 +5,44 @@ import Foundation
 /// and Weekly volume widgets.
 public struct ProgressSnapshot: Codable, Equatable, Sendable {
     /// The unit `weight` and `volume` are in.
-    enum Unit: String, Codable, Sendable {
+    public enum Unit: String, Codable, Sendable {
         case kilograms, pounds
     }
 
     /// Which record a set made, mirroring ``PersonalRecord``.
-    enum RecordKind: String, Codable, Sendable {
+    public enum RecordKind: String, Codable, Sendable {
         case heaviestWeight, mostRepsAtWeight, estimatedOneRepMax, setVolume
     }
 
     /// A record and the set that made it.
-    struct Record: Codable, Equatable, Sendable {
+    public struct Record: Codable, Equatable, Sendable {
         /// The exercise's name.
-        let exercise: String
+        public let exercise: String
         /// What kind of record it was.
-        let kind: RecordKind
+        public let kind: RecordKind
         /// The set's weight in ``ProgressSnapshot/unit``.
-        let weight: Double
+        public let weight: Double
         /// The set's reps.
-        let reps: Int
+        public let reps: Int
         /// When the set was completed.
-        let date: Date
+        public let date: Date
     }
 
     /// Volume lifted in one week.
-    struct Week: Codable, Equatable, Sendable {
+    public struct Week: Codable, Equatable, Sendable {
         /// The first day of the week.
-        let start: Date
+        public let start: Date
         /// Weight times reps in ``ProgressSnapshot/unit``.
-        let volume: Double
+        public let volume: Double
     }
 
     /// The unit for every weight here.
-    let unit: Unit
+    public let unit: Unit
     /// The most recent record, if any workout made one.
-    let record: Record?
+    public let record: Record?
     /// Consecutive weeks, oldest first; the last may start after today so widgets roll over to a
     /// new week at midnight without the app.
-    let weeks: [Week]
+    public let weeks: [Week]
 
     /// The record from `record`, named `exerciseName`, and `weeks`, converted to `unit`.
     public init(record: RecentRecord?, exerciseName: String, weeks: [WeekVolume], unit: WeightUnit) {
@@ -62,7 +62,7 @@ public struct ProgressSnapshot: Codable, Equatable, Sendable {
     }
 
     /// Up to `count` weeks ending with the one containing `date`, oldest first.
-    func weeks(endingAt date: Date, count: Int) -> [Week] {
+    public func weeks(endingAt date: Date, count: Int) -> [Week] {
         Array(weeks.filter { $0.start <= date }.suffix(count))
     }
 }
