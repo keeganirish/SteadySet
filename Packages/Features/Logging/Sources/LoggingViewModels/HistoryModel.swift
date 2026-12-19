@@ -29,6 +29,8 @@ public struct HistoryEntry: Identifiable, Sendable {
 public final class HistoryModel {
     /// Search text, matched against routine and exercise names.
     public var query = ""
+    /// The day picked in the calendar, narrowing the list to workouts started within it.
+    public var selectedDay: DateInterval?
     /// The workout just deleted, while the person can still undo it.
     public private(set) var recentlyDeleted: Workout?
     /// The last error, until the screen shows it and clears it.
@@ -45,8 +47,16 @@ public final class HistoryModel {
     /// Entries matching ``query``, newest first.
     public var results: [HistoryEntry] {
         let query = query.trimmingCharacters(in: .whitespaces)
-        return entries.filter { $0.matches(query) }
+        return entries.filter { entry in
+            entry.matches(query) && (selectedDay?.contains(entry.workout.startedAt) ?? true)
+        }
     }
+
+    /// When every finished workout started, for marking days in the calendar.
+    public var workoutDates: [Date] { entries.map(\.workout.startedAt) }
+
+    /// The current moment, so the calendar opens on this month.
+    public var now: Date { dependencies.now() }
 
     /// Whether anything has been logged at all, as opposed to nothing matching the search.
     public var isEmpty: Bool { entries.isEmpty }
