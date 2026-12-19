@@ -41,6 +41,7 @@ final class CoreLoopTests: XCTestCase {
 
         app.tabBars.buttons["Summary"].tap()
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["dashboard.muscles"].exists)
         attachScreenshot(of: app, named: "7 Summary after a workout")
 
         app.tabBars.buttons["History"].tap()

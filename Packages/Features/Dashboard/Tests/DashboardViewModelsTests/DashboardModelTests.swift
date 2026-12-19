@@ -49,4 +49,21 @@ struct DashboardModelTests {
 
         #expect(model.missed == nil)
     }
+
+    @Test("Sets per muscle group count only this week's workouts")
+    func muscleSets() async throws {
+        let fixture = try DashboardFixture()
+        let library = ExerciseLibrary.exercises
+        let chest = try #require(library.first { $0.muscleGroup == .chest })
+        let back = try #require(library.first { $0.muscleGroup == .back })
+        try await fixture.finishWorkout(daysAgo: 1, sets: 2, of: back)
+        try await fixture.finishWorkout(daysAgo: 2, sets: 3, of: chest)
+        try await fixture.finishWorkout(daysAgo: 7, sets: 4, of: back)
+        let model = DashboardModel(dependencies: fixture.dependencies)
+
+        await model.load()
+
+        #expect(model.muscleSets.map(\.muscle) == [.chest, .back])
+        #expect(model.muscleSets.map(\.sets) == [3, 2])
+    }
 }

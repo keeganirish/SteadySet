@@ -34,20 +34,23 @@ public final class DashboardModel {
 
     /// This week's finished workouts against its workout days, for the streak ring.
     public private(set) var weekProgress = (done: 0, planned: 0)
+    /// Checked-off working sets per muscle group this week, most first.
+    public private(set) var muscleSets: [MuscleSets] = []
 
     /// Reads finished workouts and routines, then works out everything on the screen.
     public func load() async {
         let workouts: [Workout]
         let routines: [Routine]
+        let now = dependencies.now()
+        let calendar = dependencies.calendar
         do {
             workouts = try await dependencies.workouts.finishedWorkouts()
             routines = try await dependencies.routines.routines()
+            muscleSets = try await setsPerMuscle(in: workouts, weekOf: now)
         } catch {
             failure = .loadFailed
             return
         }
-        let now = dependencies.now()
-        let calendar = dependencies.calendar
         let summary = DaySummary(routines: routines, workouts: workouts, now: now, calendar: calendar)
         next = summary.next
         streak = summary.streak
@@ -55,6 +58,22 @@ public final class DashboardModel {
         weekProgress = summary.weekProgress
         let offer = Routine.missed(from: routines, after: workouts, now: now, calendar: calendar)
         missed = offer?.day == dependencies.dismissedMissedDay.read() ? nil : offer
+    }
+
+    private func setsPerMuscle(in workouts: [Workout], weekOf now: Date) async throws -> [MuscleSets] {
+        let thisWeek = workouts.filter {
+            dependencies.calendar.isDate($0.startedAt, equalTo: now, toGranularity: .weekOfYear)
+        }
+        guard !thisWeek.isEmpty else { return [] }
+        var sets: [WorkoutSet] = []
+        for workout in thisWeek {
+            sets += try await dependencies.workouts.sets(inWorkout: workout.id)
+        }
+        // Deleted exercises keep their group, so sets logged before the delete still count.
+        let muscles = Dictionary(
+            try await ExerciseCatalog.load(from: dependencies.exercises).all.map { ($0.id, $0.muscleGroup) }
+        ) { first, _ in first }
+        return MuscleSets.tally(sets, muscles: muscles)
     }
 
     /// Keeps the normal schedule: the missed routine isn't offered again.
