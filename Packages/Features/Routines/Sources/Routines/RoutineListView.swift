@@ -7,10 +7,11 @@ import SwiftUI
 public struct RoutineListView: View {
     @Bindable private var model: RoutineListModel
     @State private var editor: RoutineEditorModel?
-    private let onStart: (Routine) -> Void
+    private let onStart: (Routine?) -> Void
 
-    /// A list driven by `model`; `onStart` begins a workout from the chosen routine.
-    public init(model: RoutineListModel, onStart: @escaping (Routine) -> Void) {
+    /// A list driven by `model`; `onStart` begins a workout from the chosen routine, or an
+    /// empty one when given `nil`.
+    public init(model: RoutineListModel, onStart: @escaping (Routine?) -> Void) {
         self.model = model
         self.onStart = onStart
     }
@@ -69,31 +70,50 @@ public struct RoutineListView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Palette.accent)
+                emptyWorkoutButton
             }
         } else {
             List {
+                Section {
+                    emptyWorkoutButton
+                }
                 ForEach(model.routines) { routine in
-                    RoutineRow(
-                        name: routine.name,
-                        exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
-                        onEdit: { editor = model.makeEditor(for: routine) },
-                        onStart: { onStart(routine) }
-                    )
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            Task { await model.remove(routine) }
-                        } label: {
-                            Label {
-                                Text("common.delete", bundle: .module)
-                            } icon: {
-                                Image(systemName: "trash")
-                            }
-                        }
-                    }
+                    row(for: routine)
                 }
             }
             .scrollContentBackground(.hidden)
         }
+    }
+
+    private func row(for routine: Routine) -> some View {
+        RoutineRow(
+            name: routine.name,
+            exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
+            onEdit: { editor = model.makeEditor(for: routine) },
+            onStart: { onStart(routine) }
+        )
+        .swipeActions {
+            Button(role: .destructive) {
+                Task { await model.remove(routine) }
+            } label: {
+                Label {
+                    Text("common.delete", bundle: .module)
+                } icon: {
+                    Image(systemName: "trash")
+                }
+            }
+        }
+    }
+
+    private var emptyWorkoutButton: some View {
+        Button {
+            onStart(nil)
+        } label: {
+            Text("routines.startEmpty", bundle: .module)
+                .frame(minHeight: Size.minimumTapTarget)
+        }
+        .tint(Palette.accent)
+        .accessibilityIdentifier("routines.startEmpty")
     }
 
     @ViewBuilder private var undoBanner: some View {
