@@ -5,6 +5,8 @@ extension DashboardFailure {
     var messageKey: LocalizedStringKey {
         switch self {
         case .loadFailed: "dashboard.error.load"
+        case .saveFailed: "dashboard.error.save"
+        case .invalidValue: "dashboard.error.invalid"
         }
     }
 }
