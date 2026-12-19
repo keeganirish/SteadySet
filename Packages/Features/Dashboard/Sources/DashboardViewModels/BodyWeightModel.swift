@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// What the body weight log needs from the app, injected so tests control storage and time.
-struct BodyWeightDependencies: Sendable {
+public struct BodyWeightDependencies: Sendable {
     let store: any BodyMetricStore
     let revisions: RevisionClock
     let now: @Sendable () -> Date
@@ -11,7 +11,7 @@ struct BodyWeightDependencies: Sendable {
     let unit: @Sendable () -> WeightUnit
 
     /// Collects the dependencies; `unit` is read each time, so a change in Settings applies at once.
-    init(
+    public init(
         store: any BodyMetricStore,
         revisions: RevisionClock,
         make: (now: @Sendable () -> Date, id: @Sendable () -> UUID),
@@ -25,39 +25,39 @@ struct BodyWeightDependencies: Sendable {
 }
 
 /// One body weight entry as the log shows it.
-struct BodyWeightEntry: Identifiable, Equatable, Sendable {
+public struct BodyWeightEntry: Identifiable, Equatable, Sendable {
     /// The stored measurement.
-    let metric: BodyMetric
+    public let metric: BodyMetric
     /// The weight in the person's unit.
-    let value: Double
+    public let value: Double
 
     /// Identified by the measurement.
-    var id: UUID { metric.id }
+    public var id: UUID { metric.id }
     /// When it was measured.
-    var date: Date { metric.measuredAt }
+    public var date: Date { metric.measuredAt }
 }
 
 /// Body weight the person types in, newest first, with add and delete.
 @MainActor
 @Observable
-final class BodyWeightModel {
+public final class BodyWeightModel {
     /// Entries, newest first.
-    private(set) var entries: [BodyWeightEntry] = []
+    public private(set) var entries: [BodyWeightEntry] = []
     /// The last error, until the screen shows it and clears it.
-    var failure: DashboardFailure?
+    public var failure: DashboardFailure?
 
     private let dependencies: BodyWeightDependencies
 
     /// A log backed by `dependencies`.
-    init(dependencies: BodyWeightDependencies) {
+    public init(dependencies: BodyWeightDependencies) {
         self.dependencies = dependencies
     }
 
     /// The unit entries are shown and typed in.
-    var unit: WeightUnit { dependencies.unit() }
+    public var unit: WeightUnit { dependencies.unit() }
 
     /// Reads the stored entries.
-    func load() async {
+    public func load() async {
         do {
             let unit = unit
             entries = try await dependencies.store.bodyWeights().compactMap { metric in
@@ -70,7 +70,7 @@ final class BodyWeightModel {
     }
 
     /// Logs `value` in ``unit`` as measured now. A value that isn't a possible weight is refused.
-    func add(_ value: Double) async {
+    public func add(_ value: Double) async {
         guard value > 0, let weight = Weight(value, unit) else {
             failure = .invalidValue
             return
@@ -85,7 +85,7 @@ final class BodyWeightModel {
     }
 
     /// Soft-deletes an entry.
-    func remove(_ entry: BodyWeightEntry) async {
+    public func remove(_ entry: BodyWeightEntry) async {
         var removed = entry.metric
         removed.deletedAt = dependencies.now()
         removed.revision = await dependencies.revisions.next()

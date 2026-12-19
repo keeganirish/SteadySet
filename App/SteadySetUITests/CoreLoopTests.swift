@@ -108,6 +108,25 @@ final class CoreLoopTests: XCTestCase {
     }
 
     @MainActor
+    func test_bodyWeight_logEntry_showsItsValue() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+        skipSetup(in: app)
+
+        let card = app.buttons["dashboard.weight"]
+        XCTAssertTrue(card.waitForExistence(timeout: timeout))
+        card.tap()
+        let field = app.textFields["weight.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: timeout))
+        field.tap()
+        field.typeText("180")
+        app.buttons["weight.log"].tap()
+        XCTAssertTrue(app.staticTexts["180 lb"].firstMatch.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Body weight")
+    }
+
+    @MainActor
     private func createRoutine(named name: String, in app: XCUIApplication) {
         let newRoutine = app.buttons["routines.new"].firstMatch
         XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
