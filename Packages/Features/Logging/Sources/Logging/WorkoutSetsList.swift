@@ -24,8 +24,8 @@ struct WorkoutSetsList: View {
 
     private func section(for group: ExerciseSets) -> some View {
         Section {
-            if isLive, let increase = model.increases[group.exerciseID] {
-                increaseRow(increase, for: group.exerciseID)
+            if isLive {
+                offerRow(for: group.exerciseID)
             }
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { index, set in
                 row(for: set, number: index + 1)
@@ -60,13 +60,22 @@ struct WorkoutSetsList: View {
         )
     }
 
-    private func increaseRow(_ increase: WeightIncrease, for exerciseID: UUID) -> some View {
-        IncreaseOfferRow(
-            increase: increase,
-            unit: model.unit(of: exerciseID),
-            onApply: { step in Task { await model.applyIncrease(step, to: exerciseID) } },
-            onDismiss: { model.dismissIncrease(for: exerciseID) }
-        )
+    @ViewBuilder private func offerRow(for exerciseID: UUID) -> some View {
+        if let increase = model.increases[exerciseID] {
+            IncreaseOfferRow(
+                increase: increase,
+                unit: model.unit(of: exerciseID),
+                onApply: { step in Task { await model.applyIncrease(step, to: exerciseID) } },
+                onDismiss: { model.dismissIncrease(for: exerciseID) }
+            )
+        } else if model.harderVariations.contains(exerciseID) {
+            IncreaseOfferRow(
+                increase: nil,
+                unit: model.unit(of: exerciseID),
+                onApply: { _ in },
+                onDismiss: { model.dismissHarderVariation(for: exerciseID) }
+            )
+        }
     }
 
     private func repeatButton(for exerciseID: UUID) -> some View {
