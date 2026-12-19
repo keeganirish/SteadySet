@@ -113,6 +113,11 @@ public final class WorkoutLogModel: Identifiable {
         catalog[exerciseID]?.name ?? ""
     }
 
+    /// Whether `exerciseID` is done with a barbell, so its sets can show the plates to load.
+    public func isBarbell(_ exerciseID: UUID) -> Bool {
+        catalog[exerciseID]?.equipment == .barbell
+    }
+
     /// The unit weights of `exerciseID` are shown and typed in.
     public func unit(of exerciseID: UUID) -> WeightUnit {
         catalog[exerciseID]?.weightUnit ?? dependencies.preferences().unit

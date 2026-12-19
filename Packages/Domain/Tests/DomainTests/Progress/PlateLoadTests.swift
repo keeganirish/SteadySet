@@ -34,5 +34,6 @@ struct PlateLoadTests {
         #expect(load.perSide.map(\.size) == [45])
         #expect(load.shortfall == 2)
         #expect(try self.load(40, .pounds) == nil)
+        #expect(PlateLoad.bar(in: .kilograms) == 20)
     }
 }
