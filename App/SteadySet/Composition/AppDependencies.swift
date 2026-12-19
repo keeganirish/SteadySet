@@ -6,6 +6,7 @@ import Onboarding
 import OnboardingViewModels
 import Persistence
 import RoutinesViewModels
+import SettingsViewModels
 import Snapshot
 import SwiftData
 
@@ -17,9 +18,9 @@ struct AppDependencies {
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
     let onboarding: OnboardingDependencies
+    let settings: SettingsDependencies
     let widgets: WidgetSnapshots
     let routineStore: any RoutineStore
-    let profiles: any ProfileStore
     let preferences: ProfilePreferences
 
     private static let now: @Sendable () -> Date = { Date() }
@@ -38,7 +39,7 @@ struct AppDependencies {
         let exercises = ExerciseRepository(modelContainer: container)
         let routineStore = RoutineRepository(modelContainer: container)
         let profiles = ProfileRepository(modelContainer: container)
-        let preferences = ProfilePreferences()
+        let preferences = ProfilePreferences(profiles: profiles)
         let revisions = StoredRevisions(defaults: defaults).clock()
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
@@ -59,9 +60,9 @@ struct AppDependencies {
                 preferences: { preferences.current }
             ),
             onboarding: .live(profiles: profiles, routines: routineStore, revisions: revisions, makeID: makeID),
+            settings: .live(preferences: preferences, revisions: revisions, makeID: makeID),
             widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
             routineStore: routineStore,
-            profiles: profiles,
             preferences: preferences
         )
     }
@@ -122,6 +123,22 @@ extension OnboardingDependencies {
             revisions: revisions,
             makeID: makeID,
             dayName: { $0.localizedName }
+        )
+    }
+}
+
+extension SettingsDependencies {
+    /// Settings saves to the profile and applies changes to every feature at once.
+    static func live(
+        preferences: ProfilePreferences,
+        revisions: RevisionClock,
+        makeID: @escaping @Sendable () -> UUID
+    ) -> Self {
+        Self(
+            profiles: preferences.profiles,
+            revisions: revisions,
+            makeID: makeID,
+            didSave: { preferences.update(from: $0) }
         )
     }
 }
