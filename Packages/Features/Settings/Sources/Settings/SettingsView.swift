@@ -3,8 +3,8 @@ import Domain
 import SettingsViewModels
 import SwiftUI
 
-/// The setup answers, units, the default rest between sets, and backing up or deleting
-/// everything stored on the device.
+/// The setup answers, units, the default rest between sets, backing up or deleting everything
+/// stored on the device, and what happens to that data.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
     @State private var isConfirmingErase = false
@@ -28,20 +28,13 @@ public struct SettingsView: View {
                 units
                 rest
                 backup
+                privacy
                 erase
             }
             .tint(Palette.accent)
             .navigationTitle(Text("settings.title", bundle: .module))
             .failureAlert($model.failure)
-            .alert(Text("settings.backup.restored.title", bundle: .module), isPresented: $model.isRestored) {
-                Button(role: .cancel) {
-                    model.isRestored = false
-                } label: {
-                    Text("common.ok", bundle: .module)
-                }
-            } message: {
-                Text("settings.backup.restored.message", bundle: .module)
-            }
+            .restoredAlert(isPresented: $model.isRestored)
             .task { await model.load() }
         }
     }
@@ -163,6 +156,17 @@ public struct SettingsView: View {
         return try? Data(contentsOf: url)
     }
 
+    private var privacy: some View {
+        Section {
+            NavigationLink {
+                PrivacyView()
+            } label: {
+                Text("privacy.title", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.privacy")
+        }
+    }
+
     private var erase: some View {
         Section {
             Button(role: .destructive) {
@@ -186,6 +190,21 @@ public struct SettingsView: View {
             }
         } footer: {
             Text("settings.erase.footer", bundle: .module)
+        }
+    }
+}
+
+extension View {
+    /// Confirms a restore, since the screens behind the alert reload without other notice.
+    func restoredAlert(isPresented: Binding<Bool>) -> some View {
+        alert(Text("settings.backup.restored.title", bundle: .module), isPresented: isPresented) {
+            Button(role: .cancel) {
+                isPresented.wrappedValue = false
+            } label: {
+                Text("common.ok", bundle: .module)
+            }
+        } message: {
+            Text("settings.backup.restored.message", bundle: .module)
         }
     }
 }
