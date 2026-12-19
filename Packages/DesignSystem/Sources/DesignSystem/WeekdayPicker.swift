@@ -1,16 +1,26 @@
-import DesignSystem
-import Domain
 import SwiftUI
 
 /// One toggle per day, in the order the person's calendar starts its week.
-struct WeekdayPicker: View {
-    let selection: Set<Weekday>
-    let onToggle: (Weekday) -> Void
+///
+/// Days are calendar weekday numbers, 1 for Sunday, as `Calendar` counts them, so this works
+/// for any screen that picks training days.
+public struct WeekdayPicker: View {
+    private let selection: Set<Int>
+    private let identifier: String
+    private let onToggle: (Int) -> Void
     @Environment(\.calendar) private var calendar
     // Scales with Dynamic Type so the day letter never clips inside its circle.
     @ScaledMetric(relativeTo: .subheadline) private var circleSize = Size.dayMarker
 
-    var body: some View {
+    /// A picker showing `selection`; each button's accessibility identifier is `identifier.<day>`.
+    public init(selection: Set<Int>, identifier: String, onToggle: @escaping (Int) -> Void) {
+        self.selection = selection
+        self.identifier = identifier
+        self.onToggle = onToggle
+    }
+
+    /// The seven day buttons.
+    public var body: some View {
         HStack(spacing: Spacing.xxSmall) {
             ForEach(days, id: \.self) { day in
                 dayButton(day)
@@ -18,15 +28,15 @@ struct WeekdayPicker: View {
         }
     }
 
-    private var days: [Weekday] {
-        let all = Weekday.allCases
-        let first = all.firstIndex { $0.rawValue == calendar.firstWeekday } ?? all.startIndex
+    private var days: [Int] {
+        let all = Array(1...calendar.weekdaySymbols.count)
+        let first = all.firstIndex(of: calendar.firstWeekday) ?? all.startIndex
         return Array(all[first...] + all[..<first])
     }
 
-    private func dayButton(_ day: Weekday) -> some View {
+    private func dayButton(_ day: Int) -> some View {
         let isOn = selection.contains(day)
-        let index = day.rawValue - 1
+        let index = day - 1
         return Button {
             onToggle(day)
         } label: {
@@ -43,6 +53,6 @@ struct WeekdayPicker: View {
         .sensoryFeedback(.selection, trigger: isOn)
         .accessibilityLabel(Text(verbatim: calendar.standaloneWeekdaySymbols[index]))
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier("routineEditor.day.\(day.rawValue)")
+        .accessibilityIdentifier("\(identifier).\(day)")
     }
 }
