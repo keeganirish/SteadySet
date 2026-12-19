@@ -43,8 +43,10 @@ struct RootView: View {
                 .tab("tab.summary", icon: "circle.circle")
             RoutineListView(model: routines, onStart: start)
                 .tab("tab.routines", icon: "dumbbell")
-            HistoryView(model: history)
-                .tab("tab.history", icon: "clock.arrow.circlepath")
+            HistoryView(model: history) { past in
+                Task { await log.start(repeating: past) }
+            }
+            .tab("tab.history", icon: "clock.arrow.circlepath")
             SettingsView(
                 model: settings,
                 onEditTraining: { revisitSetup(at: .goal) },

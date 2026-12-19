@@ -81,15 +81,49 @@ public final class WorkoutLogModel: Identifiable {
             failure = .loadFailed
             return
         }
+        await begin(routine: routine, gymProfileID: routine?.gymProfileID) { started in
+            routine.map { plannedSets(of: $0, in: started) } ?? []
+        }
+    }
+
+    /// Starts a workout that repeats `past`: the same exercises and sets, prefilled with what
+    /// was lifted then. Notes, effort and check marks stay with the original.
+    public func start(repeating past: Workout) async {
+        guard workout == nil else { return }
+        let sets: [WorkoutSet]
+        do {
+            sets = try await dependencies.workouts.sets(inWorkout: past.id)
+            try await loadContext(routineID: past.routineID, exerciseIDs: Set(sets.map(\.exerciseID)))
+        } catch {
+            failure = .loadFailed
+            return
+        }
+        await begin(routine: routine, gymProfileID: past.gymProfileID) { started in
+            sets.sorted { $0.position < $1.position }.enumerated().map { position, set in
+                WorkoutSet(
+                    id: dependencies.makeID(),
+                    workoutID: started.id,
+                    exerciseID: set.exerciseID,
+                    position: position,
+                    kind: set.kind,
+                    reps: set.reps,
+                    weight: set.weight,
+                    revision: started.revision
+                )
+            }
+        }
+    }
+
+    private func begin(routine: Routine?, gymProfileID: UUID?, sets: (Workout) -> [WorkoutSet]) async {
         let revision = await dependencies.revisions.next()
         let started = Workout(
             id: dependencies.makeID(),
             routineID: routine?.id,
-            gymProfileID: routine?.gymProfileID,
+            gymProfileID: gymProfileID,
             startedAt: dependencies.now(),
             revision: revision
         )
-        let planned = routine.map { plannedSets(of: $0, in: started) } ?? []
+        let planned = sets(started)
         do {
             try await dependencies.workouts.save(started, sets: planned)
         } catch {
