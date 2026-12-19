@@ -28,6 +28,7 @@ struct FinishWorkoutTests {
         #expect(await fixture.stores.finishedWorkouts().map(\.id) == [workoutID])
         #expect(await fixture.stores.sets(inWorkout: workoutID).map(\.reps) == [7])
         #expect(await fixture.stores.routines().first?.exercises.first?.targetSets == 2)
+        #expect(await fixture.health.recorded.map(\.id) == [workoutID])
     }
 
     @Test("Save and update routine sets its targets to what was done and keeps the rep range")
@@ -50,6 +51,7 @@ struct FinishWorkoutTests {
 
         #expect(model.isActive)
         #expect(model.failure == .saveFailed)
+        #expect(await fixture.health.recorded.isEmpty)
     }
 
     @Test("Discarding hides the workout everywhere")
@@ -62,6 +64,7 @@ struct FinishWorkoutTests {
         #expect(await fixture.stores.unfinishedWorkout() == nil)
         #expect(await fixture.stores.finishedWorkouts().isEmpty)
         #expect(await fixture.stores.sets(ofExercise: try fixture.bench.id).isEmpty)
+        #expect(await fixture.health.recorded.isEmpty)
     }
 
     @Test("Last session's values are shown beside the matching set")
