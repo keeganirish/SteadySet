@@ -18,6 +18,8 @@ packages:
     path: Packages/Features/Logging
   Dashboard:
     path: Packages/Features/Dashboard
+  Onboarding:
+    path: Packages/Features/Onboarding
   Snapshot:
     path: Packages/Data/Snapshot
 targets:
@@ -37,6 +39,7 @@ targets:
       - package: Routines
       - package: Logging
       - package: Dashboard
+      - package: Onboarding
       - package: Snapshot
       - target: SteadySetWidgets
   SteadySetWidgets:
@@ -77,4 +80,5 @@ schemes:
         - package: Routines/RoutinesViewModelsTests
         - package: Logging/LoggingViewModelsTests
         - package: Dashboard/DashboardViewModelsTests
+        - package: Onboarding/OnboardingViewModelsTests
         - package: Snapshot/SnapshotTests
