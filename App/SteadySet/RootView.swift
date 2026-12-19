@@ -6,13 +6,16 @@ import Logging
 import LoggingViewModels
 import Routines
 import RoutinesViewModels
+import Settings
+import SettingsViewModels
 import SwiftUI
 
-/// Summary, Routines and History as tabs, with the workout in progress covering them.
+/// Summary, Routines, History and Settings as tabs, with the workout in progress covering them.
 struct RootView: View {
     @State private var summary: DashboardModel
     @State private var routines: RoutineListModel
     @State private var history: HistoryModel
+    @State private var settings: SettingsModel
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
     private let dependencies: AppDependencies
@@ -21,6 +24,7 @@ struct RootView: View {
         _summary = State(initialValue: DashboardModel(dependencies: dependencies.dashboard))
         _routines = State(initialValue: RoutineListModel(dependencies: dependencies.routines))
         _history = State(initialValue: HistoryModel(dependencies: dependencies.logging))
+        _settings = State(initialValue: SettingsModel(dependencies: dependencies.settings))
         self.log = log
         self.dependencies = dependencies
     }
@@ -33,6 +37,8 @@ struct RootView: View {
                 .tab("tab.routines", icon: "dumbbell")
             HistoryView(model: history)
                 .tab("tab.history", icon: "clock.arrow.circlepath")
+            SettingsView(model: settings)
+                .tab("tab.settings", icon: "gearshape")
         }
         .tint(Palette.accent)
         .fullScreenCover(isPresented: .constant(log.isActive)) {
