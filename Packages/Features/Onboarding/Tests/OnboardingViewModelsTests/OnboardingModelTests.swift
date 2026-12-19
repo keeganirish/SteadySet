@@ -30,6 +30,22 @@ struct OnboardingModelTests {
         #expect(fixture.model.step == .days)
     }
 
+    @Test("New lifters choosing five or more days see the note about fewer days")
+    func fewerDaysNote() {
+        let fixture = OnboardingFixture()
+        fixture.model.advance()
+        fixture.model.choose(TrainingGoal.general)
+        fixture.model.choose(TrainingExperience.new)
+
+        fixture.model.weekdays = [.monday, .tuesday, .wednesday, .thursday]
+        #expect(!fixture.model.suggestsFewerDays)
+        fixture.model.weekdays.insert(.friday)
+        #expect(fixture.model.suggestsFewerDays)
+        fixture.model.back()
+        fixture.model.choose(TrainingExperience.experienced)
+        #expect(!fixture.model.suggestsFewerDays)
+    }
+
     @Test("Starting the plan saves its routines and the answers, then finishes")
     func startPlanSaves() async throws {
         let fixture = OnboardingFixture()

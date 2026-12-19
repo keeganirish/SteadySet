@@ -14,6 +14,7 @@ public final class OnboardingModel {
 
     /// Monday, Wednesday and Friday: three full-body days with a rest day between each.
     public static let suggestedDays: Set<Weekday> = [.monday, .wednesday, .friday]
+    private static let fewerDaysThreshold = 5
 
     /// The screen showing.
     public private(set) var step = Step.welcome
@@ -56,6 +57,11 @@ public final class OnboardingModel {
         case .equipment: tier != nil
         case .welcome, .units, .plan: true
         }
+    }
+
+    /// Whether to mention that a new lifter progresses as well on three or four days as on five or six.
+    public var suggestsFewerDays: Bool {
+        experience == .new && weekdays.count >= Self.fewerDaysThreshold
     }
 
     /// Goals whose plans the person can look at instead.
