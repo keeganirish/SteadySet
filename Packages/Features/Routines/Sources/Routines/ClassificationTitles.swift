@@ -2,25 +2,6 @@ import Domain
 import RoutinesViewModels
 import SwiftUI
 
-extension MuscleGroup {
-    var titleKey: LocalizedStringKey {
-        switch self {
-        case .chest: "muscle.chest"
-        case .back: "muscle.back"
-        case .shoulders: "muscle.shoulders"
-        case .biceps: "muscle.biceps"
-        case .triceps: "muscle.triceps"
-        case .forearms: "muscle.forearms"
-        case .core: "muscle.core"
-        case .quadriceps: "muscle.quadriceps"
-        case .hamstrings: "muscle.hamstrings"
-        case .glutes: "muscle.glutes"
-        case .calves: "muscle.calves"
-        case .fullBody: "muscle.fullBody"
-        }
-    }
-}
-
 extension Equipment {
     var titleKey: LocalizedStringKey {
         switch self {
