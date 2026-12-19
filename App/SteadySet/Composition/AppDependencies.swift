@@ -42,6 +42,7 @@ struct AppDependencies {
         let profiles = ProfileRepository(modelContainer: container)
         let preferences = ProfilePreferences(profiles: profiles)
         let revisions = StoredRevisions(defaults: defaults).clock()
+        let widgetSources = WidgetSnapshots.Sources(workouts: workouts, routines: routineStore, exercises: exercises)
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
             routines: .live(stores: (exercises, routineStore), revisions: revisions, preferences: preferences),
@@ -57,7 +58,7 @@ struct AppDependencies {
                 makeID: makeID
             ),
             settings: .live(container: container, preferences: preferences, revisions: revisions, makeID: makeID),
-            widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
+            widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
             routineStore: routineStore,
             preferences: preferences
         )
@@ -189,19 +190,14 @@ extension SettingsDependencies {
 extension WidgetSnapshots {
     /// Snapshots in the App Group container. Off for the in-memory store UI tests use, so test
     /// data never reaches real widgets.
-    static func live(
-        workouts: any WorkoutStore,
-        routines: any RoutineStore,
-        isEnabled: Bool,
-        now: @escaping @Sendable () -> Date
-    ) -> Self {
+    static func live(sources: Sources, preferences: ProfilePreferences, isEnabled: Bool) -> Self {
         let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppConfig.appGroup)
         return Self(
-            workouts: workouts,
-            routines: routines,
+            sources: sources,
+            unit: { preferences.current.unit },
             file: isEnabled ? container.map(SnapshotFile.init(directory:)) : nil,
             calendar: .autoupdatingCurrent,
-            now: now
+            now: AppDependencies.now
         )
     }
 }
