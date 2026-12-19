@@ -8,16 +8,16 @@ public struct RoutinesDependencies: Sendable {
     let revisions: RevisionClock
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> UUID
-    let unit: WeightUnit
+    let unit: @Sendable () -> WeightUnit
 
-    /// Collects the dependencies. `unit` is the person's unit, used unless an exercise overrides it.
+    /// Collects the dependencies. `unit` reads the person's current unit, used unless an exercise overrides it.
     public init(
         exercises: any ExerciseStore,
         routines: any RoutineStore,
         revisions: RevisionClock,
         now: @escaping @Sendable () -> Date,
         makeID: @escaping @Sendable () -> UUID,
-        unit: WeightUnit
+        unit: @escaping @Sendable () -> WeightUnit
     ) {
         self.exercises = exercises
         self.routines = routines

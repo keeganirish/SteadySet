@@ -39,7 +39,7 @@ struct LoggingFixture {
             alerts: alerts,
             time: (now: { Self.now }, sleep: { _ in if !restEnds { throw CancellationError() } }),
             makeID: { ids.make() },
-            unit: .pounds
+            unit: { .pounds }
         )
     }
 
