@@ -30,8 +30,11 @@ final class CoreLoopTests: XCTestCase {
 
         app.buttons["rest.skip"].tap()
         app.buttons["log.finish"].tap()
+        // The finish options animate in; tapping before they exist fails the test intermittently.
+        let save = app.buttons["Save Workout"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6 Finish options")
-        app.buttons["Save Workout"].tap()
+        save.tap()
 
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
