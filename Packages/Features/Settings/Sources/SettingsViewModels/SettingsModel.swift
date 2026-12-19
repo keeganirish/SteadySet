@@ -22,8 +22,8 @@ public final class SettingsModel {
     public private(set) var savesToHealth = false
     /// Set once everything is erased, so the app can start over.
     public private(set) var isErased = false
-    /// A backup file's contents, until the person has chosen where to save it.
-    public private(set) var backup: Data?
+    /// An exported file, until the person has chosen where to save it.
+    public private(set) var exported: ExportedFile?
     /// Set when a backup was restored, until the screen has confirmed it.
     public var isRestored = false
     /// The last error, until the screen shows it and clears it.
@@ -71,18 +71,24 @@ public final class SettingsModel {
         if isOn && !isEnabled { failure = .healthNotAllowed }
     }
 
-    /// Makes a backup of everything stored, for the screen to offer as a file.
-    public func exportBackup() async {
+    /// Makes a file of `kind`, for the screen to offer for saving.
+    public func export(_ kind: ExportedFile.Kind) async {
+        let exporter = dependencies.stores.exporter
         do {
-            backup = try await dependencies.stores.exporter.exportAll()
+            let data =
+                switch kind {
+                case .backup: try await exporter.exportAll()
+                case .workoutTable: try await exporter.exportWorkoutTable()
+                }
+            exported = ExportedFile(kind: kind, data: data)
         } catch {
             failure = .exportFailed
         }
     }
 
-    /// Clears the backup once the person has saved it, cancelled, or saving `failed`.
-    public func finishBackup(failed: Bool) {
-        backup = nil
+    /// Clears the exported file once the person has saved it, cancelled, or saving `failed`.
+    public func finishExport(failed: Bool) {
+        exported = nil
         if failed { failure = .exportFailed }
     }
 

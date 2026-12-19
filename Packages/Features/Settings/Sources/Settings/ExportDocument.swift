@@ -1,9 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A backup's contents as a file the system save sheet can write.
-struct BackupDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.json]
+/// An exported file's contents, for the system save sheet to write.
+struct ExportDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.json, .commaSeparatedText]
 
     let data: Data
 

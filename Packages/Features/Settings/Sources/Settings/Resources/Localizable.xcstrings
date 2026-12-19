@@ -199,6 +199,17 @@
         }
       }
     },
+    "settings.backup.exportTable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Workouts as CSV"
+          }
+        }
+      }
+    },
     "settings.backup.fileName" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -216,7 +227,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export saves your workouts, routines, body weight and settings to a file in a place you choose. The file isn't encrypted, so keep it somewhere private. Restoring adds a backup's data and keeps anything newer."
+            "value" : "Export saves your workouts, routines, body weight and settings to a file in a place you choose. The file isn't encrypted, so keep it somewhere private. A CSV export lists every set of your finished workouts for use in a spreadsheet. Restoring adds a backup's data and keeps anything newer."
           }
         }
       }
@@ -250,6 +261,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup Restored"
+          }
+        }
+      }
+    },
+    "settings.backup.tableFileName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SteadySet Workouts"
           }
         }
       }

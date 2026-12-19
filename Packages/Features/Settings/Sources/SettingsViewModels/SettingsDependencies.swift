@@ -47,6 +47,28 @@ public struct SettingsStores: Sendable {
     }
 }
 
+/// A file made for the person to save outside the app.
+public struct ExportedFile: Equatable, Sendable {
+    /// What the file holds.
+    public enum Kind: Equatable, Sendable {
+        /// Everything stored, to restore later.
+        case backup
+        /// Finished workouts' sets as comma-separated values, for a spreadsheet.
+        case workoutTable
+    }
+
+    /// What the file holds.
+    public let kind: Kind
+    /// The file's contents.
+    public let data: Data
+
+    /// A file of `kind` holding `data`.
+    public init(kind: Kind, data: Data) {
+        self.kind = kind
+        self.data = data
+    }
+}
+
 /// What went wrong, for the screen to explain.
 public enum SettingsFailure: Error, Equatable, Sendable {
     /// The profile couldn't be read or saved; the screen shows what's stored.
