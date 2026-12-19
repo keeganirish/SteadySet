@@ -60,7 +60,7 @@ struct AppDependencies {
                 preferences: { preferences.current }
             ),
             onboarding: .live(profiles: profiles, routines: routineStore, revisions: revisions, makeID: makeID),
-            settings: .live(preferences: preferences, revisions: revisions, makeID: makeID),
+            settings: .live(container: container, preferences: preferences, revisions: revisions, makeID: makeID),
             widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
             routineStore: routineStore,
             preferences: preferences
@@ -128,14 +128,16 @@ extension OnboardingDependencies {
 }
 
 extension SettingsDependencies {
-    /// Settings saves to the profile and applies changes to every feature at once.
+    /// Settings saves to the profile, applies changes to every feature at once, and erases the
+    /// whole store.
     static func live(
+        container: ModelContainer,
         preferences: ProfilePreferences,
         revisions: RevisionClock,
         makeID: @escaping @Sendable () -> UUID
     ) -> Self {
         Self(
-            profiles: preferences.profiles,
+            stores: (profiles: preferences.profiles, eraser: StoreEraser(modelContainer: container)),
             revisions: revisions,
             makeID: makeID,
             didSave: { preferences.update(from: $0) }

@@ -3,11 +3,12 @@ import Domain
 import SettingsViewModels
 import SwiftUI
 
-/// Units and the default rest between sets.
+/// Units, the default rest between sets, and deleting everything stored on the device.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
+    @State private var isConfirmingErase = false
 
-    /// Settings driven by `model`.
+    /// Settings driven by `model`; the app starts over once `model.isErased` is set.
     public init(model: SettingsModel) {
         self.model = model
     }
@@ -18,6 +19,7 @@ public struct SettingsView: View {
             Form {
                 units
                 rest
+                erase
             }
             .tint(Palette.accent)
             .navigationTitle(Text("settings.title", bundle: .module))
@@ -58,12 +60,39 @@ public struct SettingsView: View {
             Text("settings.rest.footer", bundle: .module)
         }
     }
+
+    private var erase: some View {
+        Section {
+            Button(role: .destructive) {
+                isConfirmingErase = true
+            } label: {
+                Text("settings.erase", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.erase")
+            .confirmationDialog(
+                Text("settings.erase.title", bundle: .module),
+                isPresented: $isConfirmingErase,
+                titleVisibility: .visible
+            ) {
+                Button(role: .destructive) {
+                    Task { await model.eraseAll() }
+                } label: {
+                    Text("settings.erase.confirm", bundle: .module)
+                }
+            } message: {
+                Text("settings.erase.message", bundle: .module)
+            }
+        } footer: {
+            Text("settings.erase.footer", bundle: .module)
+        }
+    }
 }
 
 extension SettingsFailure {
     var messageKey: LocalizedStringKey {
         switch self {
         case .saveFailed: "settings.error.save"
+        case .eraseFailed: "settings.error.erase"
         }
     }
 }
