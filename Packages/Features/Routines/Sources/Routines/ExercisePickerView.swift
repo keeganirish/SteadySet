@@ -4,11 +4,13 @@ import RoutinesViewModels
 import SwiftUI
 
 /// Picks an exercise by searching, browsing by muscle or filtering by equipment, or creates one.
+/// The person's own exercises can be edited by swiping.
 struct ExercisePickerView: View {
     @Bindable var model: ExercisePickerModel
     let onPick: (Exercise) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var isCreating = false
+    @State private var editing: Exercise?
 
     var body: some View {
         NavigationStack {
@@ -18,6 +20,9 @@ struct ExercisePickerView: View {
                 .toolbar { toolbar }
                 .sheet(isPresented: $isCreating) {
                     NewExerciseView(model: model, onCreated: pick)
+                }
+                .sheet(item: $editing) { exercise in
+                    NewExerciseView(model: model, editing: exercise)
                 }
                 .failureAlert($model.failure)
                 .task { await model.load() }
@@ -29,14 +34,27 @@ struct ExercisePickerView: View {
             ForEach(model.sections) { section in
                 Section {
                     ForEach(section.exercises) { exercise in
-                        Button {
-                            pick(exercise)
-                        } label: {
-                            ExerciseRow(exercise: exercise)
-                        }
+                        row(for: exercise)
                     }
                 } header: {
                     Text(section.muscleGroup.titleKey, bundle: .module)
+                }
+            }
+        }
+    }
+
+    private func row(for exercise: Exercise) -> some View {
+        Button {
+            pick(exercise)
+        } label: {
+            ExerciseRow(exercise: exercise)
+        }
+        .swipeActions {
+            if model.isOwn(exercise) {
+                Button {
+                    editing = exercise
+                } label: {
+                    Text("exercisePicker.edit", bundle: .module)
                 }
             }
         }
