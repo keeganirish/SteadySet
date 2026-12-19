@@ -177,6 +177,50 @@
         }
       }
     },
+    "exercisePicker.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "exercisePicker.delete.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Exercise"
+          }
+        }
+      }
+    },
+    "exercisePicker.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be removed from your routines. Past workouts and records still show it."
+          }
+        }
+      }
+    },
+    "exercisePicker.delete.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete This Exercise?"
+          }
+        }
+      }
+    },
     "exercisePicker.edit" : {
       "extractionState" : "manual",
       "localizations" : {
