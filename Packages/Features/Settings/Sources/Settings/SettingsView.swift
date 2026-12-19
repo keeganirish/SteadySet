@@ -3,20 +3,27 @@ import Domain
 import SettingsViewModels
 import SwiftUI
 
-/// Units, the default rest between sets, and deleting everything stored on the device.
+/// The setup answers, units, the default rest between sets, and deleting everything stored
+/// on the device.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
     @State private var isConfirmingErase = false
+    private let onEditTraining: () -> Void
+    private let onFindPlan: () -> Void
 
     /// Settings driven by `model`; the app starts over once `model.isErased` is set.
-    public init(model: SettingsModel) {
+    /// `onEditTraining` and `onFindPlan` open setup again at its questions or its plan.
+    public init(model: SettingsModel, onEditTraining: @escaping () -> Void, onFindPlan: @escaping () -> Void) {
         self.model = model
+        self.onEditTraining = onEditTraining
+        self.onFindPlan = onFindPlan
     }
 
     /// The settings form.
     public var body: some View {
         NavigationStack {
             Form {
+                training
                 units
                 rest
                 erase
@@ -25,6 +32,36 @@ public struct SettingsView: View {
             .navigationTitle(Text("settings.title", bundle: .module))
             .failureAlert($model.failure)
             .task { await model.load() }
+        }
+    }
+
+    private var training: some View {
+        Section {
+            Button(action: onEditTraining) {
+                LabeledContent {
+                    trainingSummary
+                } label: {
+                    Text("settings.training.profile", bundle: .module)
+                        .foregroundStyle(Palette.primaryText)
+                }
+            }
+            .accessibilityIdentifier("settings.training.profile")
+            Button(action: onFindPlan) {
+                Text("settings.training.findPlan", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.training.findPlan")
+        } header: {
+            Text("settings.training", bundle: .module)
+        } footer: {
+            Text("settings.training.footer", bundle: .module)
+        }
+    }
+
+    @ViewBuilder private var trainingSummary: some View {
+        if let training = model.training {
+            Text("settings.training.summary \(training.weekdays.count)", bundle: .module)
+        } else {
+            Text("settings.training.none", bundle: .module)
         }
     }
 
