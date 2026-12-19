@@ -65,6 +65,7 @@ struct ProfileMappingTests {
         let profile = UserProfile(
             id: StoreFixture.id(40),
             weightUnit: .kilograms,
+            defaultRest: .seconds(150),
             training: training,
             hasFinishedOnboarding: true,
             revision: try revision()

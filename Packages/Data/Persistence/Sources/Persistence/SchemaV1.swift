@@ -148,6 +148,7 @@ enum SchemaV1: VersionedSchema {
         @Attribute(.unique) var id: UUID
         var weightUnit: String
         var activeGymProfileID: UUID?
+        var defaultRestSeconds: Int?
         var trainingGoal: String?
         var trainingExperience: String?
         var trainingTier: String?
