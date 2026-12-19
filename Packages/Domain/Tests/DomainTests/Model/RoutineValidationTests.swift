@@ -63,13 +63,13 @@ struct RoutineRestTests {
         revision: HybridLogicalClock(node: Fixture.id(9)).latest
     )
 
-    @Test("Rest comes from the routine first, then the exercise, then the app default")
+    @Test("Rest comes from the routine first, then the exercise, then the person's default")
     func restPrecedence() {
         var entry = RoutineExercise(id: Fixture.id(2), exerciseID: Fixture.id(3), targetSets: 3, repRange: 5...8)
 
-        #expect(entry.rest(for: nil) == RoutineExercise.fallbackRest)
-        #expect(entry.rest(for: exercise) == .seconds(150))
+        #expect(entry.rest(for: nil, default: .seconds(120)) == .seconds(120))
+        #expect(entry.rest(for: exercise, default: .seconds(120)) == .seconds(150))
         entry.rest = .seconds(60)
-        #expect(entry.rest(for: exercise) == .seconds(60))
+        #expect(entry.rest(for: exercise, default: .seconds(120)) == .seconds(60))
     }
 }

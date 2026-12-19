@@ -75,6 +75,7 @@ extension UserProfileEntity {
     func update(from profile: UserProfile) {
         weightUnit = profile.weightUnit.rawValue
         activeGymProfileID = profile.activeGymProfileID
+        defaultRestSeconds = profile.defaultRest?.wholeSeconds
         trainingGoal = profile.training?.goal.rawValue
         trainingExperience = profile.training?.experience.rawValue
         trainingTier = profile.training?.tier.rawValue
@@ -89,6 +90,7 @@ extension UserProfileEntity {
             id: id,
             weightUnit: try Column.decode(weightUnit, as: WeightUnit.self, record: id),
             activeGymProfileID: activeGymProfileID,
+            defaultRest: defaultRestSeconds.map { .seconds($0) },
             training: try training(),
             hasFinishedOnboarding: hasFinishedOnboarding,
             revision: try Column.revision(revision, record: id)
