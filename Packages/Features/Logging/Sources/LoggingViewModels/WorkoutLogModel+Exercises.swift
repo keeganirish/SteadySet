@@ -35,7 +35,7 @@ extension WorkoutLogModel {
         await commit(changed, reverting: previous)
     }
 
-    private func lastSession(of exerciseID: UUID) async throws -> [WorkoutSet] {
+    func lastSession(of exerciseID: UUID) async throws -> [WorkoutSet] {
         if let known = lastSessions[exerciseID] { return known }
         let history = try await dependencies.workouts.sets(ofExercise: exerciseID)
         let finished = try await dependencies.workouts.finishedWorkouts()
@@ -44,7 +44,7 @@ extension WorkoutLogModel {
     }
 
     // Each insert renumbers, so a set can change twice; only its latest copy is saved.
-    private static func merging(_ latest: [WorkoutSet], into earlier: [WorkoutSet]) -> [WorkoutSet] {
+    static func merging(_ latest: [WorkoutSet], into earlier: [WorkoutSet]) -> [WorkoutSet] {
         let replaced = Set(latest.map(\.id))
         return earlier.filter { !replaced.contains($0.id) } + latest
     }

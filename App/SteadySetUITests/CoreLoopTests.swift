@@ -117,6 +117,21 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
         showPlates(in: app)
+        swapExercise(in: app)
+    }
+
+    /// Closes the plates sheet and swaps the bench press for a dumbbell press.
+    @MainActor
+    private func swapExercise(in app: XCUIApplication) {
+        let done = app.buttons["Done"].firstMatch
+        done.tap()
+        waitUntilGone(app.descendants(matching: .any)["plates"])
+        app.buttons["log.swap"].firstMatch.tap()
+        let replacement = app.buttons["Incline Dumbbell Press"]
+        XCTAssertTrue(replacement.waitForExistence(timeout: timeout))
+        replacement.tap()
+        XCTAssertTrue(app.staticTexts["Incline Dumbbell Press"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Exercise swapped")
     }
 
     /// Long-presses the first set of a barbell lift and opens its plates.
