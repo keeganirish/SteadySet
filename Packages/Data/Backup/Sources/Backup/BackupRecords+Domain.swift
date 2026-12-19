@@ -31,6 +31,7 @@ extension ExerciseRecord {
         equipment = exercise.equipment.rawValue
         weightUnit = exercise.weightUnit?.rawValue
         defaultRestSeconds = exercise.defaultRest?.wholeSeconds
+        deletedAt = exercise.deletedAt
         revision = exercise.revision.encoded
     }
 }
