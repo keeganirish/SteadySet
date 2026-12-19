@@ -12,7 +12,7 @@ extension AppDependencies {
         // The app may have been launched just for this, so pick up any unfinished workout first.
         if !log.isActive { await log.restore() }
         do {
-            try await refreshPreferences()
+            try await preferences.refresh()
         } catch {
             Self.logger.error("Profile unreadable for widget start: \(error.localizedDescription, privacy: .public)")
         }

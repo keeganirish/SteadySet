@@ -42,6 +42,7 @@ targets:
       - package: Logging
       - package: Dashboard
       - package: Onboarding
+      - package: Settings
       - package: Snapshot
       - target: SteadySetWidgets
   SteadySetWidgets:
