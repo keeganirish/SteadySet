@@ -90,12 +90,12 @@ public final class RoutineEditorModel: Identifiable {
 
     /// The rest that will run after each set of `entry`.
     public func rest(of entry: RoutineExercise) -> Duration {
-        entry.rest(for: catalog[entry.exerciseID])
+        entry.rest(for: catalog[entry.exerciseID], default: dependencies.preferences().rest)
     }
 
     /// The unit `entry`'s starting weight is typed in.
     public func unit(of entry: RoutineExercise) -> WeightUnit {
-        catalog[entry.exerciseID]?.weightUnit ?? dependencies.unit()
+        catalog[entry.exerciseID]?.weightUnit ?? dependencies.preferences().unit
     }
 
     /// Sets the weight an entry starts from, typed in its unit, or clears it with `nil` for
