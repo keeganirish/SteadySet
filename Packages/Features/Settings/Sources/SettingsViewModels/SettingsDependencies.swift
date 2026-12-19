@@ -28,12 +28,19 @@ public struct SettingsStores: Sendable {
     let profiles: any ProfileStore
     let eraser: any DataEraser
     let exporter: any DataExporter
+    let importer: any DataImporter
 
     /// Collects the stores.
-    public init(profiles: any ProfileStore, eraser: any DataEraser, exporter: any DataExporter) {
+    public init(
+        profiles: any ProfileStore,
+        eraser: any DataEraser,
+        exporter: any DataExporter,
+        importer: any DataImporter
+    ) {
         self.profiles = profiles
         self.eraser = eraser
         self.exporter = exporter
+        self.importer = importer
     }
 }
 
@@ -45,4 +52,6 @@ public enum SettingsFailure: Error, Equatable, Sendable {
     case eraseFailed
     /// The backup file couldn't be made or saved.
     case exportFailed
+    /// The chosen file couldn't be restored, for the reason given.
+    case restoreFailed(DataImportError)
 }
