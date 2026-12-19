@@ -8,6 +8,8 @@ struct WorkoutSetsList: View {
     let model: WorkoutLogModel
     /// Live workouts show checks, last-session hints and "repeat last set".
     let isLive: Bool
+    /// Opens an exercise's progress chart; `nil` hides the chart button.
+    var showProgress: ((UUID) -> Void)?
     @FocusState private var focus: SetField?
 
     var body: some View {
@@ -40,10 +42,32 @@ struct WorkoutSetsList: View {
                 repeatButton(for: group.exerciseID)
             }
         } header: {
-            Text(verbatim: model.name(of: group.exerciseID))
+            header(for: group.exerciseID)
+        }
+    }
+
+    private func header(for exerciseID: UUID) -> some View {
+        HStack {
+            Text(verbatim: model.name(of: exerciseID))
                 .font(.headline)
                 .foregroundStyle(Palette.primaryText)
                 .textCase(nil)
+            Spacer()
+            if let showProgress {
+                Button {
+                    showProgress(exerciseID)
+                } label: {
+                    Label {
+                        Text("progress.open", bundle: .module)
+                    } icon: {
+                        Image(systemName: "chart.xyaxis.line")
+                    }
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
+                }
+                .tint(Palette.accent)
+                .accessibilityIdentifier("progress.open")
+            }
         }
     }
 

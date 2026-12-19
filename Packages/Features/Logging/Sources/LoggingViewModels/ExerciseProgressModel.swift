@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// What an exercise's progress chart plots per workout.
-enum ProgressMetric: CaseIterable, Sendable {
+public enum ProgressMetric: CaseIterable, Sendable {
     /// The best estimated one-rep max.
     case estimatedOneRepMax
     /// The heaviest weight lifted.
@@ -15,53 +15,53 @@ enum ProgressMetric: CaseIterable, Sendable {
 }
 
 /// One workout's value on the chart.
-struct ProgressPoint: Identifiable, Equatable, Sendable {
+public struct ProgressPoint: Identifiable, Equatable, Sendable {
     /// When the workout started.
-    let date: Date
+    public let date: Date
     /// The value in the exercise's unit, or a rep count.
-    let value: Double
+    public let value: Double
 
     /// Workouts start at distinct times, so the date identifies the point.
-    var id: Date { date }
+    public var id: Date { date }
 }
 
 /// One exercise's results across finished workouts, for its progress chart.
 @MainActor
 @Observable
-final class ExerciseProgressModel {
+public final class ExerciseProgressModel {
     /// The exercise charted.
-    let exerciseID: UUID
+    public let exerciseID: UUID
     /// The unit weights and volume are shown in.
-    let unit: WeightUnit
+    public let unit: WeightUnit
     /// The metric on the chart.
-    var metric: ProgressMetric = .estimatedOneRepMax
+    public var metric: ProgressMetric = .estimatedOneRepMax
     /// Whether ``load()`` has finished, so the screen doesn't flash its empty state first.
-    private(set) var hasLoaded = false
+    public private(set) var hasLoaded = false
     /// The last error, until the screen shows it and clears it.
-    var failure: LoggingFailure?
+    public var failure: LoggingFailure?
 
     private var sessions: [ExerciseSession] = []
     private let dependencies: LoggingDependencies
 
     /// A chart of `exerciseID` in `unit`, read through `dependencies`.
-    init(exerciseID: UUID, unit: WeightUnit, dependencies: LoggingDependencies) {
+    public init(exerciseID: UUID, unit: WeightUnit, dependencies: LoggingDependencies) {
         self.exerciseID = exerciseID
         self.unit = unit
         self.dependencies = dependencies
     }
 
     /// Each finished workout's value of ``metric``, oldest first. Workouts with no estimate are left out.
-    var points: [ProgressPoint] {
+    public var points: [ProgressPoint] {
         sessions.compactMap { session in
             value(of: session).map { ProgressPoint(date: session.date, value: $0) }
         }
     }
 
     /// The highest value of ``metric``, or `nil` with nothing to chart.
-    var best: Double? { points.map(\.value).max() }
+    public var best: Double? { points.map(\.value).max() }
 
     /// Reads the exercise's finished sessions. Bodyweight lifts open on reps, since their weights are all zero.
-    func load() async {
+    public func load() async {
         do {
             let workouts = try await dependencies.workouts.finishedWorkouts()
             let sets = try await dependencies.workouts.sets(ofExercise: exerciseID)
@@ -87,7 +87,7 @@ final class ExerciseProgressModel {
 
 extension WorkoutLogModel {
     /// The progress chart of one exercise in this workout.
-    func progress(of exerciseID: UUID) -> ExerciseProgressModel {
+    public func progress(of exerciseID: UUID) -> ExerciseProgressModel {
         ExerciseProgressModel(exerciseID: exerciseID, unit: unit(of: exerciseID), dependencies: dependencies)
     }
 }
