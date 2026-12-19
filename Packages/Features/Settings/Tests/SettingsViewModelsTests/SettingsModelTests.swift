@@ -12,7 +12,7 @@ struct SettingsModelTests {
 
     private let stores = InMemoryStores()
     private let saved = SavedProfiles()
-    private let exporter = FixedExporter()
+    private let backups = FixedBackups()
     private let model: SettingsModel
 
     init() {
@@ -21,7 +21,7 @@ struct SettingsModelTests {
         let revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
         model = SettingsModel(
             dependencies: SettingsDependencies(
-                stores: SettingsStores(profiles: stores, eraser: stores, exporter: exporter),
+                stores: SettingsStores(profiles: stores, eraser: stores, exporter: backups, importer: backups),
                 revisions: revisions,
                 makeID: { ids.make() },
                 didSave: { saved.append($0) }
@@ -117,7 +117,7 @@ struct SettingsModelTests {
     @Test("An export offers the backup file until the person has saved it")
     func export() async {
         await model.exportBackup()
-        #expect(model.backup == FixedExporter.contents)
+        #expect(model.backup == FixedBackups.contents)
 
         model.finishBackup(failed: false)
 
@@ -127,18 +127,52 @@ struct SettingsModelTests {
 
     @Test("A backup that can't be made or saved is reported")
     func exportFailure() async {
-        await exporter.setFails(true)
+        await backups.setFails(true)
         await model.exportBackup()
         #expect(model.backup == nil)
         #expect(model.failure == .exportFailed)
 
         model.failure = nil
-        await exporter.setFails(false)
+        await backups.setFails(false)
         await model.exportBackup()
         model.finishBackup(failed: true)
 
         #expect(model.backup == nil)
         #expect(model.failure == .exportFailed)
+    }
+
+    @Test("A restored backup is reported and its settings take effect")
+    func restore() async throws {
+        let revision = await RevisionClock(
+            resuming: nil,
+            node: SequentialIDs().make(),
+            now: { Self.now },
+            persist: { _ in }
+        ).next()
+        await backups.setRestores(
+            UserProfile(id: SequentialIDs().make(), weightUnit: .kilograms, revision: revision),
+            into: stores
+        )
+
+        await model.restoreBackup(FixedBackups.contents)
+
+        #expect(model.isRestored)
+        #expect(model.unit == .kilograms)
+        #expect(saved.profiles.map(\.weightUnit) == [.kilograms])
+    }
+
+    @Test("A file that can't be read or restored is reported")
+    func restoreFailure() async {
+        await model.restoreBackup(nil)
+        #expect(model.failure == .restoreFailed(.unreadable))
+
+        await model.restoreBackup(Data("other".utf8))
+        #expect(model.failure == .restoreFailed(.unreadable))
+
+        await backups.setFails(true)
+        await model.restoreBackup(FixedBackups.contents)
+        #expect(model.failure == .restoreFailed(.saveFailed))
+        #expect(!model.isRestored)
     }
 }
 
@@ -151,19 +185,36 @@ final class SavedProfiles: @unchecked Sendable {  // SAFETY: only touched from t
     }
 }
 
-/// Returns fixed contents, or fails on demand.
-actor FixedExporter: DataExporter {
+/// Exports fixed contents and imports by saving a fixed profile, or fails on demand.
+actor FixedBackups: DataExporter, DataImporter {
     struct Failure: Error {}
 
     static let contents = Data("backup".utf8)
     private var fails = false
+    private var restoring: (profile: UserProfile, store: any ProfileStore)?
 
     func setFails(_ fails: Bool) {
         self.fails = fails
     }
 
+    func setRestores(_ profile: UserProfile, into store: any ProfileStore) {
+        restoring = (profile, store)
+    }
+
     func exportAll() throws -> Data {
         guard !fails else { throw Failure() }
         return Self.contents
+    }
+
+    func importAll(from data: Data) async throws(DataImportError) {
+        guard data == Self.contents else { throw .unreadable }
+        guard !fails else { throw .saveFailed }
+        if let restoring {
+            do {
+                try await restoring.store.save(restoring.profile)
+            } catch {
+                throw .saveFailed
+            }
+        }
     }
 }
