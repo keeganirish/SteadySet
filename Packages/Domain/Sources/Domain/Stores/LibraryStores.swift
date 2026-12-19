@@ -1,3 +1,5 @@
+import Foundation
+
 /// Reads and writes the person's own exercises and their changes to built-ins.
 ///
 /// Like ``WorkoutStore``, implementations hide soft-deleted records, validate before saving
@@ -33,4 +35,10 @@ public protocol DataEraser: Sendable {
     /// Permanently deletes every workout, set, routine, exercise, metric and profile. Unlike
     /// other deletes this is not soft: the person asked for the data to be gone.
     func eraseAll() async throws
+}
+
+/// Copies everything the person has stored into a file they keep outside the app.
+public protocol DataExporter: Sendable {
+    /// The file's contents.
+    func exportAll() async throws -> Data
 }
