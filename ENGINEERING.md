@@ -127,7 +127,7 @@ Threat model and reporting policy: [`SECURITY.md`](SECURITY.md).
 | T-06 | Supabase RLS has SQL tests (pgTAP or plain SQL in CI against `supabase start`) proving user A can't read/write user B's rows, and anon can't read anything. | CI: once backend exists |
 | T-07 | Required test suites: unit conversion round-trips, streak boundaries (DST, year end, `firstWeekday` 1 and 2, time-zone change), LWW conflicts (skewed clocks, delete vs edit), soft-delete visibility. | CI: coverage gate · Review |
 | T-08 | Every SwiftData schema version has a migration test from the previous version's fixture. | Review |
-| T-09 | Coverage gates: `Domain` ≥ 90%, `Data/*` ≥ 75%, ViewModels ≥ 70%. Views are covered by previews + a small UI-test smoke flow, not coverage targets. | CI: `scripts/check-coverage.sh` |
+| T-09 | Coverage gates: `Domain` ≥ 90%, `Data/*` ≥ 75%, ViewModels ≥ 70%. Views are covered by previews + a small UI-test smoke flow, not coverage targets. A file that cannot run in CI may be exempted only with the owner's approval, by name in `scripts/check-coverage.sh` with its reason; today that is only `HealthKitClient.swift`. | CI: `scripts/check-coverage.sh` |
 
 ## 6. Git and GitHub (G)
 

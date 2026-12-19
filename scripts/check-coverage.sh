@@ -12,18 +12,34 @@ readonly GATES=(
   'ViewModels?$=0.70'
 )
 
+# Files left out of their target's coverage, by path suffix. Only code that cannot run in CI
+# belongs here, with its reason, and only with the owner's approval (T-09).
+readonly EXEMPT_FILES=(
+  # HealthKit calls need the signed app's entitlement, usage text and a person allowing access,
+  # none of which a CI test host has; the logic behind it is tested through HealthStoreClient.
+  'Packages/Data/Health/Sources/Health/HealthKitClient.swift'
+)
+EXEMPT_JSON="$(printf '%s\n' "${EXEMPT_FILES[@]}" | jq -R . | jq -s .)"
+readonly EXEMPT_JSON
+
 # Prints one "target<TAB>coverage" line per target.
 target_coverage() {
   if [[ "$result" == *.xcresult ]]; then
-    xcrun xccov view --report --json "$result" | jq -r '.targets[] | [.name, .lineCoverage] | @tsv'
+    xcrun xccov view --report --json "$result" | jq -r --argjson exempt "$EXEMPT_JSON" '
+      .targets[]
+      | [.files[] | select(.path as $p | $exempt | any(. as $e | $p | endswith($e)) | not)] as $files
+      | select(($files | map(.executableLines) | add // 0) > 0)
+      | [.name, (($files | map(.coveredLines) | add) / ($files | map(.executableLines) | add))]
+      | @tsv'
     return
   fi
   # SwiftPM reports files, not targets; a target is the folder under Sources/. Only the
   # tested package's own sources count: its local dependencies are gated in their own run.
   local package="${result%%/.build/*}"
-  jq -r --arg sources "${package}/Sources/" '
+  jq -r --arg sources "${package}/Sources/" --argjson exempt "$EXEMPT_JSON" '
     [.data[0].files[]
       | select(.filename | startswith($sources))
+      | select(.filename as $f | $exempt | any(. as $e | $f | endswith($e)) | not)
       | (.filename | capture("/Sources/(?<target>[^/]+)/")?) as $match
       | select($match != null)
       | {target: $match.target, count: .summary.lines.count, covered: .summary.lines.covered}]
