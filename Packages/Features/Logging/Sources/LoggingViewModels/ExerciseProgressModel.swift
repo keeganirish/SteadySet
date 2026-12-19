@@ -57,6 +57,9 @@ public final class ExerciseProgressModel {
         }
     }
 
+    /// Every finished session of the exercise, newest first, for the list under the chart.
+    public var recentSessions: [ExerciseSession] { sessions.reversed() }
+
     /// The highest value of ``metric``, or `nil` with nothing to chart.
     public var best: Double? { points.map(\.value).max() }
 

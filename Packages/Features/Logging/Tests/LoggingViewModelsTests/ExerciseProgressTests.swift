@@ -31,6 +31,7 @@ struct ExerciseProgressTests {
         #expect(progress.hasLoaded)
         #expect(progress.metric == .estimatedOneRepMax)
         #expect(progress.points.count == 1)
+        #expect(progress.recentSessions.map(\.date) == progress.points.map(\.date))
         progress.metric = .topWeight
         let stored = try #require(Weight(Self.weight, progress.unit)).value(in: progress.unit)
         #expect(progress.points.map(\.value) == [stored])
