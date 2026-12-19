@@ -2,7 +2,7 @@ import Domain
 import Foundation
 import Observation
 
-/// The person's unit and default rest, and erasing everything stored on the device.
+/// The person's unit and default rest, and exporting or erasing everything stored on the device.
 @MainActor
 @Observable
 public final class SettingsModel {
@@ -19,6 +19,8 @@ public final class SettingsModel {
     public private(set) var training: TrainingProfile?
     /// Set once everything is erased, so the app can start over.
     public private(set) var isErased = false
+    /// A backup file's contents, until the person has chosen where to save it.
+    public private(set) var backup: Data?
     /// The last error, until the screen shows it and clears it.
     public var failure: SettingsFailure?
 
@@ -33,7 +35,7 @@ public final class SettingsModel {
     /// Reads the stored profile.
     public func load() async {
         do {
-            profile = try await dependencies.profiles.profile()
+            profile = try await dependencies.stores.profiles.profile()
             show(profile?.preferences ?? .standard)
         } catch {
             failure = .saveFailed
@@ -51,10 +53,25 @@ public final class SettingsModel {
         await update { $0.defaultRest = clamped }
     }
 
+    /// Makes a backup of everything stored, for the screen to offer as a file.
+    public func exportBackup() async {
+        do {
+            backup = try await dependencies.stores.exporter.exportAll()
+        } catch {
+            failure = .exportFailed
+        }
+    }
+
+    /// Clears the backup once the person has saved it, cancelled, or saving `failed`.
+    public func finishBackup(failed: Bool) {
+        backup = nil
+        if failed { failure = .exportFailed }
+    }
+
     /// Permanently deletes everything stored on this device.
     public func eraseAll() async {
         do {
-            try await dependencies.eraser.eraseAll()
+            try await dependencies.stores.eraser.eraseAll()
         } catch {
             failure = .eraseFailed
             return
@@ -73,7 +90,7 @@ public final class SettingsModel {
         change(&changed)
         changed.revision = revision
         do {
-            try await dependencies.profiles.save(changed)
+            try await dependencies.stores.profiles.save(changed)
         } catch {
             failure = .saveFailed
             return
