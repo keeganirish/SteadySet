@@ -4,13 +4,14 @@ import RoutinesViewModels
 import SwiftUI
 
 /// Picks an exercise by searching, browsing by muscle or filtering by equipment, or creates one.
-/// The person's own exercises can be edited by swiping.
+/// The person's own exercises can be edited or deleted by swiping.
 public struct ExercisePickerView: View {
     @Bindable private var model: ExercisePickerModel
     private let onPick: (Exercise) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var isCreating = false
     @State private var editing: Exercise?
+    @State private var deleting: Exercise?
 
     /// A picker driven by `model` that passes the chosen exercise to `onPick` and closes.
     public init(model: ExercisePickerModel, onPick: @escaping (Exercise) -> Void) {
@@ -31,6 +32,7 @@ public struct ExercisePickerView: View {
                 .sheet(item: $editing) { exercise in
                     NewExerciseView(model: model, editing: exercise)
                 }
+                .deleteDialog(for: $deleting, model: model)
                 .failureAlert($model.failure)
                 .task { await model.load() }
         }
@@ -58,6 +60,11 @@ public struct ExercisePickerView: View {
         }
         .swipeActions {
             if model.isOwn(exercise) {
+                Button(role: .destructive) {
+                    deleting = exercise
+                } label: {
+                    Text("exercisePicker.delete", bundle: .module)
+                }
                 Button {
                     editing = exercise
                 } label: {
@@ -114,6 +121,30 @@ public struct ExercisePickerView: View {
     private func pick(_ exercise: Exercise) {
         onPick(exercise)
         dismiss()
+    }
+}
+
+extension View {
+    /// Asks before deleting, since the exercise also leaves every routine that uses it.
+    func deleteDialog(for exercise: Binding<Exercise?>, model: ExercisePickerModel) -> some View {
+        confirmationDialog(
+            Text("exercisePicker.delete.title", bundle: .module),
+            isPresented: Binding {
+                exercise.wrappedValue != nil
+            } set: { isPresented in
+                if !isPresented { exercise.wrappedValue = nil }
+            },
+            titleVisibility: .visible,
+            presenting: exercise.wrappedValue
+        ) { target in
+            Button(role: .destructive) {
+                Task { await model.remove(target) }
+            } label: {
+                Text("exercisePicker.delete.confirm", bundle: .module)
+            }
+        } message: { _ in
+            Text("exercisePicker.delete.message", bundle: .module)
+        }
     }
 }
 
