@@ -13,6 +13,12 @@ public struct ExerciseSession: Equatable, Sendable {
     /// Reps over every set.
     public let reps: Int
 
+    /// The volume in `unit`. A session's volume is often above ``Weight/maximum``, so it isn't a
+    /// ``Weight``.
+    public func volume(in unit: WeightUnit) -> Double {
+        Double(volumeInGrams) / unit.gramsPerUnit
+    }
+
     /// Sessions of `exerciseID`, oldest first, from finished workouts that weren't deleted.
     /// Only checked-off, non-warm-up sets count, the same sets records are judged on.
     public static func history(
