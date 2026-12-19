@@ -12,11 +12,15 @@ struct WorkoutSetsList: View {
     var showProgress: ((UUID) -> Void)?
     @FocusState private var focus: SetField?
     @State private var plateTarget: PlateTarget?
+    @State private var noteTarget: WorkoutSet?
 
     var body: some View {
         List {
             ForEach(model.setList.exercises) { group in
                 section(for: group, isFirst: group.id == model.setList.exercises.first?.id)
+            }
+            if !model.setList.sets.isEmpty {
+                WorkoutNoteSection(model: model)
             }
         }
         .scrollContentBackground(.hidden)
@@ -24,6 +28,7 @@ struct WorkoutSetsList: View {
         .scrollDismissesKeyboard(.interactively)
         .keyboardDoneButton(Text("common.done", bundle: .module)) { focus = nil }
         .sheet(item: $plateTarget) { PlatesView(target: $0) }
+        .setNoteAlert(for: $noteTarget, model: model)
     }
 
     private func section(for group: ExerciseSets, isFirst: Bool) -> some View {
@@ -87,16 +92,27 @@ struct WorkoutSetsList: View {
             onReps: { reps in Task { await model.updateReps(of: set.id, to: reps) } },
             onToggle: isLive ? { Task { await model.toggleCompletion(of: set.id) } } : nil
         )
-        .contextMenu {
-            if model.isBarbell(set.exerciseID) {
-                Button {
-                    plateTarget = PlateTarget(id: set.id, weight: set.weight, unit: model.unit(of: set.exerciseID))
-                } label: {
-                    Label {
-                        Text("plates.show", bundle: .module)
-                    } icon: {
-                        Image(systemName: "scalemass")
-                    }
+        .contextMenu { menu(for: set) }
+    }
+
+    @ViewBuilder private func menu(for set: WorkoutSet) -> some View {
+        Button {
+            noteTarget = set
+        } label: {
+            Label {
+                Text(set.note == nil ? "log.note.add" : "log.note.edit", bundle: .module)
+            } icon: {
+                Image(systemName: "note.text")
+            }
+        }
+        if model.isBarbell(set.exerciseID) {
+            Button {
+                plateTarget = PlateTarget(id: set.id, weight: set.weight, unit: model.unit(of: set.exerciseID))
+            } label: {
+                Label {
+                    Text("plates.show", bundle: .module)
+                } icon: {
+                    Image(systemName: "scalemass")
                 }
             }
         }

@@ -131,4 +131,22 @@ struct WorkoutLogModelTests {
         #expect(await fixture.stores.sets(inWorkout: try #require(model.workout?.id)).count == 6)
         #expect(model.warmUps(for: benchID).isEmpty)
     }
+
+    @Test("Notes on a set and on the workout are saved trimmed, and blank text removes them")
+    func savesNotes() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+        let workoutID = try #require(model.workout?.id)
+
+        await model.updateNote(of: set.id, to: "  Paused reps \n")
+        await model.updateWorkoutNote(to: "Felt strong")
+        #expect(await fixture.stores.sets(inWorkout: workoutID).first?.note == "Paused reps")
+        #expect(await fixture.stores.unfinishedWorkout()?.note == "Felt strong")
+
+        await model.updateNote(of: set.id, to: " ")
+        await model.updateWorkoutNote(to: String(repeating: "a", count: 2_001))
+        #expect(model.setList.sets.first?.note == nil)
+        #expect(model.failure == .invalidValue)
+        #expect(model.workout?.note == "Felt strong")
+    }
 }
