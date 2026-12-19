@@ -1,0 +1,127 @@
+import Domain
+import Foundation
+import Testing
+
+@testable import Health
+
+struct HealthWorkoutRecorderTests {
+    private static let start = Date(timeIntervalSince1970: 1_797_000_000)
+    private static let hour: TimeInterval = 3_600
+    private static let revisionMilliseconds = 1_797_000_100_000
+    private static let revisionText = "001797000100000-000000000-00000000-0000-0000-0000-000000000001"
+
+    private func workout(endedAt: Date?, deletedAt: Date? = nil) throws -> Workout {
+        let revision = try #require(HybridTimestamp(encoded: Self.revisionText))
+        return Workout(
+            id: try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000002")),
+            startedAt: Self.start,
+            endedAt: endedAt,
+            deletedAt: deletedAt,
+            revision: revision
+        )
+    }
+
+    @Test("A finished workout is saved with its times and a sync identifier that replaces older copies")
+    func savesFinishedWorkout() async throws {
+        let client = RecordingClient()
+        let finished = try workout(endedAt: Self.start.addingTimeInterval(Self.hour))
+
+        await recorder(client, isEnabled: true).record(finished)
+
+        let saved = try #require(await client.saved.first)
+        #expect(saved.start == Self.start && saved.end == Self.start.addingTimeInterval(Self.hour))
+        #expect(saved.syncIdentifier == finished.id.uuidString)
+        #expect(saved.syncVersion == Self.revisionMilliseconds)
+    }
+
+    @Test("A workout in progress, deleted, or without duration is skipped")
+    func skipsUnfinishedWorkouts() async throws {
+        let client = RecordingClient()
+        let recorder = recorder(client, isEnabled: true)
+        let end = Self.start.addingTimeInterval(Self.hour)
+
+        await recorder.record(try workout(endedAt: nil))
+        await recorder.record(try workout(endedAt: end, deletedAt: end))
+        await recorder.record(try workout(endedAt: Self.start))
+
+        #expect(await client.saved.isEmpty)
+    }
+
+    @Test("Nothing is saved while saving is off")
+    func skipsWhenOff() async throws {
+        let client = RecordingClient()
+        let finished = try workout(endedAt: Self.start.addingTimeInterval(Self.hour))
+
+        await recorder(client, isEnabled: false).record(finished)
+
+        #expect(await client.saved.isEmpty)
+    }
+
+    @Test("Turning saving on follows the person's answer; a failed request or turning off leaves it off")
+    func turnsOnWithPermission() async {
+        let allowed = recorder(RecordingClient(allows: true), isEnabled: false)
+        #expect(await allowed.setEnabled(true))
+        #expect(await allowed.isEnabled())
+        #expect(!(await allowed.setEnabled(false)))
+        #expect(!(await allowed.isEnabled()))
+
+        #expect(!(await recorder(RecordingClient(allows: false), isEnabled: false).setEnabled(true)))
+        #expect(!(await recorder(RecordingClient(failsRequest: true), isEnabled: false).setEnabled(true)))
+    }
+
+    @Test("A failed save is reported, since the workout is already stored and Health holds a copy")
+    func reportsFailedSave() async throws {
+        let failures = Box(0)
+        let recorder = HealthWorkoutRecorder(
+            client: RecordingClient(failsSave: true),
+            enabled: (load: { true }, store: { _ in }),
+            reportFailure: { _ in failures.value += 1 }
+        )
+
+        await recorder.record(try workout(endedAt: Self.start.addingTimeInterval(Self.hour)))
+
+        #expect(failures.value == 1)
+    }
+
+    private func recorder(_ client: RecordingClient, isEnabled: Bool) -> HealthWorkoutRecorder {
+        let flag = Box(isEnabled)
+        return HealthWorkoutRecorder(
+            client: client,
+            enabled: (load: { flag.value }, store: { flag.value = $0 }),
+            reportFailure: { _ in }
+        )
+    }
+}
+
+private final class Box<Value>: @unchecked Sendable {  // SAFETY: each test uses it from one task at a time
+    var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+}
+
+private actor RecordingClient: HealthStoreClient {
+    struct Failure: Error {}
+
+    private let allows: Bool
+    private let failsRequest: Bool
+    private let failsSave: Bool
+    private(set) var saved: [HealthWorkout] = []
+
+    init(allows: Bool = true, failsRequest: Bool = false, failsSave: Bool = false) {
+        self.allows = allows
+        self.failsRequest = failsRequest
+        self.failsSave = failsSave
+    }
+
+    func requestWorkoutAccess() throws -> Bool {
+        if failsRequest { throw Failure() }
+        return allows
+    }
+
+    func save(_ workout: HealthWorkout) throws {
+        if failsSave { throw Failure() }
+        saved.append(workout)
+    }
+}
