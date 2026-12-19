@@ -38,7 +38,9 @@ struct RoutineEditorView: View {
 
     private var schedule: some View {
         Section {
-            WeekdayPicker(selection: model.weekdays) { model.toggle($0) }
+            WeekdayPicker(selection: Set(model.weekdays.map(\.rawValue)), identifier: "routineEditor.day") { day in
+                if let weekday = Weekday(rawValue: day) { model.toggle(weekday) }
+            }
         } header: {
             Text("routineEditor.schedule", bundle: .module)
         } footer: {
