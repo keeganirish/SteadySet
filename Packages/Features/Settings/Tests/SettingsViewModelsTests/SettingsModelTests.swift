@@ -20,7 +20,7 @@ struct SettingsModelTests {
         let revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
         model = SettingsModel(
             dependencies: SettingsDependencies(
-                profiles: stores,
+                stores: (profiles: stores, eraser: stores),
                 revisions: revisions,
                 makeID: { ids.make() },
                 didSave: { saved.append($0) }
@@ -68,6 +68,29 @@ struct SettingsModelTests {
         #expect(model.unit == .pounds)
         #expect(model.failure == .saveFailed)
         #expect(saved.profiles.isEmpty)
+    }
+
+    @Test("Erasing deletes the profile and everything else, then resets the screen")
+    func erases() async throws {
+        await model.setUnit(.kilograms)
+
+        await model.eraseAll()
+
+        #expect(await stores.profile() == nil)
+        #expect(model.isErased)
+        #expect(model.unit == .pounds)
+    }
+
+    @Test("A failed erase keeps everything and reports the failure")
+    func eraseFailure() async {
+        await model.setUnit(.kilograms)
+        await stores.setFailsWrites(true)
+
+        await model.eraseAll()
+
+        #expect(await stores.profile() != nil)
+        #expect(!model.isErased)
+        #expect(model.failure == .eraseFailed)
     }
 }
 

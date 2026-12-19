@@ -5,7 +5,8 @@ import Onboarding
 import OnboardingViewModels
 import SwiftUI
 
-/// Shows first-launch setup until it's finished or skipped, then the app.
+/// Shows first-launch setup until it's finished or skipped, then the app. Erasing all data in
+/// Settings starts setup over.
 struct AppGate: View {
     private enum Stage {
         case loading, setup, ready
@@ -34,8 +35,20 @@ struct AppGate: View {
             OnboardingView(model: onboarding)
                 .onChange(of: onboarding.isFinished) { Task { await finishSetup() } }
         case .ready:
-            RootView(dependencies: dependencies, log: log)
+            RootView(dependencies: dependencies, log: log) { Task { await startOver() } }
         }
+    }
+
+    private func startOver() async {
+        // The store is empty now: the widgets drop old workouts and features fall back to the standard defaults.
+        await dependencies.widgets.publish()
+        do {
+            try await dependencies.preferences.refresh()
+        } catch {
+            Self.logger.error("Profile unreadable after erasing: \(error.localizedDescription, privacy: .public)")
+        }
+        onboarding = OnboardingModel(dependencies: dependencies.onboarding)
+        withAnimation(Motion.smooth) { stage = .setup }
     }
 
     private func finishSetup() async {
