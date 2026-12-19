@@ -39,30 +39,31 @@ struct AppDependencies {
     private static func wire(container: ModelContainer, defaults: UserDefaults, useMemory: Bool) -> Self {
         let workouts = WorkoutRepository(modelContainer: container)
         let exercises = ExerciseRepository(modelContainer: container)
-        let routineStore = RoutineRepository(modelContainer: container)
+        let routines = RoutineRepository(modelContainer: container)
         let profiles = ProfileRepository(modelContainer: container)
         let preferences = ProfilePreferences(profiles: profiles)
         let revisions = StoredRevisions(defaults: defaults).clock()
-        let widgetSources = WidgetSnapshots.Sources(workouts: workouts, routines: routineStore, exercises: exercises)
+        let widgetSources = WidgetSnapshots.Sources(workouts: workouts, routines: routines, exercises: exercises)
+        let summaryStores = DashboardDependencies.Stores(workouts: workouts, routines: routines, exercises: exercises)
         // UI tests run without Health, so no permission prompt can block them.
         let health = useMemory ? nil : HealthWorkoutRecorder.live()
         return Self(
-            dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
-            routines: .live(stores: (exercises, routineStore), revisions: revisions, preferences: preferences),
+            dashboard: .live(stores: summaryStores, defaults: defaults, now: now),
+            routines: .live(stores: (exercises, routines), revisions: revisions, preferences: preferences),
             logging: .live(
-                stores: .init(workouts: workouts, exercises: exercises, routines: routineStore, health: health),
+                stores: .init(workouts: workouts, exercises: exercises, routines: routines, health: health),
                 revisions: revisions,
                 preferences: preferences
             ),
             onboarding: .live(
                 profiles: preferences.profiles,
-                routines: routineStore,
+                routines: routines,
                 revisions: revisions,
                 makeID: makeID
             ),
             settings: .live(container: container, preferences: preferences, revisions: revisions, health: health),
             widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
-            routineStore: routineStore,
+            routineStore: routines,
             preferences: preferences
         )
     }
@@ -93,15 +94,9 @@ private struct StoredRevisions {
 
 extension DashboardDependencies {
     /// The summary reads the same stores and follows the person's calendar settings as they change.
-    static func live(
-        workouts: any WorkoutStore,
-        routines: any RoutineStore,
-        defaults: UserDefaults,
-        now: @escaping @Sendable () -> Date
-    ) -> Self {
+    static func live(stores: Stores, defaults: UserDefaults, now: @escaping @Sendable () -> Date) -> Self {
         Self(
-            workouts: workouts,
-            routines: routines,
+            stores: stores,
             dismissedMissedDay: StoredMissedDay(defaults: defaults).dismissedDay(),
             calendar: .autoupdatingCurrent,
             now: now
