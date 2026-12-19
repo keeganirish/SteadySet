@@ -1,0 +1,104 @@
+import Domain
+import DomainTestDoubles
+import Foundation
+import Testing
+
+@testable import SettingsViewModels
+
+@MainActor
+struct SettingsModelTests {
+    // Wednesday 16 Dec 2026, 12:00 UTC.
+    nonisolated private static let now = Date(timeIntervalSince1970: 1_797_422_400)
+
+    private let stores = InMemoryStores()
+    private let saved = SavedProfiles()
+    private let model: SettingsModel
+
+    init() {
+        let ids = SequentialIDs()
+        let saved = saved
+        let revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
+        model = SettingsModel(
+            dependencies: SettingsDependencies(
+                stores: (profiles: stores, eraser: stores),
+                revisions: revisions,
+                makeID: { ids.make() },
+                didSave: { saved.append($0) }
+            )
+        )
+    }
+
+    @Test("Without a stored profile the standard defaults show")
+    func showsStandardDefaults() async {
+        await model.load()
+
+        #expect(model.unit == Preferences.standard.unit)
+        #expect(model.rest == Preferences.standard.rest)
+    }
+
+    @Test("Changing the unit and rest saves the profile and tells the app")
+    func savesChanges() async throws {
+        await model.load()
+
+        await model.setUnit(.kilograms)
+        await model.setRest(.seconds(120))
+
+        let profile = try #require(await stores.profile())
+        #expect(profile.preferences == Preferences(unit: .kilograms, rest: .seconds(120)))
+        #expect(profile.hasFinishedOnboarding)
+        #expect(saved.profiles.last == profile)
+        #expect(model.rest == .seconds(120))
+    }
+
+    @Test("Rest is kept within the allowed range")
+    func clampsRest() async {
+        await model.setRest(.seconds(-15))
+        #expect(model.rest == SettingsModel.restRange.lowerBound)
+
+        await model.setRest(.seconds(7_200))
+        #expect(model.rest == SettingsModel.restRange.upperBound)
+    }
+
+    @Test("A failed save keeps the stored values and reports the failure")
+    func saveFailure() async {
+        await stores.setFailsWrites(true)
+
+        await model.setUnit(.kilograms)
+
+        #expect(model.unit == .pounds)
+        #expect(model.failure == .saveFailed)
+        #expect(saved.profiles.isEmpty)
+    }
+
+    @Test("Erasing deletes the profile and everything else, then resets the screen")
+    func erases() async throws {
+        await model.setUnit(.kilograms)
+
+        await model.eraseAll()
+
+        #expect(await stores.profile() == nil)
+        #expect(model.isErased)
+        #expect(model.unit == .pounds)
+    }
+
+    @Test("A failed erase keeps everything and reports the failure")
+    func eraseFailure() async {
+        await model.setUnit(.kilograms)
+        await stores.setFailsWrites(true)
+
+        await model.eraseAll()
+
+        #expect(await stores.profile() != nil)
+        #expect(!model.isErased)
+        #expect(model.failure == .eraseFailed)
+    }
+}
+
+/// Profiles passed to `didSave`, in order.
+final class SavedProfiles: @unchecked Sendable {  // SAFETY: only touched from the main actor in tests.
+    private(set) var profiles: [UserProfile] = []
+
+    func append(_ profile: UserProfile) {
+        profiles.append(profile)
+    }
+}
