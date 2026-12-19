@@ -8,6 +8,11 @@ public enum WeightUnit: String, CaseIterable, Sendable {
     private static let gramsPerKilogram = 1_000.0
     private static let gramsPerPound = 453.592_37
 
+    /// `grams` expressed in this unit, for totals such as volume that can exceed ``Weight/maximum``.
+    public func amount(ofGrams grams: Int) -> Double {
+        Double(grams) / gramsPerUnit
+    }
+
     var gramsPerUnit: Double {
         switch self {
         case .kilograms: Self.gramsPerKilogram

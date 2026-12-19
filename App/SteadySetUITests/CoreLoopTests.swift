@@ -37,7 +37,7 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6 Finish options")
         save.tap()
-        waitUntilGone(app.buttons["log.finish"])
+        closeRecap(in: app)
 
         app.tabBars.buttons["Summary"].tap()
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
@@ -48,6 +48,16 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
         openProgressChart(in: app)
+    }
+
+    /// Waits for the saved workout's recap and closes it.
+    @MainActor
+    private func closeRecap(in app: XCUIApplication) {
+        let done = app.buttons["recap.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "6b Workout recap")
+        done.tap()
+        waitUntilGone(done)
     }
 
     /// Opens the logged workout from history and its exercise's progress chart.

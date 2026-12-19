@@ -19,8 +19,16 @@ public struct WorkoutLogView<Picker: View>: View {
         self.exercisePicker = exercisePicker
     }
 
-    /// Sets by exercise, the rest bar while resting, and Finish.
+    /// Sets by exercise, the rest bar while resting, and Finish; once saved, the workout's recap.
     public var body: some View {
+        if let recap = model.recap, !model.isActive {
+            WorkoutRecapView(recap: recap) { model.recap = nil }
+        } else {
+            log
+        }
+    }
+
+    private var log: some View {
         NavigationStack {
             WorkoutSetsList(model: model, isLive: true)
                 .navigationTitle(model.title)
