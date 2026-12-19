@@ -42,3 +42,13 @@ public protocol DataExporter: Sendable {
     /// The file's contents.
     func exportAll() async throws -> Data
 }
+
+/// Why a file couldn't be imported.
+public enum DataImportError: Error, Equatable, Sendable {
+    /// The file isn't a backup, or a record in it is damaged or invalid; nothing was saved.
+    case unreadable
+    /// A later version of the app made the file; nothing was saved.
+    case newerVersion
+    /// Saving failed partway; records saved before the failure stay.
+    case saveFailed
+}
