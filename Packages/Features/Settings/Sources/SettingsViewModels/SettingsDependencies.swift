@@ -8,18 +8,21 @@ public struct SettingsDependencies: Sendable {
     let makeID: @Sendable () -> UUID
     /// Tells the app a changed profile was saved, so features pick up the new defaults.
     let didSave: @Sendable (UserProfile) -> Void
+    let health: (any HealthRecorder)?
 
-    /// Collects the dependencies.
+    /// Collects the dependencies. `health` is `nil` where the device has no health store.
     public init(
         stores: SettingsStores,
         revisions: RevisionClock,
         makeID: @escaping @Sendable () -> UUID,
-        didSave: @escaping @Sendable (UserProfile) -> Void
+        didSave: @escaping @Sendable (UserProfile) -> Void,
+        health: (any HealthRecorder)?
     ) {
         self.stores = stores
         self.revisions = revisions
         self.makeID = makeID
         self.didSave = didSave
+        self.health = health
     }
 }
 
@@ -54,4 +57,6 @@ public enum SettingsFailure: Error, Equatable, Sendable {
     case exportFailed
     /// The chosen file couldn't be restored, for the reason given.
     case restoreFailed(DataImportError)
+    /// Saving to Apple Health was turned on but not allowed; it stays off.
+    case healthNotAllowed
 }

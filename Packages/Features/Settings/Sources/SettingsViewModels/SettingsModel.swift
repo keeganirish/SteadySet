@@ -2,7 +2,8 @@ import Domain
 import Foundation
 import Observation
 
-/// The person's unit and default rest, and exporting or erasing everything stored on the device.
+/// The person's unit and default rest, saving to Apple Health, and exporting or erasing
+/// everything stored on the device.
 @MainActor
 @Observable
 public final class SettingsModel {
@@ -17,6 +18,8 @@ public final class SettingsModel {
     public private(set) var rest = Preferences.standard.rest
     /// The setup answers, or `nil` if setup was skipped.
     public private(set) var training: TrainingProfile?
+    /// Whether finished workouts are saved to Apple Health.
+    public private(set) var savesToHealth = false
     /// Set once everything is erased, so the app can start over.
     public private(set) var isErased = false
     /// A backup file's contents, until the person has chosen where to save it.
@@ -39,6 +42,7 @@ public final class SettingsModel {
         do {
             profile = try await dependencies.stores.profiles.profile()
             show(profile?.preferences ?? .standard)
+            savesToHealth = await dependencies.health?.isEnabled() ?? false
         } catch {
             failure = .saveFailed
         }
@@ -53,6 +57,18 @@ public final class SettingsModel {
     public func setRest(_ rest: Duration) async {
         let clamped = min(max(rest, Self.restRange.lowerBound), Self.restRange.upperBound)
         await update { $0.defaultRest = clamped }
+    }
+
+    /// Whether this device has Apple Health, so saving to it can be offered.
+    public var isHealthAvailable: Bool { dependencies.health != nil }
+
+    /// Turns saving to Apple Health on or off. Turning it on asks for permission, and stays off
+    /// with an explanation if the person doesn't allow it.
+    public func setSavesToHealth(_ isOn: Bool) async {
+        guard let health = dependencies.health else { return }
+        let isEnabled = await health.setEnabled(isOn)
+        savesToHealth = isEnabled
+        if isOn && !isEnabled { failure = .healthNotAllowed }
     }
 
     /// Makes a backup of everything stored, for the screen to offer as a file.
@@ -97,6 +113,8 @@ public final class SettingsModel {
         }
         profile = nil
         show(.standard)
+        // Starting over includes the Health choice, so a later setup doesn't inherit it.
+        if let health = dependencies.health { savesToHealth = await health.setEnabled(false) }
         isErased = true
     }
 

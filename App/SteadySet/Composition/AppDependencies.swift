@@ -2,6 +2,7 @@ import Backup
 import DashboardViewModels
 import Domain
 import Foundation
+import Health
 import LoggingViewModels
 import Onboarding
 import OnboardingViewModels
@@ -43,11 +44,13 @@ struct AppDependencies {
         let preferences = ProfilePreferences(profiles: profiles)
         let revisions = StoredRevisions(defaults: defaults).clock()
         let widgetSources = WidgetSnapshots.Sources(workouts: workouts, routines: routineStore, exercises: exercises)
+        // UI tests run without Health, so no permission prompt can block them.
+        let health = useMemory ? nil : HealthWorkoutRecorder.live()
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
             routines: .live(stores: (exercises, routineStore), revisions: revisions, preferences: preferences),
             logging: .live(
-                stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
+                stores: .init(workouts: workouts, exercises: exercises, routines: routineStore, health: health),
                 revisions: revisions,
                 preferences: preferences
             ),
@@ -57,7 +60,7 @@ struct AppDependencies {
                 revisions: revisions,
                 makeID: makeID
             ),
-            settings: .live(container: container, preferences: preferences, revisions: revisions, makeID: makeID),
+            settings: .live(container: container, preferences: preferences, revisions: revisions, health: health),
             widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
             routineStore: routineStore,
             preferences: preferences
@@ -159,13 +162,13 @@ extension LoggingDependencies {
 }
 
 extension SettingsDependencies {
-    /// Settings saves to the profile, applies changes to every feature at once, and backs up or
-    /// erases the whole store.
+    /// Settings saves to the profile, applies changes to every feature at once, backs up or
+    /// erases the whole store, and turns saving to Apple Health on or off.
     static func live(
         container: ModelContainer,
         preferences: ProfilePreferences,
         revisions: RevisionClock,
-        makeID: @escaping @Sendable () -> UUID
+        health: (any HealthRecorder)?
     ) -> Self {
         let backupStores = BackupStores(
             profiles: preferences.profiles,
@@ -181,8 +184,9 @@ extension SettingsDependencies {
                 importer: BackupImporter(stores: backupStores)
             ),
             revisions: revisions,
-            makeID: makeID,
-            didSave: { preferences.update(from: $0) }
+            makeID: AppDependencies.makeID,
+            didSave: { preferences.update(from: $0) },
+            health: health
         )
     }
 }

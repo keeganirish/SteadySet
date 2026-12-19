@@ -78,6 +78,28 @@
         }
       }
     },
+    "privacy.health.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off unless you turn on Save Workouts to Health. Then each finished workout's start and end time is added to Apple Health. SteadySet reads nothing from Health."
+          }
+        }
+      }
+    },
+    "privacy.health.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
     "privacy.notifications.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -309,6 +331,17 @@
         }
       }
     },
+    "settings.error.health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SteadySet isn't allowed to save workouts. To allow it, open the Health app, tap your profile, then Apps, then SteadySet."
+          }
+        }
+      }
+    },
     "settings.error.restore.newer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -360,6 +393,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something Went Wrong"
+          }
+        }
+      }
+    },
+    "settings.health" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "settings.health.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds each finished workout, with its start and end time, to Apple Health. SteadySet reads nothing from Health."
+          }
+        }
+      }
+    },
+    "settings.health.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Workouts to Health"
           }
         }
       }
