@@ -10,7 +10,7 @@ struct PastWorkoutView: View {
     var body: some View {
         NavigationStack {
             WorkoutSetsList(model: model, isLive: false)
-                .navigationTitle(title)
+                .navigationTitle(model.title)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -22,10 +22,5 @@ struct PastWorkoutView: View {
                 }
                 .failureAlert($model.failure)
         }
-    }
-
-    private var title: Text {
-        guard let name = model.routine?.name else { return Text("history.untitled", bundle: .module) }
-        return Text(verbatim: name)
     }
 }
