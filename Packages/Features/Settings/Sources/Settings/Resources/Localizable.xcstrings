@@ -51,7 +51,40 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saves your workouts, routines and settings to a file in a place you choose. The file isn't encrypted, so keep it somewhere private."
+            "value" : "Export saves your workouts, routines and settings to a file in a place you choose. The file isn't encrypted, so keep it somewhere private. Restoring adds a backup's data and keeps anything newer."
+          }
+        }
+      }
+    },
+    "settings.backup.restore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore from Backup"
+          }
+        }
+      }
+    },
+    "settings.backup.restored.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines, workouts and settings from the backup were added. Anything you changed after making the backup was kept."
+          }
+        }
+      }
+    },
+    "settings.backup.restored.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup Restored"
           }
         }
       }
@@ -129,6 +162,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The backup wasn't saved. Try again."
+          }
+        }
+      }
+    },
+    "settings.error.restore.newer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup was made by a newer version of SteadySet. Update the app, then try again. Nothing was changed."
+          }
+        }
+      }
+    },
+    "settings.error.restore.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only part of the backup was restored. Try again; restoring the same file twice is safe."
+          }
+        }
+      }
+    },
+    "settings.error.restore.unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file isn't a SteadySet backup, or it's damaged. Nothing was changed."
           }
         }
       }

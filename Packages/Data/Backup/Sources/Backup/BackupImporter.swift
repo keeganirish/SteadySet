@@ -2,18 +2,18 @@ import Domain
 import Foundation
 
 /// Restores a file from ``BackupExporter``, merging it with what is already stored.
-struct BackupImporter {
+public struct BackupImporter: DataImporter {
     private let stores: BackupStores
 
     /// An importer saving into `stores`.
-    init(stores: BackupStores) {
+    public init(stores: BackupStores) {
         self.stores = stores
     }
 
     /// Reads and checks the whole file before saving anything. Stores skip a record whose
     /// stored copy has a newer revision, so restoring an old backup never undoes later edits.
     /// A workout still in progress in the file is left out: it would sit beside the current one.
-    func importAll(from data: Data) async throws(DataImportError) {
+    public func importAll(from data: Data) async throws(DataImportError) {
         let records = try Self.read(data)
         let profile = try records.profile?.domainValue()
         let exercises = try records.exercises.map { record throws(DataImportError) in try record.domainValue() }

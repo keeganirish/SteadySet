@@ -65,6 +65,9 @@ struct RootView: View {
             }
         }
         .onChange(of: settings.isErased) { onErase() }
+        .onChange(of: settings.isRestored) { _, isRestored in
+            if isRestored { Task { await reloadAll(after: "restoring a backup") } }
+        }
         .onChange(of: log.isActive) {
             // Starting, finishing or discarding a workout changes the streak and what's due next.
             Task {
@@ -91,10 +94,16 @@ struct RootView: View {
     private func finishRevisit() async {
         revisit = nil
         // A new plan adds routines and may change the unit, so every screen reads again.
+        await reloadAll(after: "revisiting setup")
+    }
+
+    private func reloadAll(after moment: String) async {
         await settings.load()
         await summary.load()
+        await routines.load()
+        await history.load()
         await dependencies.widgets.publish()
-        await dependencies.refreshPreferences(after: "revisiting setup")
+        await dependencies.refreshPreferences(after: moment)
     }
 
     private func start(_ routine: Routine) {
