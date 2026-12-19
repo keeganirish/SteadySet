@@ -64,12 +64,13 @@ public final class WorkoutLogModel: Identifiable {
         }
     }
 
-    /// Starts a workout from `routine` with every set planned and prefilled from last session.
-    /// Does nothing while another workout is in progress, so one can't silently replace another.
-    public func start(_ routine: Routine) async {
+    /// Starts a workout from `routine` with every set planned and prefilled from last session,
+    /// or an empty one to add exercises to when `routine` is `nil`. Does nothing while another
+    /// workout is in progress, so one can't silently replace another.
+    public func start(_ routine: Routine?) async {
         guard workout == nil else { return }
         do {
-            try await loadContext(routineID: routine.id, exerciseIDs: Set(routine.exercises.map(\.exerciseID)))
+            try await loadContext(routineID: routine?.id, exerciseIDs: Set(routine?.exercises.map(\.exerciseID) ?? []))
         } catch {
             failure = .loadFailed
             return
@@ -77,17 +78,12 @@ public final class WorkoutLogModel: Identifiable {
         let revision = await dependencies.revisions.next()
         let started = Workout(
             id: dependencies.makeID(),
-            routineID: routine.id,
-            gymProfileID: routine.gymProfileID,
+            routineID: routine?.id,
+            gymProfileID: routine?.gymProfileID,
             startedAt: dependencies.now(),
             revision: revision
         )
-        let planned = routine.plannedSets(
-            workoutID: started.id,
-            lastSessions: lastSessions,
-            revision: revision,
-            makeID: dependencies.makeID
-        )
+        let planned = routine.map { plannedSets(of: $0, in: started) } ?? []
         do {
             try await dependencies.workouts.save(started, sets: planned)
         } catch {
@@ -97,6 +93,15 @@ public final class WorkoutLogModel: Identifiable {
         self.routine = routine
         setList = SetList(planned)
         workout = started
+    }
+
+    private func plannedSets(of routine: Routine, in workout: Workout) -> [WorkoutSet] {
+        routine.plannedSets(
+            workoutID: workout.id,
+            lastSessions: lastSessions,
+            revision: workout.revision,
+            makeID: dependencies.makeID
+        )
     }
 
     /// The exercise's name, or an empty string if it no longer exists.
