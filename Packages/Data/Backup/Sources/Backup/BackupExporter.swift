@@ -35,6 +35,22 @@ public struct BackupExporter: DataExporter {
         )
         return try BackupRecords.encoder.encode(records)
     }
+
+    /// One row per set of every finished workout, oldest first, under a header row.
+    public func exportWorkoutTable() async throws -> Data {
+        let routines = try await stores.routines.routines()
+        let table = WorkoutTable(
+            routineNames: Dictionary(routines.map { ($0.id, $0.name) }) { first, _ in first },
+            catalog: try await ExerciseCatalog.load(from: stores.exercises),
+            unit: try await stores.profiles.profile()?.weightUnit ?? Preferences.standard.unit
+        )
+        var rows = [WorkoutTable.header]
+        for workout in try await stores.workouts.finishedWorkouts().reversed() {
+            let sets = try await stores.workouts.sets(inWorkout: workout.id).sorted { $0.position < $1.position }
+            rows += sets.map { table.row(for: $0, in: workout) }
+        }
+        return WorkoutTable.data(rows)
+    }
 }
 
 /// The stores a backup reads from and restores into.

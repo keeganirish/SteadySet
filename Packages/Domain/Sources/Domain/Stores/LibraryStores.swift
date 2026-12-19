@@ -52,6 +52,8 @@ public protocol DataEraser: Sendable {
 public protocol DataExporter: Sendable {
     /// The file's contents.
     func exportAll() async throws -> Data
+    /// Every finished workout's sets as comma-separated values, for a spreadsheet.
+    func exportWorkoutTable() async throws -> Data
 }
 
 /// Brings a file from ``DataExporter`` back into the stores.
