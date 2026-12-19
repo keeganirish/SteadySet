@@ -157,28 +157,35 @@ struct SettingsModelTests {
 
     @Test("An export offers the backup file until the person has saved it")
     func export() async {
-        await model.exportBackup()
-        #expect(model.backup == FixedBackups.contents)
+        await model.export(.backup)
+        #expect(model.exported == ExportedFile(kind: .backup, data: FixedBackups.contents))
 
-        model.finishBackup(failed: false)
+        model.finishExport(failed: false)
 
-        #expect(model.backup == nil)
+        #expect(model.exported == nil)
         #expect(model.failure == nil)
+    }
+
+    @Test("A workout table export offers that file")
+    func exportTable() async {
+        await model.export(.workoutTable)
+
+        #expect(model.exported == ExportedFile(kind: .workoutTable, data: FixedBackups.table))
     }
 
     @Test("A backup that can't be made or saved is reported")
     func exportFailure() async {
         await backups.setFails(true)
-        await model.exportBackup()
-        #expect(model.backup == nil)
+        await model.export(.backup)
+        #expect(model.exported == nil)
         #expect(model.failure == .exportFailed)
 
         model.failure = nil
         await backups.setFails(false)
-        await model.exportBackup()
-        model.finishBackup(failed: true)
+        await model.export(.backup)
+        model.finishExport(failed: true)
 
-        #expect(model.backup == nil)
+        #expect(model.exported == nil)
         #expect(model.failure == .exportFailed)
     }
 
@@ -231,6 +238,7 @@ actor FixedBackups: DataExporter, DataImporter {
     struct Failure: Error {}
 
     static let contents = Data("backup".utf8)
+    static let table = Data("table".utf8)
     private var fails = false
     private var restoring: (profile: UserProfile, store: any ProfileStore)?
 
@@ -245,6 +253,11 @@ actor FixedBackups: DataExporter, DataImporter {
     func exportAll() throws -> Data {
         guard !fails else { throw Failure() }
         return Self.contents
+    }
+
+    func exportWorkoutTable() throws -> Data {
+        guard !fails else { throw Failure() }
+        return Self.table
     }
 
     func importAll(from data: Data) async throws(DataImportError) {
