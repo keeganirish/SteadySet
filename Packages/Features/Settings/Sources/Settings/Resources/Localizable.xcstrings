@@ -12,6 +12,149 @@
         }
       }
     },
+    "privacy.backup.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Data saves a readable, unencrypted file where you choose. Anyone with the file can read your workouts, so store it somewhere you trust."
+          }
+        }
+      }
+    },
+    "privacy.backup.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups Are Yours"
+          }
+        }
+      }
+    },
+    "privacy.device.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts, routines, exercises and settings are stored only on this iPhone. SteadySet has no account and sends nothing to a server."
+          }
+        }
+      }
+    },
+    "privacy.device.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays on This iPhone"
+          }
+        }
+      }
+    },
+    "privacy.erase.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere are not affected."
+          }
+        }
+      }
+    },
+    "privacy.erase.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Everything"
+          }
+        }
+      }
+    },
+    "privacy.notifications.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest timer alerts and the Lock Screen timer run on this iPhone. Nothing passes through a server."
+          }
+        }
+      }
+    },
+    "privacy.notifications.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest Timer"
+          }
+        }
+      }
+    },
+    "privacy.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "privacy.tracking.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads, analytics or third-party code that collects data."
+          }
+        }
+      }
+    },
+    "privacy.tracking.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Tracking"
+          }
+        }
+      }
+    },
+    "privacy.widgets.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets read a short summary (routine names, streak and set counts) that SteadySet keeps on this iPhone for them."
+          }
+        }
+      }
+    },
+    "privacy.widgets.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets"
+          }
+        }
+      }
+    },
     "settings.backup" : {
       "extractionState" : "manual",
       "localizations" : {

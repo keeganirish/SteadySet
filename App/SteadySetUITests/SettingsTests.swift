@@ -22,13 +22,35 @@ final class SettingsTests: XCTestCase {
         app.steppers["settings.rest"].buttons.element(boundBy: 1).tap()
         attachScreenshot(of: app, named: "9 Settings")
 
-        app.buttons["settings.erase"].tap()
+        // Delete All Data is the last section, below the fold on smaller screens.
+        let erase = app.buttons["settings.erase"]
+        app.swipeUp()
+        XCTAssertTrue(erase.waitForExistence(timeout: timeout))
+        erase.tap()
         let confirm = app.sheets.buttons["Delete All Data"]
         XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "10 Delete all data")
         confirm.tap()
 
         XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: timeout))
+    }
+
+    @MainActor
+    func test_settings_privacy_explainsWhereDataGoes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+        skipSetup(in: app)
+
+        app.tabBars.buttons["Settings"].tap()
+        let privacy = app.buttons["settings.privacy"]
+        XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
+        app.swipeUp()
+        XCTAssertTrue(privacy.waitForExistence(timeout: timeout))
+        privacy.tap()
+
+        XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Privacy")
     }
 
     @MainActor
