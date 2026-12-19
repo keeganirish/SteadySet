@@ -61,6 +61,26 @@ struct BackupImporterTests {
         #expect(await target.profile() == source.profile())
     }
 
+    @Test("A deleted exercise restores still deleted, so it stays out of the picker but keeps its name")
+    func keepsDeletedExercises() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.older))
+        let deleted = Exercise(
+            id: ids.make(),
+            name: "Sled Push",
+            muscleGroup: .quadriceps,
+            equipment: .machine,
+            deletedAt: Self.now,
+            revision: revision
+        )
+        let source = InMemoryStores()
+        try await source.save(deleted)
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.exercises() == [deleted])
+    }
+
     @Test("A newer stored edit survives restoring an older backup")
     func keepsNewerEdits() async throws {
         let id = ids.make()

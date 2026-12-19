@@ -39,7 +39,7 @@ final class LibraryRepositoriesTests {
         return Routine(id: StoreFixture.id(id), name: name, exercises: [entry], revision: clock.tick(now: start))
     }
 
-    @Test("A saved exercise comes back, and a soft-deleted one doesn't")
+    @Test("A soft-deleted exercise still comes back, marked deleted, so past workouts keep its name")
     func exerciseSoftDelete() async throws {
         let kept = exercise(1, name: "Cable Row")
         var removed = exercise(2, name: "Straight-Arm Pulldown")
@@ -50,7 +50,7 @@ final class LibraryRepositoriesTests {
         removed.revision = clock.tick(now: start)
         try await exercises.save(removed)
 
-        #expect(try await exercises.exercises() == [kept])
+        #expect(Set(try await exercises.exercises()) == [kept, removed])
     }
 
     @Test("An invalid exercise is rejected with the field to fix")
