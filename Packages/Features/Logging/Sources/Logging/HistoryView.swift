@@ -7,6 +7,7 @@ import SwiftUI
 public struct HistoryView: View {
     @Bindable private var model: HistoryModel
     @State private var editing: WorkoutLogModel?
+    @State private var showsCalendar = false
     private let onRepeat: (Workout) -> Void
 
     /// A history screen for `model`; `onRepeat` starts a new workout like the one chosen.
@@ -27,6 +28,7 @@ public struct HistoryView: View {
                 .sheet(item: $editing, onDismiss: reload) { editor in
                     PastWorkoutView(model: editor)
                 }
+                .toolbar { calendarToggle }
                 .failureAlert($model.failure)
                 .task { await model.load() }
         }
@@ -44,7 +46,7 @@ public struct HistoryView: View {
                 Text("history.empty.message", bundle: .module)
             }
             .accessibilityIdentifier("history.empty")
-        } else if model.results.isEmpty {
+        } else if model.results.isEmpty && !showsCalendar {
             ContentUnavailableView.search(text: model.query)
         } else {
             list
@@ -52,24 +54,52 @@ public struct HistoryView: View {
     }
 
     private var list: some View {
-        List(model.results) { entry in
-            Button {
-                open(entry.workout)
-            } label: {
-                HistoryRow(entry: entry)
+        List {
+            if showsCalendar {
+                Section {
+                    HistoryCalendar(model: model)
+                }
             }
-            .contextMenu {
-                repeatButton(entry.workout)
-            }
-            .swipeActions(edge: .leading) {
-                repeatButton(entry.workout)
-                    .tint(Palette.accent)
-            }
-            .swipeActions {
-                deleteButton(entry.workout)
+            ForEach(model.results) { entry in
+                row(for: entry)
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    private func row(for entry: HistoryEntry) -> some View {
+        Button {
+            open(entry.workout)
+        } label: {
+            HistoryRow(entry: entry)
+        }
+        .contextMenu {
+            repeatButton(entry.workout)
+        }
+        .swipeActions(edge: .leading) {
+            repeatButton(entry.workout)
+                .tint(Palette.accent)
+        }
+        .swipeActions {
+            deleteButton(entry.workout)
+        }
+    }
+
+    private var calendarToggle: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                showsCalendar.toggle()
+                if !showsCalendar { model.selectedDay = nil }
+            } label: {
+                Label {
+                    Text("history.calendar", bundle: .module)
+                } icon: {
+                    Image(systemName: showsCalendar ? "calendar.circle.fill" : "calendar")
+                }
+            }
+            .accessibilityIdentifier("history.calendar.toggle")
+            .disabled(model.isEmpty)
+        }
     }
 
     private func deleteButton(_ workout: Workout) -> some View {
