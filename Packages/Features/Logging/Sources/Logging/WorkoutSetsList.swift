@@ -105,6 +105,7 @@ struct WorkoutSetsList: View {
                 Image(systemName: "note.text")
             }
         }
+        effortMenu(for: set)
         if model.isBarbell(set.exerciseID) {
             Button {
                 plateTarget = PlateTarget(id: set.id, weight: set.weight, unit: model.unit(of: set.exerciseID))
@@ -116,6 +117,26 @@ struct WorkoutSetsList: View {
                 }
             }
         }
+    }
+
+    private func effortMenu(for set: WorkoutSet) -> some View {
+        let rating = Binding<Double?>(
+            get: { set.rpe },
+            set: { rpe in Task { await model.updateEffort(of: set.id, to: rpe) } }
+        )
+        return Picker(selection: rating) {
+            Text("log.effort.none", bundle: .module).tag(Double?.none)
+            ForEach(WorkoutLogModel.effortRatings, id: \.self) { value in
+                Text(value, format: .number).tag(Double?.some(value))
+            }
+        } label: {
+            Label {
+                Text("log.effort", bundle: .module)
+            } icon: {
+                Image(systemName: "gauge.with.dots.needle.67percent")
+            }
+        }
+        .pickerStyle(.menu)
     }
 
     @ViewBuilder private func offerRow(for exerciseID: UUID) -> some View {
