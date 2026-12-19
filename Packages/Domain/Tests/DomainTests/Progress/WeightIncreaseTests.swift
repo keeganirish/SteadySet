@@ -93,4 +93,23 @@ struct WeightIncreaseTests {
         #expect(!ExerciseLibrary.isIsolation(bench.id))
         #expect(!ExerciseLibrary.isIsolation(Fixture.exerciseID))
     }
+
+    @Test("Unweighted sets at the top of the range suggest a harder variation, not more weight")
+    func bodyweightTopOfRange() throws {
+        let entry = try entry(planned: nil)
+        let topped = try session(0, reps: [12, 12, 12])
+
+        #expect(entry.outgrewBodyweight(after: topped))
+        #expect(entry.weightIncrease(after: topped, isIsolation: false, unit: .pounds) == nil)
+    }
+
+    @Test("A harder variation waits for every set to reach the top, and never applies to weighted sets")
+    func bodyweightNotYet() throws {
+        let entry = try entry(planned: nil)
+
+        #expect(!entry.outgrewBodyweight(after: try session(0, reps: [12, 12, 11])))
+        #expect(!entry.outgrewBodyweight(after: try session(0, reps: [12, 12])))
+        #expect(!entry.outgrewBodyweight(after: try session(25, reps: [12, 12, 12])))
+        #expect(!entry.outgrewBodyweight(after: []))
+    }
 }
