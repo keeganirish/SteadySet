@@ -33,4 +33,9 @@ extension WorkoutLogModel {
     public func dismissIncrease(for exerciseID: UUID) {
         increases[exerciseID] = nil
     }
+
+    /// Hides the harder-variation suggestion for the rest of this workout.
+    public func dismissHarderVariation(for exerciseID: UUID) {
+        harderVariations.remove(exerciseID)
+    }
 }
