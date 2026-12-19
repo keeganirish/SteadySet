@@ -18,8 +18,13 @@ struct HealthWorkout: Equatable, Sendable {
         guard let end = workout.endedAt, workout.deletedAt == nil, end > workout.startedAt else { return nil }
         start = workout.startedAt
         self.end = end
-        syncIdentifier = workout.id.uuidString
+        syncIdentifier = Self.syncIdentifier(of: workout)
         syncVersion = Int(workout.revision.milliseconds)
+    }
+
+    /// The identifier the health store files `workout`'s copy under.
+    static func syncIdentifier(of workout: Workout) -> String {
+        workout.id.uuidString
     }
 }
 
@@ -35,6 +40,8 @@ protocol HealthStoreClient: Sendable {
     func requestWorkoutAccess() async throws -> Bool
     /// Saves one workout.
     func save(_ workout: HealthWorkout) async throws
+    /// Deletes this app's workouts filed under `syncIdentifier`.
+    func delete(syncIdentifier: String) async throws
 }
 
 /// The ``HealthRecorder`` that writes to Apple Health.
@@ -72,6 +79,17 @@ public actor HealthWorkoutRecorder: HealthRecorder {
         guard loadEnabled(), let saved = HealthWorkout(workout) else { return }
         do {
             try await client.save(saved)
+        } catch {
+            reportFailure(error)
+        }
+    }
+
+    /// Deletes `workout`'s copy when saving is on. With saving off, no copy was made or the
+    /// person stopped sharing with Health, so nothing is touched.
+    public func remove(_ workout: Workout) async {
+        guard loadEnabled() else { return }
+        do {
+            try await client.delete(syncIdentifier: HealthWorkout.syncIdentifier(of: workout))
         } catch {
             reportFailure(error)
         }

@@ -73,13 +73,31 @@ struct HealthWorkoutRecorderTests {
     func reportsFailedSave() async throws {
         let failures = Box(0)
         let recorder = HealthWorkoutRecorder(
-            client: RecordingClient(failsSave: true),
+            client: RecordingClient(fails: true),
             enabled: (load: { true }, store: { _ in }),
             reportFailure: { _ in failures.value += 1 }
         )
 
         await recorder.record(try workout(endedAt: Self.start.addingTimeInterval(Self.hour)))
 
+        #expect(failures.value == 1)
+    }
+
+    @Test("Deleting a workout deletes its copy while saving is on, and reports a failed delete")
+    func removesCopy() async throws {
+        let finished = try workout(endedAt: Self.start.addingTimeInterval(Self.hour))
+        let client = RecordingClient()
+        await recorder(client, isEnabled: true).remove(finished)
+        await recorder(client, isEnabled: false).remove(finished)
+        #expect(await client.deleted == [finished.id.uuidString])
+
+        let failures = Box(0)
+        let failing = HealthWorkoutRecorder(
+            client: RecordingClient(fails: true),
+            enabled: (load: { true }, store: { _ in }),
+            reportFailure: { _ in failures.value += 1 }
+        )
+        await failing.remove(finished)
         #expect(failures.value == 1)
     }
 
@@ -106,13 +124,14 @@ private actor RecordingClient: HealthStoreClient {
 
     private let allows: Bool
     private let failsRequest: Bool
-    private let failsSave: Bool
+    private let fails: Bool
     private(set) var saved: [HealthWorkout] = []
+    private(set) var deleted: [String] = []
 
-    init(allows: Bool = true, failsRequest: Bool = false, failsSave: Bool = false) {
+    init(allows: Bool = true, failsRequest: Bool = false, fails: Bool = false) {
         self.allows = allows
         self.failsRequest = failsRequest
-        self.failsSave = failsSave
+        self.fails = fails
     }
 
     func requestWorkoutAccess() throws -> Bool {
@@ -121,7 +140,12 @@ private actor RecordingClient: HealthStoreClient {
     }
 
     func save(_ workout: HealthWorkout) throws {
-        if failsSave { throw Failure() }
+        if fails { throw Failure() }
         saved.append(workout)
+    }
+
+    func delete(syncIdentifier: String) throws {
+        if fails { throw Failure() }
+        deleted.append(syncIdentifier)
     }
 }
