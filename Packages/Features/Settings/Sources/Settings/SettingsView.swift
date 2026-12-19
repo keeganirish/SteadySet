@@ -27,6 +27,7 @@ public struct SettingsView: View {
                 training
                 units
                 rest
+                health
                 backup
                 privacy
                 erase
@@ -99,6 +100,27 @@ public struct SettingsView: View {
             .accessibilityIdentifier("settings.rest")
         } footer: {
             Text("settings.rest.footer", bundle: .module)
+        }
+    }
+
+    @ViewBuilder private var health: some View {
+        if model.isHealthAvailable {
+            Section {
+                Toggle(
+                    isOn: Binding {
+                        model.savesToHealth
+                    } set: { isOn in
+                        Task { await model.setSavesToHealth(isOn) }
+                    }
+                ) {
+                    Text("settings.health.save", bundle: .module)
+                }
+                .accessibilityIdentifier("settings.health")
+            } header: {
+                Text("settings.health", bundle: .module)
+            } footer: {
+                Text("settings.health.footer", bundle: .module)
+            }
         }
     }
 
@@ -218,6 +240,7 @@ extension SettingsFailure {
         case .restoreFailed(.unreadable): "settings.error.restore.unreadable"
         case .restoreFailed(.newerVersion): "settings.error.restore.newer"
         case .restoreFailed(.saveFailed): "settings.error.restore.save"
+        case .healthNotAllowed: "settings.error.health"
         }
     }
 }
