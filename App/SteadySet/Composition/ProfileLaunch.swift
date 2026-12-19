@@ -16,3 +16,17 @@ extension AppDependencies {
         }
     }
 }
+
+extension AppDependencies {
+    /// Applies the stored profile's unit and rest after setup or Settings saved it. A read
+    /// failure keeps the current preferences and is logged with `moment` for context.
+    func refreshPreferences(after moment: String) async {
+        do {
+            try await preferences.refresh()
+        } catch {
+            Self.profileLogger.error(
+                "Profile unreadable after \(moment, privacy: .public): \(error.localizedDescription, privacy: .public)"
+            )
+        }
+    }
+}
