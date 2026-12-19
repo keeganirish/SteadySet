@@ -3,8 +3,8 @@ import Domain
 import SettingsViewModels
 import SwiftUI
 
-/// The setup answers, units, the default rest between sets, and deleting everything stored
-/// on the device.
+/// The setup answers, units, the default rest between sets, and backing up or deleting
+/// everything stored on the device.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
     @State private var isConfirmingErase = false
@@ -26,6 +26,7 @@ public struct SettingsView: View {
                 training
                 units
                 rest
+                backup
                 erase
             }
             .tint(Palette.accent)
@@ -98,6 +99,35 @@ public struct SettingsView: View {
         }
     }
 
+    private var backup: some View {
+        Section {
+            Button {
+                Task { await model.exportBackup() }
+            } label: {
+                Text("settings.backup.export", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.backup.export")
+            .fileExporter(
+                isPresented: Binding(
+                    get: { model.backup != nil },
+                    set: { isPresented in
+                        if !isPresented { model.finishBackup(failed: false) }
+                    }
+                ),
+                document: model.backup.map(BackupDocument.init),
+                contentType: .json,
+                defaultFilename: String(localized: "settings.backup.fileName", bundle: .module)
+            ) { result in
+                // Saving or cancelling already closed the sheet through the binding.
+                if case .failure = result { model.finishBackup(failed: true) }
+            }
+        } header: {
+            Text("settings.backup", bundle: .module)
+        } footer: {
+            Text("settings.backup.footer", bundle: .module)
+        }
+    }
+
     private var erase: some View {
         Section {
             Button(role: .destructive) {
@@ -130,6 +160,7 @@ extension SettingsFailure {
         switch self {
         case .saveFailed: "settings.error.save"
         case .eraseFailed: "settings.error.erase"
+        case .exportFailed: "settings.error.export"
         }
     }
 }

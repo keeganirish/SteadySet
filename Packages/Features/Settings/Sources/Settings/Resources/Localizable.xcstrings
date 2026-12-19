@@ -12,6 +12,50 @@
         }
       }
     },
+    "settings.backup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "settings.backup.export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export Data"
+          }
+        }
+      }
+    },
+    "settings.backup.fileName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SteadySet Backup"
+          }
+        }
+      }
+    },
+    "settings.backup.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves your workouts, routines and settings to a file in a place you choose. The file isn't encrypted, so keep it somewhere private."
+          }
+        }
+      }
+    },
     "settings.erase" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -74,6 +118,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing was deleted. Try again."
+          }
+        }
+      }
+    },
+    "settings.error.export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup wasn't saved. Try again."
           }
         }
       }
