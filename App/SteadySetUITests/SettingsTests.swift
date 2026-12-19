@@ -30,4 +30,32 @@ final class SettingsTests: XCTestCase {
 
         XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: timeout))
     }
+
+    @MainActor
+    func test_settings_findPlanAfterSkippingSetup_addsRoutines() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+        skipSetup(in: app)
+
+        app.tabBars.buttons["Settings"].tap()
+        tap("settings.training.findPlan", in: app)
+        tap("onboarding.goal.strength", in: app)
+        tap("onboarding.experience.experienced", in: app)
+        tap("onboarding.continue", in: app)
+        tap("onboarding.equipment.dumbbells", in: app)
+        tap("onboarding.continue", in: app)
+        tap("onboarding.units.kg", in: app)
+        tap("onboarding.plan.start", in: app)
+
+        app.tabBars.buttons["Routines"].tap()
+        XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
+    }
+
+    @MainActor
+    private func tap(_ identifier: String, in app: XCUIApplication) {
+        let button = app.buttons[identifier]
+        XCTAssertTrue(button.waitForExistence(timeout: timeout))
+        button.tap()
+    }
 }

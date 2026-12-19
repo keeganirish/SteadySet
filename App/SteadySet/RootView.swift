@@ -4,6 +4,8 @@ import DesignSystem
 import Domain
 import Logging
 import LoggingViewModels
+import Onboarding
+import OnboardingViewModels
 import Routines
 import RoutinesViewModels
 import Settings
@@ -16,6 +18,8 @@ struct RootView: View {
     @State private var routines: RoutineListModel
     @State private var history: HistoryModel
     @State private var settings: SettingsModel
+    // Setup opened again from Settings, while its sheet is up.
+    @State private var revisit: OnboardingModel?
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
     private let dependencies: AppDependencies
@@ -39,8 +43,12 @@ struct RootView: View {
                 .tab("tab.routines", icon: "dumbbell")
             HistoryView(model: history)
                 .tab("tab.history", icon: "clock.arrow.circlepath")
-            SettingsView(model: settings)
-                .tab("tab.settings", icon: "gearshape")
+            SettingsView(
+                model: settings,
+                onEditTraining: { revisitSetup(at: .goal) },
+                onFindPlan: { revisitSetup(at: .plan) }
+            )
+            .tab("tab.settings", icon: "gearshape")
         }
         .tint(Palette.accent)
         .fullScreenCover(isPresented: .constant(log.isActive)) {
@@ -49,6 +57,12 @@ struct RootView: View {
         .task {
             await log.restore()
             await dependencies.widgets.publish()
+        }
+        .sheet(isPresented: Binding(get: { revisit != nil }, set: { if !$0 { revisit = nil } })) {
+            if let revisit {
+                OnboardingView(model: revisit) { self.revisit = nil }
+                    .onChange(of: revisit.isFinished) { Task { await finishRevisit() } }
+            }
         }
         .onChange(of: settings.isErased) { onErase() }
         .onChange(of: log.isActive) {
@@ -66,6 +80,21 @@ struct RootView: View {
             // Routine edits reach the widgets when the person leaves the app.
             if phase == .background { Task { await dependencies.widgets.publish() } }
         }
+    }
+
+    private func revisitSetup(at step: OnboardingModel.Step) {
+        let model = OnboardingModel(dependencies: dependencies.onboarding)
+        model.revisit(settings.training, unit: settings.unit, at: step)
+        revisit = model
+    }
+
+    private func finishRevisit() async {
+        revisit = nil
+        // A new plan adds routines and may change the unit, so every screen reads again.
+        await settings.load()
+        await summary.load()
+        await dependencies.widgets.publish()
+        await dependencies.refreshPreferences(after: "revisiting setup")
     }
 
     private func start(_ routine: Routine) {
