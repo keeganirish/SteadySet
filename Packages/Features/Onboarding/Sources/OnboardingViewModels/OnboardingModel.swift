@@ -1,0 +1,178 @@
+import Domain
+import Foundation
+import Observation
+
+/// First-launch setup: goal, experience, training days, equipment and units, then a
+/// recommended weekly plan to start, swap for another goal's plan, or skip for an empty start.
+@MainActor
+@Observable
+public final class OnboardingModel {
+    /// The screens in order.
+    public enum Step: Int, CaseIterable, Sendable {
+        case welcome, goal, experience, days, equipment, units, plan
+    }
+
+    /// Monday, Wednesday and Friday: three full-body days with a rest day between each.
+    public static let suggestedDays: Set<Weekday> = [.monday, .wednesday, .friday]
+
+    /// The screen showing.
+    public private(set) var step = Step.welcome
+    /// The goal answer.
+    public private(set) var goal: TrainingGoal?
+    /// The experience answer.
+    public private(set) var experience: TrainingExperience?
+    /// The equipment answer.
+    public private(set) var tier: EquipmentTier?
+    /// The unit answer; pounds until the person picks.
+    public private(set) var unit = WeightUnit.pounds
+    /// Training days; the number picks the split.
+    public var weekdays = OnboardingModel.suggestedDays
+    /// Allows pull-ups outside a full gym.
+    public var hasPullUpBar = false
+    /// The goal whose plan is shown: the answer, until the person looks at another.
+    public private(set) var planGoal: TrainingGoal?
+    /// The plan shown on the last screen.
+    public private(set) var plan: [PlannedRoutine] = []
+    /// Set once the answers are saved, so the app can move on.
+    public private(set) var isFinished = false
+    /// The last error, until the screen shows it and clears it.
+    public var failure: OnboardingFailure?
+
+    private let dependencies: OnboardingDependencies
+    // Fixed when the plan is built, so a retried save updates the same routines.
+    private var routineIDs: [UUID] = []
+
+    /// Setup backed by `dependencies`.
+    public init(dependencies: OnboardingDependencies) {
+        self.dependencies = dependencies
+    }
+
+    /// Whether the current screen has what it needs to move on.
+    public var canContinue: Bool {
+        switch step {
+        case .goal: goal != nil
+        case .experience: experience != nil
+        case .days: !weekdays.isEmpty
+        case .equipment: tier != nil
+        case .welcome, .units, .plan: true
+        }
+    }
+
+    /// Goals whose plans the person can look at instead.
+    public var otherGoals: [TrainingGoal] {
+        TrainingGoal.allCases.filter { $0 != planGoal }
+    }
+
+    /// Records the goal and moves on.
+    public func choose(_ goal: TrainingGoal) {
+        self.goal = goal
+        advance()
+    }
+
+    /// Records the experience and moves on.
+    public func choose(_ experience: TrainingExperience) {
+        self.experience = experience
+        advance()
+    }
+
+    /// Records the equipment; the person may still tick a pull-up bar before moving on.
+    public func choose(_ tier: EquipmentTier) {
+        self.tier = tier
+        if tier == .fullGym { hasPullUpBar = false }
+    }
+
+    /// Records the unit and moves on to the plan.
+    public func choose(_ unit: WeightUnit) {
+        self.unit = unit
+        advance()
+    }
+
+    /// The next screen, building the plan on the way to the last one.
+    public func advance() {
+        guard canContinue, let next = Step(rawValue: step.rawValue + 1) else { return }
+        if next == .plan {
+            planGoal = goal
+            buildPlan()
+        }
+        step = next
+    }
+
+    /// The previous screen.
+    public func back() {
+        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
+        step = previous
+    }
+
+    /// Shows the plan for another goal with the same days and equipment.
+    public func showPlan(for goal: TrainingGoal) {
+        planGoal = goal
+        buildPlan()
+    }
+
+    /// Saves the plan as routines and the answers to the profile.
+    public func startPlan() async {
+        guard let training = training(goal: planGoal) else { return }
+        do {
+            for (planned, id) in zip(plan, routineIDs) {
+                let routine = Routine(
+                    id: id,
+                    name: dependencies.dayName(planned.day),
+                    exercises: planned.exercises,
+                    weekdays: planned.weekdays,
+                    revision: await dependencies.revisions.next()
+                )
+                try await dependencies.routines.save(routine)
+            }
+        } catch {
+            failure = .saveFailed
+            return
+        }
+        await finish(training: training, unit: unit)
+    }
+
+    /// Keeps the answers but starts without a plan, for people who write their own.
+    public func buildOwn() async {
+        await finish(training: training(goal: goal), unit: unit)
+    }
+
+    /// Ends setup without answers; Settings can run it again.
+    public func skip() async {
+        await finish(training: nil, unit: nil)
+    }
+
+    private func training(goal: TrainingGoal?) -> TrainingProfile? {
+        guard let goal, let experience, let tier else { return nil }
+        return TrainingProfile(
+            goal: goal,
+            experience: experience,
+            weekdays: weekdays,
+            tier: tier,
+            hasPullUpBar: hasPullUpBar
+        )
+    }
+
+    private func buildPlan() {
+        guard let training = training(goal: planGoal) else { return }
+        plan = ProgramBuilder.plan(for: training, makeID: dependencies.makeID)
+        routineIDs = plan.map { _ in dependencies.makeID() }
+    }
+
+    /// Saves the profile; a skipped question leaves the stored answer as it was.
+    private func finish(training: TrainingProfile?, unit: WeightUnit?) async {
+        do {
+            let revision = await dependencies.revisions.next()
+            var profile =
+                try await dependencies.profiles.profile()
+                ?? UserProfile(id: dependencies.makeID(), weightUnit: self.unit, revision: revision)
+            profile.weightUnit = unit ?? profile.weightUnit
+            profile.training = training ?? profile.training
+            profile.hasFinishedOnboarding = true
+            profile.revision = revision
+            try await dependencies.profiles.save(profile)
+        } catch {
+            failure = .saveFailed
+            return
+        }
+        isFinished = true
+    }
+}
