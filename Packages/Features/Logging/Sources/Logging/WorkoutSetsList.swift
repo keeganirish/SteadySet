@@ -16,7 +16,7 @@ struct WorkoutSetsList: View {
     var body: some View {
         List {
             ForEach(model.setList.exercises) { group in
-                section(for: group)
+                section(for: group, isFirst: group.id == model.setList.exercises.first?.id)
             }
         }
         .scrollContentBackground(.hidden)
@@ -26,13 +26,15 @@ struct WorkoutSetsList: View {
         .sheet(item: $plateTarget) { PlatesView(target: $0) }
     }
 
-    private func section(for group: ExerciseSets) -> some View {
+    private func section(for group: ExerciseSets, isFirst: Bool) -> some View {
         Section {
             if isLive {
                 offerRow(for: group.exerciseID)
+                if isFirst { warmUpButton(for: group.exerciseID) }
             }
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { index, set in
-                row(for: set, number: index + 1)
+                // Warm-ups and working sets are numbered separately: "Warm-Up 1", then "Set 1".
+                row(for: set, number: group.sets[...index].filter { $0.kind == set.kind }.count)
             }
             .onDelete { offsets in
                 let ids = offsets.map { group.sets[$0].id }
@@ -115,6 +117,23 @@ struct WorkoutSetsList: View {
                 onApply: { _ in },
                 onDismiss: { model.dismissHarderVariation(for: exerciseID) }
             )
+        }
+    }
+
+    @ViewBuilder private func warmUpButton(for exerciseID: UUID) -> some View {
+        if !model.warmUps(for: exerciseID).isEmpty {
+            Button {
+                Task { await model.addWarmUps(to: exerciseID) }
+            } label: {
+                Label {
+                    Text("log.addWarmUps", bundle: .module)
+                } icon: {
+                    Image(systemName: "flame")
+                }
+                .frame(minHeight: Size.minimumTapTarget)
+            }
+            .tint(Palette.accent)
+            .accessibilityIdentifier("log.addWarmUps")
         }
     }
 

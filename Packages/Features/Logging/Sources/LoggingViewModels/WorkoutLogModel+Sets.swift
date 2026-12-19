@@ -45,6 +45,37 @@ extension WorkoutLogModel {
         await commit(changed, reverting: previous)
     }
 
+    /// Warm-ups that ramp to the first working set of `exerciseID`. Empty once the exercise has
+    /// warm-ups or a checked-off set, or when its weight is too light to need any.
+    public func warmUps(for exerciseID: UUID) -> [WarmUpSet] {
+        let sets = setList.sets.filter { $0.exerciseID == exerciseID }
+        guard !sets.contains(where: { $0.kind == .warmUp || $0.completedAt != nil }),
+            let working = sets.first
+        else { return [] }
+        return WarmUp.sets(to: working.weight, unit: unit(of: exerciseID), isBarbell: isBarbell(exerciseID))
+    }
+
+    /// Adds the suggested warm-ups before the exercise's working sets.
+    public func addWarmUps(to exerciseID: UUID) async {
+        guard let workoutID = workout?.id else { return }
+        let previous = setList
+        let revision = await dependencies.revisions.next()
+        let warmUps = warmUps(for: exerciseID).map { warmUp in
+            WorkoutSet(
+                id: dependencies.makeID(),
+                workoutID: workoutID,
+                exerciseID: exerciseID,
+                position: 0,
+                kind: .warmUp,
+                reps: warmUp.reps,
+                weight: warmUp.weight,
+                revision: revision
+            )
+        }
+        let changed = setList.insertFirst(warmUps, revision: revision)
+        await commit(changed, reverting: previous)
+    }
+
     /// Removes a set from the workout.
     public func removeSet(_ setID: UUID) async {
         let previous = setList
