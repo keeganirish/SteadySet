@@ -46,6 +46,18 @@ final class CoreLoopTests: XCTestCase {
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
+        openProgressChart(in: app)
+    }
+
+    /// Opens the logged workout from history and its exercise's progress chart.
+    @MainActor
+    private func openProgressChart(in app: XCUIApplication) {
+        app.staticTexts["Push Day"].tap()
+        let progress = app.buttons["progress.open"].firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: timeout))
+        progress.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "9 Exercise progress")
     }
 
     @MainActor

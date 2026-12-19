@@ -47,6 +47,8 @@ public enum Size {
     public static let compactTimer: CGFloat = 44
     /// The streak ring on the summary screen, before Dynamic Type scaling.
     public static let streakRing: CGFloat = 64
+    /// The plot area of an exercise's progress chart, tall enough to read a trend at a glance.
+    public static let progressChart: CGFloat = 240
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
