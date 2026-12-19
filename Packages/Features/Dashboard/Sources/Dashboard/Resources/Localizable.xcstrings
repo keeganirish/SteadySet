@@ -67,6 +67,17 @@
         }
       }
     },
+    "dashboard.error.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight above zero."
+          }
+        }
+      }
+    },
     "dashboard.error.load" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -74,6 +85,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your workouts couldn't be loaded. Try again."
+          }
+        }
+      }
+    },
+    "dashboard.error.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weight couldn't be saved. Try again."
           }
         }
       }

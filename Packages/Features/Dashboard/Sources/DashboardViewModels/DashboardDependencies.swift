@@ -57,4 +57,8 @@ public struct DashboardDependencies: Sendable {
 public enum DashboardFailure: Error, Equatable, Sendable {
     /// Workouts, routines or exercises couldn't be read.
     case loadFailed
+    /// A body weight couldn't be saved.
+    case saveFailed
+    /// A typed body weight isn't possible.
+    case invalidValue
 }
