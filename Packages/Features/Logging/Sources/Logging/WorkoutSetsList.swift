@@ -11,6 +11,7 @@ struct WorkoutSetsList: View {
     /// Opens an exercise's progress chart; `nil` hides the chart button.
     var showProgress: ((UUID) -> Void)?
     @FocusState private var focus: SetField?
+    @State private var plateTarget: PlateTarget?
 
     var body: some View {
         List {
@@ -22,6 +23,7 @@ struct WorkoutSetsList: View {
         .background(Palette.background)
         .scrollDismissesKeyboard(.interactively)
         .keyboardDoneButton(Text("common.done", bundle: .module)) { focus = nil }
+        .sheet(item: $plateTarget) { PlatesView(target: $0) }
     }
 
     private func section(for group: ExerciseSets) -> some View {
@@ -83,6 +85,19 @@ struct WorkoutSetsList: View {
             onReps: { reps in Task { await model.updateReps(of: set.id, to: reps) } },
             onToggle: isLive ? { Task { await model.toggleCompletion(of: set.id) } } : nil
         )
+        .contextMenu {
+            if model.isBarbell(set.exerciseID) {
+                Button {
+                    plateTarget = PlateTarget(id: set.id, weight: set.weight, unit: model.unit(of: set.exerciseID))
+                } label: {
+                    Label {
+                        Text("plates.show", bundle: .module)
+                    } icon: {
+                        Image(systemName: "scalemass")
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder private func offerRow(for exerciseID: UUID) -> some View {

@@ -83,6 +83,18 @@ final class CoreLoopTests: XCTestCase {
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
+        showPlates(in: app)
+    }
+
+    /// Long-presses the first set of a barbell lift and opens its plates.
+    @MainActor
+    private func showPlates(in app: XCUIApplication) {
+        app.staticTexts["Set 1"].firstMatch.press(forDuration: 1)
+        let show = app.buttons["Show Plates"]
+        XCTAssertTrue(show.waitForExistence(timeout: timeout))
+        show.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["plates"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Plates")
     }
 
     @MainActor
