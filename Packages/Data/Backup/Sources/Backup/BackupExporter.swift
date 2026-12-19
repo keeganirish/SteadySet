@@ -13,7 +13,7 @@ public struct BackupExporter: DataExporter {
     }
 
     /// The backup file's contents: the profile, the person's own and changed exercises,
-    /// routines, and every workout with its sets, including one still in progress.
+    /// routines, every workout with its sets, including one still in progress, and body weight.
     public func exportAll() async throws -> Data {
         var workouts = try await stores.workouts.finishedWorkouts()
         if let unfinished = try await stores.workouts.unfinishedWorkout() {
@@ -30,7 +30,8 @@ public struct BackupExporter: DataExporter {
             profile: try await stores.profiles.profile().map(ProfileRecord.init),
             exercises: try await stores.exercises.exercises().map(ExerciseRecord.init),
             routines: try await stores.routines.routines().map(RoutineRecord.init),
-            workouts: workoutRecords
+            workouts: workoutRecords,
+            bodyWeights: try await stores.bodyWeights.bodyWeights().compactMap(BodyWeightRecord.init)
         )
         return try BackupRecords.encoder.encode(records)
     }
@@ -42,17 +43,18 @@ public struct BackupStores: Sendable {
     let exercises: any ExerciseStore
     let routines: any RoutineStore
     let workouts: any WorkoutStore
+    let bodyWeights: any BodyMetricStore
 
-    /// Collects the stores.
+    /// Collects the stores: what the person plans with, and what they logged.
     public init(
         profiles: any ProfileStore,
         exercises: any ExerciseStore,
         routines: any RoutineStore,
-        workouts: any WorkoutStore
+        logged: (workouts: any WorkoutStore, bodyWeights: any BodyMetricStore)
     ) {
         self.profiles = profiles
         self.exercises = exercises
         self.routines = routines
-        self.workouts = workouts
+        (workouts, bodyWeights) = logged
     }
 }
