@@ -66,6 +66,7 @@ struct ExerciseRecord: Codable, Equatable {
     var equipment: String
     var weightUnit: String?
     var defaultRestSeconds: Int?
+    var deletedAt: Date?
     var revision: String
 }
 

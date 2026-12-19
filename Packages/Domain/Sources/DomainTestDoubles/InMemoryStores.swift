@@ -37,7 +37,7 @@ public actor InMemoryStores: DataEraser, ExerciseStore, ProfileStore, RoutineSto
 
     /// Live exercises, in no particular order.
     public func exercises() -> [Exercise] {
-        storedExercises.values.filter { $0.deletedAt == nil }
+        Array(storedExercises.values)
     }
 
     /// Validates and stores, keeping the newer revision.

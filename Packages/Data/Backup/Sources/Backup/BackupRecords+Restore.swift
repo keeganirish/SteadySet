@@ -40,6 +40,7 @@ extension ExerciseRecord {
             equipment: try Read.value(equipment),
             weightUnit: try weightUnit.map { unit throws(DataImportError) in try Read.value(unit) },
             defaultRest: defaultRestSeconds.map { .seconds($0) },
+            deletedAt: deletedAt,
             revision: try Read.revision(revision)
         )
         return try Read.valid(exercise)
