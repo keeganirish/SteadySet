@@ -1,0 +1,101 @@
+import Domain
+import Foundation
+
+extension ProfileRecord {
+    init(_ profile: UserProfile) {
+        id = profile.id
+        weightUnit = profile.weightUnit.rawValue
+        activeGymProfileID = profile.activeGymProfileID
+        defaultRestSeconds = profile.defaultRest?.wholeSeconds
+        training = profile.training.map(TrainingRecord.init)
+        hasFinishedOnboarding = profile.hasFinishedOnboarding
+        revision = profile.revision.encoded
+    }
+}
+
+extension TrainingRecord {
+    init(_ training: TrainingProfile) {
+        goal = training.goal.rawValue
+        experience = training.experience.rawValue
+        weekdays = training.weekdays.map(\.rawValue).sorted()
+        equipment = training.tier.rawValue
+        hasPullUpBar = training.hasPullUpBar
+    }
+}
+
+extension ExerciseRecord {
+    init(_ exercise: Exercise) {
+        id = exercise.id
+        name = exercise.name
+        muscleGroup = exercise.muscleGroup.rawValue
+        equipment = exercise.equipment.rawValue
+        weightUnit = exercise.weightUnit?.rawValue
+        defaultRestSeconds = exercise.defaultRest?.wholeSeconds
+        revision = exercise.revision.encoded
+    }
+}
+
+extension RoutineRecord {
+    init(_ routine: Routine) {
+        id = routine.id
+        name = routine.name
+        weekdays = routine.weekdays.map(\.rawValue).sorted()
+        gymProfileID = routine.gymProfileID
+        exercises = routine.exercises.map(RoutineExerciseRecord.init)
+        revision = routine.revision.encoded
+    }
+}
+
+extension RoutineExerciseRecord {
+    init(_ exercise: RoutineExercise) {
+        id = exercise.id
+        exerciseID = exercise.exerciseID
+        targetSets = exercise.targetSets
+        minReps = exercise.repRange.lowerBound
+        maxReps = exercise.repRange.upperBound
+        targetGrams = exercise.targetWeight?.grams
+        restSeconds = exercise.rest?.wholeSeconds
+        supersetGroup = exercise.supersetGroup
+        progression = exercise.progression.map {
+            ProgressionRecord(
+                increaseAfter: $0.increaseAfter,
+                incrementGrams: $0.increment.grams,
+                deloadAfter: $0.deloadAfter,
+                deloadPercent: $0.deloadPercent
+            )
+        }
+    }
+}
+
+extension WorkoutRecord {
+    init(_ workout: Workout, sets: [WorkoutSet]) {
+        id = workout.id
+        routineID = workout.routineID
+        gymProfileID = workout.gymProfileID
+        startedAt = workout.startedAt
+        endedAt = workout.endedAt
+        note = workout.note
+        self.sets = sets.map(SetRecord.init)
+        revision = workout.revision.encoded
+    }
+}
+
+extension SetRecord {
+    init(_ set: WorkoutSet) {
+        id = set.id
+        exerciseID = set.exerciseID
+        position = set.position
+        kind = set.kind.rawValue
+        reps = set.reps
+        grams = set.weight.grams
+        rpe = set.rpe
+        note = set.note
+        completedAt = set.completedAt
+        revision = set.revision.encoded
+    }
+}
+
+extension Duration {
+    // Rests are whole seconds everywhere they are entered, so nothing is lost.
+    var wholeSeconds: Int { Int(components.seconds) }
+}
