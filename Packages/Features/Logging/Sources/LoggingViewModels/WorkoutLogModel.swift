@@ -106,7 +106,7 @@ public final class WorkoutLogModel: Identifiable {
 
     /// The unit weights of `exerciseID` are shown and typed in.
     public func unit(of exerciseID: UUID) -> WeightUnit {
-        catalog[exerciseID]?.weightUnit ?? dependencies.unit
+        catalog[exerciseID]?.weightUnit ?? dependencies.unit()
     }
 
     /// Last session's set in the same place as `set`, for the inline hint.
