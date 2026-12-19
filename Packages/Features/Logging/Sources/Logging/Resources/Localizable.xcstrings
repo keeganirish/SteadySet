@@ -442,6 +442,17 @@
         }
       }
     },
+    "log.set.record" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal Record"
+          }
+        }
+      }
+    },
     "log.set.reps" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -19,6 +19,8 @@ public final class WorkoutLogModel: Identifiable {
     public internal(set) var catalog = ExerciseCatalog([])
     /// What was lifted last time, per exercise, shown beside each set.
     public internal(set) var lastSessions: [UUID: [WorkoutSet]] = [:]
+    /// Every set from other workouts, per exercise, for spotting personal records.
+    var earlierSets: [UUID: [WorkoutSet]] = [:]
     /// Lifts that reached the top of their rep range last time, by exercise, until applied or dismissed.
     public internal(set) var increases: [UUID: WeightIncrease] = [:]
     /// Unweighted lifts that reached the top of their rep range last time, until dismissed.
@@ -128,11 +130,14 @@ public final class WorkoutLogModel: Identifiable {
         routine = try await dependencies.routines.routines().first { $0.id == routineID }
         let finished = try await dependencies.workouts.finishedWorkouts()
         var sessions: [UUID: [WorkoutSet]] = [:]
+        var earlier: [UUID: [WorkoutSet]] = [:]
         for exerciseID in exerciseIDs {
             let history = try await dependencies.workouts.sets(ofExercise: exerciseID)
             sessions[exerciseID] = LastSession.sets(of: exerciseID, in: history, finished: finished)
+            earlier[exerciseID] = history
         }
         lastSessions = sessions
+        earlierSets = earlier
         increases = offeredIncreases()
         harderVariations = Set(
             (routine?.exercises ?? [])
@@ -160,6 +165,7 @@ public final class WorkoutLogModel: Identifiable {
         routine = nil
         setList = SetList([])
         lastSessions = [:]
+        earlierSets = [:]
         increases = [:]
         harderVariations = []
     }
