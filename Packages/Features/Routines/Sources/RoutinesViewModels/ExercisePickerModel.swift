@@ -13,7 +13,7 @@ public struct ExerciseSection: Identifiable, Sendable {
     public var id: MuscleGroup { muscleGroup }
 }
 
-/// Finds an exercise by name, muscle and equipment, or creates the person's own.
+/// Finds an exercise by name, muscle and equipment, or creates or edits the person's own.
 @MainActor
 @Observable
 public final class ExercisePickerModel: Identifiable {
@@ -52,22 +52,49 @@ public final class ExercisePickerModel: Identifiable {
         }
     }
 
+    /// Whether the person made `exercise`, so it can be edited; built-ins can't.
+    public func isOwn(_ exercise: Exercise) -> Bool {
+        !ExerciseLibrary.contains(exercise.id)
+    }
+
     /// Stores a new exercise of the person's own and returns it, or `nil` if it couldn't be saved.
     public func create(name: String, muscleGroup: MuscleGroup, equipment: Equipment) async -> Exercise? {
         let exercise = Exercise(
             id: dependencies.makeID(),
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+            name: name,
             muscleGroup: muscleGroup,
             equipment: equipment,
             revision: await dependencies.revisions.next()
         )
+        return await save(exercise)
+    }
+
+    /// Saves new details for one of the person's exercises and returns it, or `nil` if it
+    /// couldn't be saved. Routines and past workouts refer to it by ID, so they follow the change.
+    public func update(
+        _ exercise: Exercise,
+        name: String,
+        muscleGroup: MuscleGroup,
+        equipment: Equipment
+    ) async -> Exercise? {
+        var changed = exercise
+        changed.name = name
+        changed.muscleGroup = muscleGroup
+        changed.equipment = equipment
+        changed.revision = await dependencies.revisions.next()
+        return await save(changed)
+    }
+
+    private func save(_ exercise: Exercise) async -> Exercise? {
+        var trimmed = exercise
+        trimmed.name = exercise.name.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            try await dependencies.exercises.save(exercise)
+            try await dependencies.exercises.save(trimmed)
         } catch {
             failure = .saveFailed
             return nil
         }
-        catalog = catalog.adding(exercise)
-        return exercise
+        catalog = catalog.adding(trimmed)
+        return trimmed
     }
 }
