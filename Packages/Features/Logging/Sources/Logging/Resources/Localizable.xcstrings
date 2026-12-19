@@ -156,6 +156,28 @@
         }
       }
     },
+    "log.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an exercise to start logging sets."
+          }
+        }
+      }
+    },
+    "log.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Exercises Yet"
+          }
+        }
+      }
+    },
     "log.error.invalid" : {
       "extractionState" : "manual",
       "localizations" : {
