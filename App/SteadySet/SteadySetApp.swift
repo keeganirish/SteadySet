@@ -22,7 +22,7 @@ struct SteadySetApp: App {
         WindowGroup {
             switch launch {
             case .success(let (dependencies, log)):
-                RootView(dependencies: dependencies, log: log)
+                AppGate(dependencies: dependencies, log: log)
             case .failure:
                 ContentUnavailableView {
                     Label {
