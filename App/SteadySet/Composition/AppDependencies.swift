@@ -2,6 +2,8 @@ import DashboardViewModels
 import Domain
 import Foundation
 import LoggingViewModels
+import Onboarding
+import OnboardingViewModels
 import Persistence
 import RoutinesViewModels
 import Snapshot
@@ -14,20 +16,30 @@ struct AppDependencies {
     let dashboard: DashboardDependencies
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
+    let onboarding: OnboardingDependencies
     let widgets: WidgetSnapshots
     let routineStore: any RoutineStore
+    let profiles: any ProfileStore
+    let unit: UnitPreference
+
+    private static let now: @Sendable () -> Date = { Date() }
+    private static let makeID: @Sendable () -> UUID = { UUID() }
 
     /// Opens the store and wires every feature to it.
     static func live() throws -> Self {
         let useMemory = ProcessInfo.processInfo.arguments.contains(AppConfig.inMemoryStoreArgument)
         let container = try openStore(inMemory: useMemory)
         let defaults = UserDefaults(suiteName: AppConfig.appGroup) ?? .standard
+        return wire(container: container, defaults: defaults, useMemory: useMemory)
+    }
+
+    private static func wire(container: ModelContainer, defaults: UserDefaults, useMemory: Bool) -> Self {
         let workouts = WorkoutRepository(modelContainer: container)
         let exercises = ExerciseRepository(modelContainer: container)
         let routineStore = RoutineRepository(modelContainer: container)
+        let profiles = ProfileRepository(modelContainer: container)
+        let unit = UnitPreference()
         let revisions = StoredRevisions(defaults: defaults).clock()
-        let now: @Sendable () -> Date = { Date() }
-        let makeID: @Sendable () -> UUID = { UUID() }
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
             routines: RoutinesDependencies(
@@ -36,7 +48,7 @@ struct AppDependencies {
                 revisions: revisions,
                 now: now,
                 makeID: makeID,
-                unit: .pounds
+                unit: { unit.current }
             ),
             logging: LoggingDependencies(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
@@ -44,10 +56,13 @@ struct AppDependencies {
                 alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
                 time: (now: now, sleep: { try await Task.sleep(for: $0) }),
                 makeID: makeID,
-                unit: .pounds
+                unit: { unit.current }
             ),
+            onboarding: .live(profiles: profiles, routines: routineStore, revisions: revisions, makeID: makeID),
             widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
-            routineStore: routineStore
+            routineStore: routineStore,
+            profiles: profiles,
+            unit: unit
         )
     }
 
@@ -89,6 +104,24 @@ extension DashboardDependencies {
             dismissedMissedDay: StoredMissedDay(defaults: defaults).dismissedDay(),
             calendar: .autoupdatingCurrent,
             now: now
+        )
+    }
+}
+
+extension OnboardingDependencies {
+    /// Setup saves to the app's stores and names preset routines in the person's language.
+    static func live(
+        profiles: any ProfileStore,
+        routines: any RoutineStore,
+        revisions: RevisionClock,
+        makeID: @escaping @Sendable () -> UUID
+    ) -> Self {
+        Self(
+            profiles: profiles,
+            routines: routines,
+            revisions: revisions,
+            makeID: makeID,
+            dayName: { $0.localizedName }
         )
     }
 }
