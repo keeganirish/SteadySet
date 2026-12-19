@@ -12,6 +12,8 @@ packages:
     path: Packages/DesignSystem
   Persistence:
     path: Packages/Data/Persistence
+  Backup:
+    path: Packages/Data/Backup
   Routines:
     path: Packages/Features/Routines
   Logging:
@@ -38,6 +40,7 @@ targets:
       - package: Domain
       - package: DesignSystem
       - package: Persistence
+      - package: Backup
       - package: Routines
       - package: Logging
       - package: Dashboard
@@ -80,6 +83,7 @@ schemes:
         - package: Domain/DomainTests
         - package: DesignSystem/DesignSystemTests
         - package: Persistence/PersistenceTests
+        - package: Backup/BackupTests
         - package: Routines/RoutinesViewModelsTests
         - package: Logging/LoggingViewModelsTests
         - package: Dashboard/DashboardViewModelsTests
