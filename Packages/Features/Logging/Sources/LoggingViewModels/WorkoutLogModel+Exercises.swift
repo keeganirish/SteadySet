@@ -35,6 +35,14 @@ extension WorkoutLogModel {
         await commit(changed, reverting: previous)
     }
 
+    /// Moves the exercises at `source` to before `destination`, with all their sets, as a list
+    /// reorder reports it.
+    public func moveExercises(from source: IndexSet, to destination: Int) async {
+        let previous = setList
+        let revision = await dependencies.revisions.next()
+        await commit(setList.moveExercises(from: source, to: destination, revision: revision), reverting: previous)
+    }
+
     func lastSession(of exerciseID: UUID) async throws -> [WorkoutSet] {
         if let known = lastSessions[exerciseID] { return known }
         let history = try await dependencies.workouts.sets(ofExercise: exerciseID)

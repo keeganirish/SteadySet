@@ -552,6 +552,17 @@
         }
       }
     },
+    "log.reorder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder Exercises"
+          }
+        }
+      }
+    },
     "log.repeatLastSet" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -86,4 +86,16 @@ struct AddExerciseTests {
 
         #expect(model.setList.sets.isEmpty)
     }
+
+    @Test("Moving an exercise above another stores the new order")
+    func movesExercise() async throws {
+        let model = try await started()
+        await model.addExercise(try squat())
+        let workout = try #require(model.workout)
+
+        await model.moveExercises(from: [1], to: 0)
+
+        #expect(model.setList.exercises.map(\.exerciseID) == [try squat().id, try fixture.bench.id])
+        #expect(await fixture.stores.sets(inWorkout: workout.id) == model.setList.sets)
+    }
 }
