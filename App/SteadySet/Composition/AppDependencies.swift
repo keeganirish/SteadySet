@@ -25,7 +25,7 @@ struct AppDependencies {
     let preferences: ProfilePreferences
 
     nonisolated static let now: @Sendable () -> Date = { Date() }
-    private static let makeID: @Sendable () -> UUID = { UUID() }
+    nonisolated static let makeID: @Sendable () -> UUID = { UUID() }
 
     /// Opens the store and wires every feature to it.
     static func live() throws -> Self {
@@ -44,23 +44,18 @@ struct AppDependencies {
         let revisions = StoredRevisions(defaults: defaults).clock()
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
-            routines: RoutinesDependencies(
-                exercises: exercises,
-                routines: routineStore,
-                revisions: revisions,
-                now: now,
-                makeID: makeID,
-                preferences: { preferences.current }
-            ),
-            logging: LoggingDependencies(
+            routines: .live(stores: (exercises, routineStore), revisions: revisions, preferences: preferences),
+            logging: .live(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
                 revisions: revisions,
-                alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
-                time: (now: now, sleep: { try await Task.sleep(for: $0) }),
-                makeID: makeID,
-                preferences: { preferences.current }
+                preferences: preferences
             ),
-            onboarding: .live(profiles: profiles, routines: routineStore, revisions: revisions, makeID: makeID),
+            onboarding: .live(
+                profiles: preferences.profiles,
+                routines: routineStore,
+                revisions: revisions,
+                makeID: makeID
+            ),
             settings: .live(container: container, preferences: preferences, revisions: revisions, makeID: makeID),
             widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
             routineStore: routineStore,
@@ -124,6 +119,40 @@ extension OnboardingDependencies {
             revisions: revisions,
             makeID: makeID,
             dayName: { $0.localizedName }
+        )
+    }
+}
+
+extension RoutinesDependencies {
+    /// Routines read and write the live stores and follow the person's defaults as they change.
+    static func live(
+        stores: (exercises: any ExerciseStore, routines: any RoutineStore),
+        revisions: RevisionClock,
+        preferences: ProfilePreferences
+    ) -> Self {
+        Self(
+            exercises: stores.exercises,
+            routines: stores.routines,
+            revisions: revisions,
+            now: AppDependencies.now,
+            makeID: AppDependencies.makeID,
+            preferences: { preferences.current }
+        )
+    }
+}
+
+extension LoggingDependencies {
+    /// Logging uses the live stores, rest alerts on screen and in a Live Activity, and the
+    /// person's defaults as they change.
+    static func live(stores: Stores, revisions: RevisionClock, preferences: ProfilePreferences) -> Self {
+        let now = AppDependencies.now
+        return Self(
+            stores: stores,
+            revisions: revisions,
+            alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
+            time: (now: now, sleep: { try await Task.sleep(for: $0) }),
+            makeID: AppDependencies.makeID,
+            preferences: { preferences.current }
         )
     }
 }
