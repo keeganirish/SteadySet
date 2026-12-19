@@ -14,4 +14,8 @@ public protocol HealthRecorder: Sendable {
     /// workout that is still in progress or deleted is skipped. The health store holds only a
     /// copy of a workout already stored, so a failed save is logged rather than reported.
     func record(_ workout: Workout) async
+
+    /// Deletes the copy of `workout` saved earlier when saving is on, as when the person deletes
+    /// the workout. A failed delete is logged, like a failed save.
+    func remove(_ workout: Workout) async
 }

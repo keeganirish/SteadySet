@@ -48,7 +48,7 @@ struct HistoryModelTests {
         #expect(!history.isEmpty)
     }
 
-    @Test("Deleting hides a workout and undo restores it")
+    @Test("Deleting hides a workout and its Health copy; undo restores both")
     func removeAndUndo() async throws {
         let workout = try await logWorkout(try await fixture.routine(sets: 1))
         let history = HistoryModel(dependencies: fixture.dependencies)
@@ -57,9 +57,11 @@ struct HistoryModelTests {
         await history.remove(workout)
         #expect(history.results.isEmpty)
         #expect(await fixture.stores.finishedWorkouts().isEmpty)
+        #expect(await fixture.health.removed.map(\.id) == [workout.id])
 
         await history.undoRemove()
         #expect(history.results.map(\.id) == [workout.id])
+        #expect(await fixture.health.recorded.map(\.id) == [workout.id, workout.id])
     }
 
     @Test("A past workout opened for editing saves corrections without starting a rest")
