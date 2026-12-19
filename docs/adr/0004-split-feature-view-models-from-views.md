@@ -40,4 +40,4 @@ local paths, not third-party code.
 - Routines and Logging are the first two packages laid out this way; later features follow it.
   Logging's view target joins Routines in depending on `DesignSystem` (progress ring, number entry).
 - Dashboard follows the same layout: `DashboardViewModels` depends on `Domain` only, and the `Dashboard` view target adds `DesignSystem`.
-- Onboarding follows the same layout: `OnboardingViewModels` depends on `Domain` only.
+- Onboarding follows the same layout: `OnboardingViewModels` depends on `Domain` only. The `Onboarding` view target adds `DesignSystem`.
