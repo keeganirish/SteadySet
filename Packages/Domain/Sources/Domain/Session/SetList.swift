@@ -75,6 +75,22 @@ public struct SetList: Equatable, Sendable {
         return insert(copy, revision: revision)
     }
 
+    /// Moves the exercises at `source` in ``exercises``, with all their sets, to before
+    /// `destination`, as a list reorder reports it.
+    @discardableResult
+    public mutating func moveExercises(
+        from source: IndexSet,
+        to destination: Int,
+        revision: HybridTimestamp
+    ) -> [WorkoutSet] {
+        let groups = exercises
+        let moving = source.map { groups[$0] }
+        var staying = groups.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        staying.insert(contentsOf: moving, at: destination - source.count { $0 < destination })
+        sets = staying.flatMap(\.sets)
+        return renumber(revision: revision, alwaysIncluding: [])
+    }
+
     /// Soft-deletes a set and closes the gap it leaves.
     @discardableResult
     public mutating func remove(_ id: UUID, at date: Date, revision: HybridTimestamp) -> [WorkoutSet] {

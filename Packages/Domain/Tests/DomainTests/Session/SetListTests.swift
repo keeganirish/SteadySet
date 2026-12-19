@@ -78,6 +78,22 @@ struct SetListTests {
         #expect(list.insertFirst([], revision: try SessionFixture.later()).isEmpty)
     }
 
+    @Test("Moving an exercise carries all its sets and renumbers every set that shifted")
+    mutating func movesExercise() throws {
+        var list = SetList([
+            try fixture.set(SessionFixture.bench, position: 0),
+            try fixture.set(SessionFixture.bench, position: 1),
+            try fixture.set(SessionFixture.row, position: 2),
+        ])
+        let revision = try SessionFixture.later()
+
+        let changed = list.moveExercises(from: [1], to: 0, revision: revision)
+
+        #expect(list.exercises.map(\.exerciseID) == [SessionFixture.row, SessionFixture.bench])
+        #expect(list.sets.map(\.position) == [0, 1, 2])
+        #expect(changed.count == 3 && changed.allSatisfy { $0.revision == revision })
+    }
+
     @Test("Removing a set soft-deletes it and closes the gap")
     mutating func removesSet() throws {
         let first = try fixture.set(SessionFixture.bench, position: 0)
