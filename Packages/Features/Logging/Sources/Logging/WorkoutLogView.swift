@@ -23,7 +23,8 @@ public struct WorkoutLogView<Picker: View>: View {
     public var body: some View {
         NavigationStack {
             WorkoutSetsList(model: model, isLive: true)
-                .navigationTitle(Text(verbatim: model.routine?.name ?? ""))
+                .navigationTitle(model.title)
+                .overlay { emptyState }
                 .toolbar { toolbar }
                 .safeAreaInset(edge: .bottom) { restBar }
                 .animation(Motion.smooth, value: model.rest.endsAt)
@@ -68,11 +69,37 @@ public struct WorkoutLogView<Picker: View>: View {
         }
     }
 
+    @ViewBuilder private var emptyState: some View {
+        if model.setList.sets.isEmpty {
+            ContentUnavailableView {
+                Text("log.empty.title", bundle: .module)
+            } description: {
+                Text("log.empty.message", bundle: .module)
+            } actions: {
+                Button {
+                    isAddingExercise = true
+                } label: {
+                    Text("log.addExercise", bundle: .module)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Palette.accent)
+            }
+        }
+    }
+
     @ViewBuilder private var restBar: some View {
         if let endsAt = model.rest.endsAt {
             RestTimerBar(timer: model.rest, endsAt: endsAt)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
         }
+    }
+}
+
+extension WorkoutLogModel {
+    /// The routine's name, or a generic title for a workout started without one.
+    var title: Text {
+        guard let name = routine?.name else { return Text("history.untitled", bundle: .module) }
+        return Text(verbatim: name)
     }
 }
 
