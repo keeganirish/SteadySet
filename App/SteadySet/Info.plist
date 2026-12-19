@@ -13,8 +13,10 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>SteadySet reads your latest body weight to estimate the calories of each workout it adds to Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>SteadySet adds each finished workout, with its start and end time, to Apple Health.</string>
+	<string>SteadySet adds each finished workout, with its start and end time and estimated calories, to Apple Health.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>SteadySetAppGroup</key>

@@ -84,7 +84,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off unless you turn on Save Workouts to Health. Then each finished workout's start and end time is added to Apple Health. SteadySet reads nothing from Health."
+            "value" : "Off unless you turn on Save Workouts to Health. Then each finished workout's start and end time is added to Apple Health, with calories estimated from your latest body weight in Health. Body weight is the only thing SteadySet reads, and it stays on this iPhone."
           }
         }
       }
@@ -414,7 +414,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds each finished workout, with its start and end time, to Apple Health. SteadySet reads nothing from Health."
+            "value" : "Adds each finished workout to Apple Health with its start and end time, and calories estimated from your latest body weight in Health."
           }
         }
       }
