@@ -16,6 +16,8 @@ struct SetRow: View {
     let loggedSet: WorkoutSet
     let unit: WeightUnit
     let lastTime: WorkoutSet?
+    /// Marks a set that beat the person's best, as it's checked off.
+    let isRecord: Bool
     let focus: FocusState<SetField?>.Binding
     let onWeight: (Double) -> Void
     let onReps: (Int) -> Void
@@ -30,9 +32,12 @@ struct SetRow: View {
     var body: some View {
         HStack(spacing: Spacing.medium) {
             VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                Text("log.set.number \(number)", bundle: .module)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryText)
+                HStack(spacing: Spacing.xxSmall) {
+                    Text("log.set.number \(number)", bundle: .module)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.secondaryText)
+                    recordBadge
+                }
                 lastTimeHint
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,8 +53,24 @@ struct SetRow: View {
         .padding(.vertical, Spacing.xSmall)
         .listRowBackground(isCompleted ? Palette.completedSurface : Palette.surface)
         .animation(Motion.snappy, value: isCompleted)
+        .animation(Motion.snappy, value: isRecord)
+        .sensoryFeedback(.success, trigger: isRecord) { _, isNow in isNow }
         .onAppear(perform: syncFromSet)
         .onChange(of: loggedSet) { syncFromSet() }
+    }
+
+    @ViewBuilder private var recordBadge: some View {
+        if isRecord {
+            Label {
+                Text("log.set.record", bundle: .module)
+            } icon: {
+                Image(systemName: "trophy.fill")
+            }
+            .labelStyle(.iconOnly)
+            .font(.subheadline)
+            .foregroundStyle(Palette.accent)
+            .transition(.scale.combined(with: .opacity))
+        }
     }
 
     @ViewBuilder private var lastTimeHint: some View {
