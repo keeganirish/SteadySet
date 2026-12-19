@@ -11,6 +11,8 @@ struct BackupRecords: Codable, Equatable {
     var exercises: [ExerciseRecord]
     var routines: [RoutineRecord]
     var workouts: [WorkoutRecord]
+    /// Missing from files written before body weight was logged.
+    var bodyWeights: [BodyWeightRecord]?
 }
 
 extension BackupRecords {
@@ -106,6 +108,13 @@ struct WorkoutRecord: Codable, Equatable {
     var endedAt: Date?
     var note: String?
     var sets: [SetRecord]
+    var revision: String
+}
+
+struct BodyWeightRecord: Codable, Equatable {
+    var id: UUID
+    var grams: Int
+    var measuredAt: Date
     var revision: String
 }
 

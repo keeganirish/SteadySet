@@ -21,7 +21,7 @@ struct BackupImporterTests {
     }
 
     private static func stores(_ stores: InMemoryStores) -> BackupStores {
-        BackupStores(profiles: stores, exercises: stores, routines: stores, workouts: stores)
+        BackupStores(profiles: stores, exercises: stores, routines: stores, logged: (stores, stores))
     }
 
     private func routine(named name: String, id: UUID, revision: String) throws -> Routine {
@@ -59,6 +59,28 @@ struct BackupImporterTests {
         #expect(await target.sets(inWorkout: finished.id) == [set])
         #expect(await target.routines() == source.routines())
         #expect(await target.profile() == source.profile())
+    }
+
+    @Test("Body weight entries round-trip, and a file without any restores as before")
+    func bodyWeights() async throws {
+        let source = InMemoryStores()
+        let weight = BodyMetric(
+            id: ids.make(),
+            measurement: .bodyWeight(try #require(Weight(grams: 81_250))),
+            measuredAt: Self.now,
+            revision: try #require(HybridTimestamp(encoded: Self.older))
+        )
+        try await source.save(weight)
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+        #expect(await target.bodyWeights() == [weight])
+
+        var records = try BackupRecords.decoder.decode(BackupRecords.self, from: try await backup(of: source))
+        records.bodyWeights = nil
+        let older = InMemoryStores()
+        try await restore(try BackupRecords.encoder.encode(records), into: older)
+        #expect(await older.bodyWeights().isEmpty)
     }
 
     @Test("A deleted exercise restores still deleted, so it stays out of the picker but keeps its name")

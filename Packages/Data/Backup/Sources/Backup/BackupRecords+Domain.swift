@@ -96,6 +96,17 @@ extension SetRecord {
     }
 }
 
+extension BodyWeightRecord {
+    /// `nil` for a measurement other than body weight.
+    init?(_ metric: BodyMetric) {
+        guard case .bodyWeight(let weight) = metric.measurement else { return nil }
+        id = metric.id
+        grams = weight.grams
+        measuredAt = metric.measuredAt
+        revision = metric.revision.encoded
+    }
+}
+
 extension Duration {
     // Rests are whole seconds everywhere they are entered, so nothing is lost.
     var wholeSeconds: Int { Int(components.seconds) }
