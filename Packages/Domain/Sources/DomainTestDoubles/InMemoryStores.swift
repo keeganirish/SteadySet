@@ -5,7 +5,7 @@ import Foundation
 ///
 /// It keeps the contract every real store guarantees: validate before saving, skip stale
 /// revisions, and hide soft-deleted records. Call ``setFailsWrites(_:)`` to exercise error paths.
-public actor InMemoryStores: DataEraser, ExerciseStore, ProfileStore, RoutineStore, WorkoutStore {
+public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, ProfileStore, RoutineStore, WorkoutStore {
     /// Thrown by every write while ``failsWrites`` is on.
     public struct WriteFailure: Error {}
 
@@ -14,6 +14,7 @@ public actor InMemoryStores: DataEraser, ExerciseStore, ProfileStore, RoutineSto
     private var storedRoutines: [UUID: Routine] = [:]
     private var storedWorkouts: [UUID: Workout] = [:]
     private var storedSets: [UUID: WorkoutSet] = [:]
+    private var storedMetrics: [UUID: BodyMetric] = [:]
 
     private var failsWrites = false
 
@@ -33,6 +34,21 @@ public actor InMemoryStores: DataEraser, ExerciseStore, ProfileStore, RoutineSto
         storedRoutines = [:]
         storedWorkouts = [:]
         storedSets = [:]
+        storedMetrics = [:]
+    }
+
+    /// Live body weight entries, newest first.
+    public func bodyWeights() -> [BodyMetric] {
+        storedMetrics.values.filter { metric in
+            guard case .bodyWeight = metric.measurement else { return false }
+            return metric.deletedAt == nil
+        }
+        .sorted { $0.measuredAt > $1.measuredAt }
+    }
+
+    /// Validates and stores, keeping the newer revision.
+    public func save(_ metric: BodyMetric) throws {
+        try write(metric, into: &storedMetrics)
     }
 
     /// Live exercises, in no particular order.
