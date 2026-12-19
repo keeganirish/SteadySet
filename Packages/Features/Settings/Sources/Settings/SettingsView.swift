@@ -8,6 +8,7 @@ import SwiftUI
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
     @State private var isConfirmingErase = false
+    @State private var isChoosingBackup = false
     private let onEditTraining: () -> Void
     private let onFindPlan: () -> Void
 
@@ -32,6 +33,15 @@ public struct SettingsView: View {
             .tint(Palette.accent)
             .navigationTitle(Text("settings.title", bundle: .module))
             .failureAlert($model.failure)
+            .alert(Text("settings.backup.restored.title", bundle: .module), isPresented: $model.isRestored) {
+                Button(role: .cancel) {
+                    model.isRestored = false
+                } label: {
+                    Text("common.ok", bundle: .module)
+                }
+            } message: {
+                Text("settings.backup.restored.message", bundle: .module)
+            }
             .task { await model.load() }
         }
     }
@@ -101,31 +111,56 @@ public struct SettingsView: View {
 
     private var backup: some View {
         Section {
-            Button {
-                Task { await model.exportBackup() }
-            } label: {
-                Text("settings.backup.export", bundle: .module)
-            }
-            .accessibilityIdentifier("settings.backup.export")
-            .fileExporter(
-                isPresented: Binding(
-                    get: { model.backup != nil },
-                    set: { isPresented in
-                        if !isPresented { model.finishBackup(failed: false) }
-                    }
-                ),
-                document: model.backup.map(BackupDocument.init),
-                contentType: .json,
-                defaultFilename: String(localized: "settings.backup.fileName", bundle: .module)
-            ) { result in
-                // Saving or cancelling already closed the sheet through the binding.
-                if case .failure = result { model.finishBackup(failed: true) }
-            }
+            exportButton
+            restoreButton
         } header: {
             Text("settings.backup", bundle: .module)
         } footer: {
             Text("settings.backup.footer", bundle: .module)
         }
+    }
+
+    private var exportButton: some View {
+        Button {
+            Task { await model.exportBackup() }
+        } label: {
+            Text("settings.backup.export", bundle: .module)
+        }
+        .accessibilityIdentifier("settings.backup.export")
+        .fileExporter(
+            isPresented: Binding(
+                get: { model.backup != nil },
+                set: { isPresented in
+                    if !isPresented { model.finishBackup(failed: false) }
+                }
+            ),
+            document: model.backup.map(BackupDocument.init),
+            contentType: .json,
+            defaultFilename: String(localized: "settings.backup.fileName", bundle: .module)
+        ) { result in
+            // Saving or cancelling already closed the sheet through the binding.
+            if case .failure = result { model.finishBackup(failed: true) }
+        }
+    }
+
+    private var restoreButton: some View {
+        Button {
+            isChoosingBackup = true
+        } label: {
+            Text("settings.backup.restore", bundle: .module)
+        }
+        .accessibilityIdentifier("settings.backup.restore")
+        .fileImporter(isPresented: $isChoosingBackup, allowedContentTypes: [.json]) { result in
+            Task { await model.restoreBackup(Self.contents(of: result)) }
+        }
+    }
+
+    // A file picked outside the app's container can only be read inside a security scope.
+    private static func contents(of result: Result<URL, any Error>) -> Data? {
+        guard case .success(let url) = result else { return nil }
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        return try? Data(contentsOf: url)
     }
 
     private var erase: some View {
@@ -161,6 +196,9 @@ extension SettingsFailure {
         case .saveFailed: "settings.error.save"
         case .eraseFailed: "settings.error.erase"
         case .exportFailed: "settings.error.export"
+        case .restoreFailed(.unreadable): "settings.error.restore.unreadable"
+        case .restoreFailed(.newerVersion): "settings.error.restore.newer"
+        case .restoreFailed(.saveFailed): "settings.error.restore.save"
         }
     }
 }
