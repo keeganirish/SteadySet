@@ -114,4 +114,21 @@ struct WorkoutLogModelTests {
         #expect(model.isBarbell(try fixture.bench.id))
         #expect(!model.isBarbell(fixture.ids.make()))
     }
+
+    @Test("Warm-ups ramp to the first working set, go before it, and aren't offered twice")
+    func addsWarmUps() async throws {
+        let model = try await started()
+        let benchID = try fixture.bench.id
+        for set in model.setList.sets {
+            await model.updateWeight(of: set.id, to: 225)
+        }
+        #expect(model.warmUps(for: benchID).count == 4)
+
+        await model.addWarmUps(to: benchID)
+
+        #expect(model.setList.sets.map(\.kind) == [.warmUp, .warmUp, .warmUp, .warmUp, .working, .working])
+        #expect(model.setList.sets.map(\.position) == Array(0..<6))
+        #expect(await fixture.stores.sets(inWorkout: try #require(model.workout?.id)).count == 6)
+        #expect(model.warmUps(for: benchID).isEmpty)
+    }
 }

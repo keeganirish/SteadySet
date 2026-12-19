@@ -145,6 +145,17 @@
         }
       }
     },
+    "log.addWarmUps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Warm-Up Sets"
+          }
+        }
+      }
+    },
     "log.elapsed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -460,6 +471,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reps"
+          }
+        }
+      }
+    },
+    "log.set.warmUp %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-Up %lld"
           }
         }
       }

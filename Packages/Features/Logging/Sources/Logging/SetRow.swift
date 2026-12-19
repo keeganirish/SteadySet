@@ -33,7 +33,7 @@ struct SetRow: View {
         HStack(spacing: Spacing.medium) {
             VStack(alignment: .leading, spacing: Spacing.xxSmall) {
                 HStack(spacing: Spacing.xxSmall) {
-                    Text("log.set.number \(number)", bundle: .module)
+                    numberLabel
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.secondaryText)
                     recordBadge
@@ -84,6 +84,12 @@ struct SetRow: View {
             .font(.setHint)
             .foregroundStyle(Palette.secondaryText)
         }
+    }
+
+    private var numberLabel: Text {
+        loggedSet.kind == .warmUp
+            ? Text("log.set.warmUp \(number)", bundle: .module)
+            : Text("log.set.number \(number)", bundle: .module)
     }
 
     private func valueField(weight isWeight: Bool) -> some View {

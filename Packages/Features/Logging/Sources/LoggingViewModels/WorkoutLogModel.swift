@@ -126,9 +126,11 @@ public final class WorkoutLogModel: Identifiable {
     }
 
     /// Last session's set in the same place as `set`, for the inline hint.
+    /// Warm-ups and working sets are matched separately, so adding warm-ups doesn't shift the hints.
     public func lastTime(for set: WorkoutSet) -> WorkoutSet? {
-        let previous = lastSessions[set.exerciseID, default: []]
-        let index = setList.sets.filter { $0.exerciseID == set.exerciseID }.firstIndex { $0.id == set.id } ?? 0
+        let sameKind: (WorkoutSet) -> Bool = { $0.exerciseID == set.exerciseID && $0.kind == set.kind }
+        let previous = lastSessions[set.exerciseID, default: []].filter(sameKind)
+        let index = setList.sets.filter(sameKind).firstIndex { $0.id == set.id } ?? 0
         return index < previous.count ? previous[index] : nil
     }
 
