@@ -91,13 +91,18 @@ struct PlanActions: View {
                 Button {
                     Task { await model.buildOwn() }
                 } label: {
-                    Text("onboarding.plan.buildOwn", bundle: .module)
+                    Text(buildOwnTitle, bundle: .module)
                 }
                 .accessibilityIdentifier("onboarding.plan.buildOwn")
             }
             .tint(Palette.accent)
             .frame(minHeight: Size.minimumTapTarget)
         }
+    }
+
+    // On a return visit the person already has routines, so this only saves the answers.
+    private var buildOwnTitle: LocalizedStringKey {
+        model.isRevisiting ? "onboarding.plan.keepRoutines" : "onboarding.plan.buildOwn"
     }
 
     private var startButton: some View {
