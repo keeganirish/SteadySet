@@ -52,4 +52,31 @@ struct ExercisePickerModelTests {
         #expect(await picker.create(name: " ", muscleGroup: .core, equipment: .bodyweight) == nil)
         #expect(picker.failure == .saveFailed)
     }
+
+    @Test("An edited exercise keeps its ID, is stored and shows its new details")
+    func editsExercise() async throws {
+        let picker = ExercisePickerModel(dependencies: fixture.dependencies)
+        await picker.load()
+        let created = try #require(await picker.create(name: "Sled", muscleGroup: .quadriceps, equipment: .machine))
+
+        let edited = try #require(
+            await picker.update(created, name: " Sled Push ", muscleGroup: .fullBody, equipment: .bodyweight)
+        )
+        picker.query = "sled"
+
+        #expect(edited.id == created.id && edited.revision > created.revision)
+        #expect(await fixture.stores.exercises() == [edited])
+        #expect(picker.sections.flatMap(\.exercises).map(\.name) == ["Sled Push"])
+        #expect(picker.isOwn(edited))
+    }
+
+    @Test("Built-in exercises aren't the person's own")
+    func builtInsAreNotOwn() async throws {
+        let picker = ExercisePickerModel(dependencies: fixture.dependencies)
+        await picker.load()
+
+        let builtIn = try #require(picker.sections.first?.exercises.first)
+
+        #expect(!picker.isOwn(builtIn))
+    }
 }
