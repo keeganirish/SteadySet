@@ -46,7 +46,7 @@ public struct ExercisePickerView: View {
                         row(for: exercise)
                     }
                 } header: {
-                    Text(section.muscleGroup.titleKey, bundle: .module)
+                    section.muscleGroup.title
                 }
             }
         }

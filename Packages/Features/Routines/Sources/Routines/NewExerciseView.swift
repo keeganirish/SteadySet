@@ -52,7 +52,7 @@ struct NewExerciseView: View {
             }
             Picker(selection: $muscleGroup) {
                 ForEach(MuscleGroup.allCases, id: \.self) { muscle in
-                    Text(muscle.titleKey, bundle: .module).tag(muscle)
+                    muscle.title.tag(muscle)
                 }
             } label: {
                 Text("newExercise.muscle", bundle: .module)
