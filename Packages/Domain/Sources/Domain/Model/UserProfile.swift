@@ -11,6 +11,8 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     public var weightUnit: WeightUnit
     /// The gym profile applied to new workouts.
     public var activeGymProfileID: UUID?
+    /// Rest between sets when neither the routine nor the exercise sets one; `nil` for the app's.
+    public var defaultRest: Duration?
     /// The onboarding answers; nil if the person skipped onboarding.
     public var training: TrainingProfile?
     /// Whether onboarding has run, finished or skipped, so it shows only on first launch.
@@ -23,6 +25,7 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
         id: UUID,
         weightUnit: WeightUnit,
         activeGymProfileID: UUID? = nil,
+        defaultRest: Duration? = nil,
         training: TrainingProfile? = nil,
         hasFinishedOnboarding: Bool = false,
         revision: HybridTimestamp
@@ -30,6 +33,7 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
         self.id = id
         self.weightUnit = weightUnit
         self.activeGymProfileID = activeGymProfileID
+        self.defaultRest = defaultRest
         self.training = training
         self.hasFinishedOnboarding = hasFinishedOnboarding
         self.revision = revision
@@ -37,8 +41,33 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
 }
 
 extension UserProfile: Validatable {
-    /// Requires at least one training day when there are onboarding answers.
+    /// Requires at least one training day when there are onboarding answers, and a rest time in range.
     public func validate() throws(ValidationError) {
+        try ValidationError.checkRest(defaultRest)
         try ValidationError.check(training.map { !$0.weekdays.isEmpty } ?? true, .trainingDays)
+    }
+}
+
+extension UserProfile {
+    /// The unit and rest features fall back on.
+    public var preferences: Preferences {
+        Preferences(unit: weightUnit, rest: defaultRest ?? RoutineExercise.fallbackRest)
+    }
+}
+
+/// The person's defaults, used wherever an exercise or routine doesn't set its own.
+public struct Preferences: Equatable, Sendable {
+    /// Pounds and the app's rest, until the person chooses.
+    public static let standard = Self(unit: .pounds, rest: RoutineExercise.fallbackRest)
+
+    /// Unit for display and input.
+    public var unit: WeightUnit
+    /// Rest between sets.
+    public var rest: Duration
+
+    /// Defaults of `unit` and `rest`.
+    public init(unit: WeightUnit, rest: Duration) {
+        self.unit = unit
+        self.rest = rest
     }
 }
