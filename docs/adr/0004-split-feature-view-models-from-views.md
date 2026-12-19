@@ -42,3 +42,4 @@ local paths, not third-party code.
 - Dashboard follows the same layout: `DashboardViewModels` depends on `Domain` only, and the `Dashboard` view target adds `DesignSystem`.
 - Onboarding follows the same layout: `OnboardingViewModels` depends on `Domain` only. The `Onboarding` view target adds `DesignSystem`.
 - Settings follows the same layout: `SettingsViewModels` depends on `Domain` only. The `Settings` view target adds `DesignSystem`.
+- `DesignSystem` depends on `Domain` so every feature shows a domain value, such as a muscle group, under the same name.
