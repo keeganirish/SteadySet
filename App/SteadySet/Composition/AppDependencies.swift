@@ -184,7 +184,7 @@ extension SettingsDependencies {
             profiles: preferences.profiles,
             exercises: ExerciseRepository(modelContainer: container),
             routines: RoutineRepository(modelContainer: container),
-            workouts: WorkoutRepository(modelContainer: container)
+            logged: (WorkoutRepository(modelContainer: container), BodyMetricRepository(modelContainer: container))
         )
         return Self(
             stores: SettingsStores(

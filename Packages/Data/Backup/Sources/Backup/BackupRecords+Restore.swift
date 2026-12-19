@@ -119,6 +119,18 @@ extension SetRecord {
     }
 }
 
+extension BodyWeightRecord {
+    func domainValue() throws(DataImportError) -> BodyMetric {
+        let metric = BodyMetric(
+            id: id,
+            measurement: .bodyWeight(try Read.weight(grams)),
+            measuredAt: measuredAt,
+            revision: try Read.revision(revision)
+        )
+        return try Read.valid(metric)
+    }
+}
+
 private enum Read {
     static func value<Value: RawRepresentable<String>>(_ raw: String) throws(DataImportError) -> Value {
         guard let value = Value(rawValue: raw) else { throw .unreadable }

@@ -20,11 +20,15 @@ public struct BackupImporter: DataImporter {
         let routines = try records.routines.map { record throws(DataImportError) in try record.domainValue() }
         let workouts = try records.workouts.filter { $0.endedAt != nil }
             .map { record throws(DataImportError) in try record.domainValue() }
+        let bodyWeights = try (records.bodyWeights ?? []).map { record throws(DataImportError) in
+            try record.domainValue()
+        }
         do {
             if let profile { try await restore(profile) }
             for exercise in exercises { try await stores.exercises.save(exercise) }
             for routine in routines { try await stores.routines.save(routine) }
             for (workout, sets) in workouts { try await stores.workouts.save(workout, sets: sets) }
+            for metric in bodyWeights { try await stores.bodyWeights.save(metric) }
         } catch {
             throw .saveFailed
         }
