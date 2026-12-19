@@ -3,8 +3,7 @@ import Foundation
 
 /// What Settings needs from the app, injected so tests control storage and IDs.
 public struct SettingsDependencies: Sendable {
-    let profiles: any ProfileStore
-    let eraser: any DataEraser
+    let stores: SettingsStores
     let revisions: RevisionClock
     let makeID: @Sendable () -> UUID
     /// Tells the app a changed profile was saved, so features pick up the new defaults.
@@ -12,15 +11,29 @@ public struct SettingsDependencies: Sendable {
 
     /// Collects the dependencies.
     public init(
-        stores: (profiles: any ProfileStore, eraser: any DataEraser),
+        stores: SettingsStores,
         revisions: RevisionClock,
         makeID: @escaping @Sendable () -> UUID,
         didSave: @escaping @Sendable (UserProfile) -> Void
     ) {
-        (profiles, eraser) = stores
+        self.stores = stores
         self.revisions = revisions
         self.makeID = makeID
         self.didSave = didSave
+    }
+}
+
+/// Where Settings reads and writes the person's data.
+public struct SettingsStores: Sendable {
+    let profiles: any ProfileStore
+    let eraser: any DataEraser
+    let exporter: any DataExporter
+
+    /// Collects the stores.
+    public init(profiles: any ProfileStore, eraser: any DataEraser, exporter: any DataExporter) {
+        self.profiles = profiles
+        self.eraser = eraser
+        self.exporter = exporter
     }
 }
 
@@ -30,4 +43,6 @@ public enum SettingsFailure: Error, Equatable, Sendable {
     case saveFailed
     /// Erasing failed; nothing was deleted.
     case eraseFailed
+    /// The backup file couldn't be made or saved.
+    case exportFailed
 }
