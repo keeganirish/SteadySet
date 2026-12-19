@@ -8,6 +8,7 @@ struct SummaryEntry: TimelineEntry {
     let date: Date
     let summary: SummarySnapshot.Entry?
     var activeRoutineID: UUID?
+    var progress: ProgressSnapshot?
 }
 
 /// Turns the snapshot the app writes (ADR 0005) into a timeline: one entry now and one at each
@@ -24,7 +25,12 @@ struct SummaryProvider: TimelineProvider {
         let now = Date()
         let snapshot = Self.snapshot()
         completion(
-            SummaryEntry(date: now, summary: snapshot?.entry(at: now), activeRoutineID: snapshot?.activeRoutineID)
+            SummaryEntry(
+                date: now,
+                summary: snapshot?.entry(at: now),
+                activeRoutineID: snapshot?.activeRoutineID,
+                progress: snapshot?.progress
+            )
         )
     }
 
@@ -34,11 +40,17 @@ struct SummaryProvider: TimelineProvider {
             completion(Timeline(entries: [SummaryEntry(date: now, summary: nil)], policy: .never))
             return
         }
-        let active = snapshot.activeRoutineID
+        let (active, progress) = (snapshot.activeRoutineID, snapshot.progress)
         let upcoming = snapshot.entries.filter { $0.date > now }.map {
-            SummaryEntry(date: $0.date, summary: $0, activeRoutineID: active)
+            SummaryEntry(date: $0.date, summary: $0, activeRoutineID: active, progress: progress)
         }
-        let entries = [SummaryEntry(date: now, summary: snapshot.entry(at: now), activeRoutineID: active)] + upcoming
+        let current = SummaryEntry(
+            date: now,
+            summary: snapshot.entry(at: now),
+            activeRoutineID: active,
+            progress: progress
+        )
+        let entries = [current] + upcoming
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 
