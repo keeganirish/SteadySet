@@ -31,16 +31,7 @@ struct SetRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.medium) {
-            VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                HStack(spacing: Spacing.xxSmall) {
-                    numberLabel
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.secondaryText)
-                    recordBadge
-                }
-                lastTimeHint
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            heading
             valueField(weight: true)
             Text(verbatim: "×")
                 .foregroundStyle(Palette.secondaryText)
@@ -84,6 +75,28 @@ struct SetRow: View {
             .font(.setHint)
             .foregroundStyle(Palette.secondaryText)
         }
+    }
+
+    /// A note is cut to two lines so the row stays scannable mid-workout.
+    private static let noteLines = 2
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+            HStack(spacing: Spacing.xxSmall) {
+                numberLabel
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.secondaryText)
+                recordBadge
+            }
+            lastTimeHint
+            if let note = loggedSet.note {
+                Text(verbatim: note)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(Self.noteLines)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var numberLabel: Text {
