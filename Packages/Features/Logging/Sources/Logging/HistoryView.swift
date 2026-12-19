@@ -7,10 +7,12 @@ import SwiftUI
 public struct HistoryView: View {
     @Bindable private var model: HistoryModel
     @State private var editing: WorkoutLogModel?
+    private let onRepeat: (Workout) -> Void
 
-    /// A history screen for `model`.
-    public init(model: HistoryModel) {
+    /// A history screen for `model`; `onRepeat` starts a new workout like the one chosen.
+    public init(model: HistoryModel, onRepeat: @escaping (Workout) -> Void) {
         self.model = model
+        self.onRepeat = onRepeat
     }
 
     /// The list, an empty state, or "no results" for a search.
@@ -56,19 +58,43 @@ public struct HistoryView: View {
             } label: {
                 HistoryRow(entry: entry)
             }
+            .contextMenu {
+                repeatButton(entry.workout)
+            }
+            .swipeActions(edge: .leading) {
+                repeatButton(entry.workout)
+                    .tint(Palette.accent)
+            }
             .swipeActions {
-                Button(role: .destructive) {
-                    Task { await model.remove(entry.workout) }
-                } label: {
-                    Label {
-                        Text("common.delete", bundle: .module)
-                    } icon: {
-                        Image(systemName: "trash")
-                    }
-                }
+                deleteButton(entry.workout)
             }
         }
         .scrollContentBackground(.hidden)
+    }
+
+    private func deleteButton(_ workout: Workout) -> some View {
+        Button(role: .destructive) {
+            Task { await model.remove(workout) }
+        } label: {
+            Label {
+                Text("common.delete", bundle: .module)
+            } icon: {
+                Image(systemName: "trash")
+            }
+        }
+    }
+
+    private func repeatButton(_ workout: Workout) -> some View {
+        Button {
+            onRepeat(workout)
+        } label: {
+            Label {
+                Text("history.repeat", bundle: .module)
+            } icon: {
+                Image(systemName: "arrow.clockwise")
+            }
+        }
+        .accessibilityIdentifier("history.repeat")
     }
 
     @ViewBuilder private var undoBanner: some View {
