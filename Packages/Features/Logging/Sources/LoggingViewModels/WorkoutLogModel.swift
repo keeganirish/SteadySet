@@ -21,6 +21,8 @@ public final class WorkoutLogModel: Identifiable {
     public internal(set) var lastSessions: [UUID: [WorkoutSet]] = [:]
     /// Lifts that reached the top of their rep range last time, by exercise, until applied or dismissed.
     public internal(set) var increases: [UUID: WeightIncrease] = [:]
+    /// Unweighted lifts that reached the top of their rep range last time, until dismissed.
+    public internal(set) var harderVariations: Set<UUID> = []
     /// The rest timer between sets.
     public let rest: RestTimerModel
     /// The last error, until the screen shows it and clears it.
@@ -132,6 +134,11 @@ public final class WorkoutLogModel: Identifiable {
         }
         lastSessions = sessions
         increases = offeredIncreases()
+        harderVariations = Set(
+            (routine?.exercises ?? [])
+                .filter { $0.outgrewBodyweight(after: lastSessions[$0.exerciseID, default: []]) }
+                .map(\.exerciseID)
+        )
     }
 
     private func offeredIncreases() -> [UUID: WeightIncrease] {
@@ -154,5 +161,6 @@ public final class WorkoutLogModel: Identifiable {
         setList = SetList([])
         lastSessions = [:]
         increases = [:]
+        harderVariations = []
     }
 }
