@@ -8,10 +8,13 @@ public struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // Steps slide in from the side they will leave by, so Back reverses the path.
     @State private var isMovingBack = false
+    private let onCancel: (() -> Void)?
 
-    /// Setup driven by `model`; the app moves on once `model.isFinished` is set.
-    public init(model: OnboardingModel) {
+    /// Setup driven by `model`; the app moves on once `model.isFinished` is set. `onCancel`
+    /// adds a Cancel button, for a return visit from Settings.
+    public init(model: OnboardingModel, onCancel: (() -> Void)? = nil) {
         self.model = model
+        self.onCancel = onCancel
     }
 
     /// The current step with its progress bar and actions.
@@ -42,23 +45,35 @@ public struct OnboardingView: View {
 
     private var header: some View {
         HStack(spacing: Spacing.medium) {
-            Button {
-                move(back: true) { model.back() }
-            } label: {
-                Label {
-                    Text("onboarding.back", bundle: .module)
-                } icon: {
-                    Image(systemName: "chevron.backward")
-                }
-                .labelStyle(.iconOnly)
-                .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
-            }
-            .accessibilityIdentifier("onboarding.back")
+            backButton
             ProgressView(value: Double(model.step.rawValue), total: Double(OnboardingModel.Step.plan.rawValue))
                 .tint(Palette.accent)
                 .accessibilityLabel(Text("onboarding.progress", bundle: .module))
+            if let onCancel {
+                Button(action: onCancel) {
+                    Text("onboarding.cancel", bundle: .module)
+                }
+                .tint(Palette.accent)
+                .accessibilityIdentifier("onboarding.cancel")
+            }
         }
         .padding(.horizontal, Spacing.small)
+    }
+
+    private var backButton: some View {
+        Button {
+            move(back: true) { model.back() }
+        } label: {
+            Label {
+                Text("onboarding.back", bundle: .module)
+            } icon: {
+                Image(systemName: "chevron.backward")
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
+        }
+        .disabled(model.isRevisiting && model.step == .goal)
+        .accessibilityIdentifier("onboarding.back")
     }
 
     @ViewBuilder private var stepContent: some View {
