@@ -20,7 +20,7 @@ struct AppDependencies {
     let widgets: WidgetSnapshots
     let routineStore: any RoutineStore
     let profiles: any ProfileStore
-    let unit: UnitPreference
+    let preferences: ProfilePreferences
 
     private static let now: @Sendable () -> Date = { Date() }
     private static let makeID: @Sendable () -> UUID = { UUID() }
@@ -38,7 +38,7 @@ struct AppDependencies {
         let exercises = ExerciseRepository(modelContainer: container)
         let routineStore = RoutineRepository(modelContainer: container)
         let profiles = ProfileRepository(modelContainer: container)
-        let unit = UnitPreference()
+        let preferences = ProfilePreferences()
         let revisions = StoredRevisions(defaults: defaults).clock()
         return Self(
             dashboard: .live(workouts: workouts, routines: routineStore, defaults: defaults, now: now),
@@ -48,7 +48,7 @@ struct AppDependencies {
                 revisions: revisions,
                 now: now,
                 makeID: makeID,
-                unit: { unit.current }
+                preferences: { preferences.current }
             ),
             logging: LoggingDependencies(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routineStore),
@@ -56,13 +56,13 @@ struct AppDependencies {
                 alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
                 time: (now: now, sleep: { try await Task.sleep(for: $0) }),
                 makeID: makeID,
-                unit: { unit.current }
+                preferences: { preferences.current }
             ),
             onboarding: .live(profiles: profiles, routines: routineStore, revisions: revisions, makeID: makeID),
             widgets: .live(workouts: workouts, routines: routineStore, isEnabled: !useMemory, now: now),
             routineStore: routineStore,
             profiles: profiles,
-            unit: unit
+            preferences: preferences
         )
     }
 
