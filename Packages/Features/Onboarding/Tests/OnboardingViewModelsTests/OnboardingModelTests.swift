@@ -114,4 +114,33 @@ struct OnboardingModelTests {
         #expect(profile.training?.tier == .bodyweight)
         #expect(await fixture.stores.routines().isEmpty)
     }
+
+    @Test("Revisiting from Settings shows the saved answers' plan, and adding it keeps existing routines")
+    func revisitFindsPlan() async throws {
+        let fixture = OnboardingFixture()
+        fixture.answer()
+        await fixture.model.startPlan()
+        let saved = try #require(await fixture.stores.profile()?.training)
+
+        fixture.model.revisit(saved, unit: .kilograms, at: .plan)
+        #expect(fixture.model.step == .plan)
+        #expect(!fixture.model.isFinished)
+        fixture.model.showPlan(for: .strength)
+        await fixture.model.startPlan()
+
+        #expect(await fixture.stores.routines().count == 6)
+        #expect(await fixture.stores.profile()?.training?.goal == .strength)
+    }
+
+    @Test("Changing answers starts at the first question and never goes back to the welcome screen")
+    func revisitChangesAnswers() {
+        let fixture = OnboardingFixture()
+
+        fixture.model.revisit(nil, unit: .pounds, at: .plan)
+        fixture.model.back()
+
+        #expect(fixture.model.step == .goal)
+        #expect(fixture.model.isRevisiting)
+        #expect(fixture.model.weekdays == OnboardingModel.suggestedDays)
+    }
 }
