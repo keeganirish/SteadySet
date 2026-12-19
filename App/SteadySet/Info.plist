@@ -19,6 +19,11 @@
 	<string>SteadySet adds each finished workout, with its start and end time and estimated calories, to Apple Health.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 	<key>SteadySetAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
 </dict>

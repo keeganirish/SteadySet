@@ -4,7 +4,6 @@ PRODUCT_NAME = SteadySet
 PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.steadyset
 INFOPLIST_KEY_CFBundleDisplayName = SteadySet
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait
-INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 
