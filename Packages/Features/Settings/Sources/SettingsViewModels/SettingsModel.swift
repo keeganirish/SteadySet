@@ -21,6 +21,8 @@ public final class SettingsModel {
     public private(set) var isErased = false
     /// A backup file's contents, until the person has chosen where to save it.
     public private(set) var backup: Data?
+    /// Set when a backup was restored, until the screen has confirmed it.
+    public var isRestored = false
     /// The last error, until the screen shows it and clears it.
     public var failure: SettingsFailure?
 
@@ -66,6 +68,23 @@ public final class SettingsModel {
     public func finishBackup(failed: Bool) {
         backup = nil
         if failed { failure = .exportFailed }
+    }
+
+    /// Restores the backup in `data`, or reports a file that couldn't be read (`nil`). Reloads
+    /// afterwards and passes on the profile, since the backup may have changed the defaults.
+    public func restoreBackup(_ data: Data?) async {
+        guard let data else {
+            failure = .restoreFailed(.unreadable)
+            return
+        }
+        do throws(DataImportError) {
+            try await dependencies.stores.importer.importAll(from: data)
+            isRestored = true
+        } catch {
+            failure = .restoreFailed(error)
+        }
+        await load()
+        if let profile { dependencies.didSave(profile) }
     }
 
     /// Permanently deletes everything stored on this device.
