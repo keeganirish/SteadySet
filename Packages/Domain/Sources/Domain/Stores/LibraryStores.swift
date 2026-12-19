@@ -31,6 +31,16 @@ public protocol RoutineStore: Sendable {
     func save(_ routine: Routine) async throws
 }
 
+/// Reads and writes body measurements the person typed in, with the same guarantees as
+/// ``ExerciseStore``.
+public protocol BodyMetricStore: Sendable {
+    /// Live body weight entries, newest first.
+    func bodyWeights() async throws -> [BodyMetric]
+
+    /// Saves a new or changed measurement; one with `deletedAt` set is hidden from then on.
+    func save(_ metric: BodyMetric) async throws
+}
+
 /// Removes everything the person has stored on this device, for Settings' delete-all action.
 public protocol DataEraser: Sendable {
     /// Permanently deletes every workout, set, routine, exercise, metric and profile. Unlike

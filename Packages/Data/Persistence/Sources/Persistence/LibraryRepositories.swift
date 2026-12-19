@@ -42,6 +42,29 @@ public actor RoutineRepository: RoutineStore {
     }
 }
 
+/// The SwiftData-backed ``BodyMetricStore``.
+@ModelActor
+actor BodyMetricRepository: BodyMetricStore {
+    /// Live body weight entries, newest first.
+    func bodyWeights() throws(PersistenceError) -> [BodyMetric] {
+        let bodyWeight = BodyMetricEntity.bodyWeightKind
+        let descriptor = FetchDescriptor<BodyMetricEntity>(
+            predicate: #Predicate { $0.deletedAt == nil && $0.kind == bodyWeight },
+            sortBy: [SortDescriptor(\.measuredAt, order: .reverse)]
+        )
+        return try modelContext.fetchMapped(descriptor).map { metric throws(PersistenceError) in
+            try metric.domainValue()
+        }
+    }
+
+    /// Validates and saves; a stale revision is skipped.
+    func save(_ metric: BodyMetric) throws(PersistenceError) {
+        try modelContext.atomically { () throws(PersistenceError) in
+            try modelContext.stage(metric, as: BodyMetricEntity.self)
+        }
+    }
+}
+
 /// The SwiftData-backed ``ProfileStore``.
 @ModelActor
 public actor ProfileRepository: ProfileStore {

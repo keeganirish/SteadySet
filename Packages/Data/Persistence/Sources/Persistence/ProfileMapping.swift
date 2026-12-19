@@ -2,7 +2,7 @@ import Domain
 import Foundation
 
 extension BodyMetricEntity {
-    private static let bodyWeightKind = "bodyWeight"
+    static let bodyWeightKind = "bodyWeight"
 
     convenience init(_ metric: BodyMetric) {
         self.init(id: metric.id, kind: "", value: 0, measuredAt: metric.measuredAt, revision: "")
