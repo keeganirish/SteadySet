@@ -4,14 +4,18 @@ import Domain
 import SwiftUI
 
 /// The first tab: a missed routine to make up, the routine due next, the streak, this week, and
-/// this week's sets per muscle group.
+/// this week's sets per muscle group, and body weight.
 public struct DashboardView: View {
     @Bindable private var model: DashboardModel
+    private let bodyWeight: BodyWeightModel
     private let onStart: (Routine) -> Void
+    @State private var isLoggingWeight = false
 
-    /// A summary driven by `model`; `onStart` begins a workout from the routine the person picked.
-    public init(model: DashboardModel, onStart: @escaping (Routine) -> Void) {
+    /// A summary driven by `model` and `bodyWeight`; `onStart` begins a workout from the routine
+    /// the person picked.
+    public init(model: DashboardModel, bodyWeight: BodyWeightModel, onStart: @escaping (Routine) -> Void) {
         self.model = model
+        self.bodyWeight = bodyWeight
         self.onStart = onStart
     }
 
@@ -26,7 +30,11 @@ public struct DashboardView: View {
             .background(Palette.background)
             .navigationTitle(Text("dashboard.title", bundle: .module))
             .failureAlert($model.failure)
-            .task { await model.load() }
+            .task {
+                await model.load()
+                await bodyWeight.load()
+            }
+            .sheet(isPresented: $isLoggingWeight) { BodyWeightView(model: bodyWeight) }
         }
     }
 }
@@ -46,6 +54,7 @@ extension DashboardView {
             if !model.muscleSets.isEmpty {
                 MuscleSetsCard(tally: model.muscleSets)
             }
+            BodyWeightCard(model: bodyWeight) { isLoggingWeight = true }
         }
     }
 }

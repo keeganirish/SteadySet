@@ -17,6 +17,7 @@ import SwiftData
 @MainActor
 struct AppDependencies {
     let dashboard: DashboardDependencies
+    let bodyWeight: BodyWeightDependencies
     let routines: RoutinesDependencies
     let logging: LoggingDependencies
     let onboarding: OnboardingDependencies
@@ -37,11 +38,12 @@ struct AppDependencies {
     }
 
     private static func wire(container: ModelContainer, defaults: UserDefaults, useMemory: Bool) -> Self {
-        let workouts = WorkoutRepository(modelContainer: container)
-        let exercises = ExerciseRepository(modelContainer: container)
-        let routines = RoutineRepository(modelContainer: container)
-        let profiles = ProfileRepository(modelContainer: container)
-        let preferences = ProfilePreferences(profiles: profiles)
+        let (workouts, exercises, routines) = (
+            WorkoutRepository(modelContainer: container),
+            ExerciseRepository(modelContainer: container),
+            RoutineRepository(modelContainer: container)
+        )
+        let preferences = ProfilePreferences(profiles: ProfileRepository(modelContainer: container))
         let revisions = StoredRevisions(defaults: defaults).clock()
         let widgetSources = WidgetSnapshots.Sources(workouts: workouts, routines: routines, exercises: exercises)
         let summaryStores = DashboardDependencies.Stores(workouts: workouts, routines: routines, exercises: exercises)
@@ -49,6 +51,7 @@ struct AppDependencies {
         let health = useMemory ? nil : HealthWorkoutRecorder.live()
         return Self(
             dashboard: .live(stores: summaryStores, defaults: defaults, now: now),
+            bodyWeight: .live(container: container, revisions: revisions, preferences: preferences),
             routines: .live(stores: (exercises, routines), revisions: revisions, preferences: preferences),
             logging: .live(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routines, health: health),
@@ -100,6 +103,18 @@ extension DashboardDependencies {
             dismissedMissedDay: StoredMissedDay(defaults: defaults).dismissedDay(),
             calendar: .autoupdatingCurrent,
             now: now
+        )
+    }
+}
+
+extension BodyWeightDependencies {
+    /// The body weight log saves to the store in the person's current unit.
+    static func live(container: ModelContainer, revisions: RevisionClock, preferences: ProfilePreferences) -> Self {
+        Self(
+            store: BodyMetricRepository(modelContainer: container),
+            revisions: revisions,
+            make: (now: AppDependencies.now, id: AppDependencies.makeID),
+            unit: { preferences.current.unit }
         )
     }
 }

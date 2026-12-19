@@ -1,10 +1,22 @@
 import DashboardViewModels
+import Domain
 import SwiftUI
 
 extension DashboardFailure {
     var messageKey: LocalizedStringKey {
         switch self {
         case .loadFailed: "dashboard.error.load"
+        case .saveFailed: "dashboard.error.save"
+        case .invalidValue: "dashboard.error.invalid"
+        }
+    }
+}
+
+extension WeightUnit {
+    var symbolKey: LocalizedStringKey {
+        switch self {
+        case .pounds: "unit.pounds"
+        case .kilograms: "unit.kilograms"
         }
     }
 }
