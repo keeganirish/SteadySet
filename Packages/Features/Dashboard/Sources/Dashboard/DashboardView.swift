@@ -3,7 +3,7 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// The first tab: a missed routine to make up and the routine due next.
+/// The first tab: a missed routine to make up, the routine due next, the streak, and this week.
 public struct DashboardView: View {
     @Bindable private var model: DashboardModel
     private let onStart: (Routine) -> Void
@@ -26,6 +26,8 @@ public struct DashboardView: View {
                         .transition(.opacity)
                     }
                     NextRoutineCard(next: model.next, daysUntil: model.daysUntilNext, onStart: onStart)
+                    StreakCard(streak: model.streak, progress: model.weekProgress)
+                    WeekCard(week: model.week)
                 }
                 .padding(Spacing.large)
                 .animation(Motion.smooth, value: model.missed?.day)
