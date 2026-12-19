@@ -106,4 +106,12 @@ struct WorkoutLogModelTests {
         #expect(model.setList == before)
         #expect(model.failure == .saveFailed)
     }
+
+    @Test("Barbell lifts can show their plates; other exercises can't")
+    func barbellOnly() async throws {
+        let model = try await started()
+
+        #expect(model.isBarbell(try fixture.bench.id))
+        #expect(!model.isBarbell(fixture.ids.make()))
+    }
 }
