@@ -41,4 +41,4 @@ local paths, not third-party code.
   Logging's view target joins Routines in depending on `DesignSystem` (progress ring, number entry).
 - Dashboard follows the same layout: `DashboardViewModels` depends on `Domain` only, and the `Dashboard` view target adds `DesignSystem`.
 - Onboarding follows the same layout: `OnboardingViewModels` depends on `Domain` only. The `Onboarding` view target adds `DesignSystem`.
-- Settings follows the same layout: `SettingsViewModels` depends on `Domain` only.
+- Settings follows the same layout: `SettingsViewModels` depends on `Domain` only. The `Settings` view target adds `DesignSystem`.
