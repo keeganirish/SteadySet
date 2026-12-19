@@ -62,22 +62,29 @@ struct WorkoutSetsList: View {
                 .foregroundStyle(Palette.primaryText)
                 .textCase(nil)
             Spacer()
+            if isLive {
+                SwapExerciseMenu(model: model, exerciseID: exerciseID)
+            }
             if let showProgress {
-                Button {
-                    showProgress(exerciseID)
-                } label: {
-                    Label {
-                        Text("progress.open", bundle: .module)
-                    } icon: {
-                        Image(systemName: "chart.xyaxis.line")
-                    }
-                    .labelStyle(.iconOnly)
-                    .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
-                }
-                .tint(Palette.accent)
-                .accessibilityIdentifier("progress.open")
+                progressButton(for: exerciseID, show: showProgress)
             }
         }
+    }
+
+    private func progressButton(for exerciseID: UUID, show: @escaping (UUID) -> Void) -> some View {
+        Button {
+            show(exerciseID)
+        } label: {
+            Label {
+                Text("progress.open", bundle: .module)
+            } icon: {
+                Image(systemName: "chart.xyaxis.line")
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
+        }
+        .tint(Palette.accent)
+        .accessibilityIdentifier("progress.open")
     }
 
     private func row(for set: WorkoutSet, number: Int) -> some View {

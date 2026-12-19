@@ -618,6 +618,17 @@
         }
       }
     },
+    "log.swap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap Exercise"
+          }
+        }
+      }
+    },
     "plates.bar %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
