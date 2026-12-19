@@ -137,19 +137,18 @@ extension SettingsDependencies {
         revisions: RevisionClock,
         makeID: @escaping @Sendable () -> UUID
     ) -> Self {
-        Self(
+        let backupStores = BackupStores(
+            profiles: preferences.profiles,
+            exercises: ExerciseRepository(modelContainer: container),
+            routines: RoutineRepository(modelContainer: container),
+            workouts: WorkoutRepository(modelContainer: container)
+        )
+        return Self(
             stores: SettingsStores(
                 profiles: preferences.profiles,
                 eraser: StoreEraser(modelContainer: container),
-                exporter: BackupExporter(
-                    stores: BackupStores(
-                        profiles: preferences.profiles,
-                        exercises: ExerciseRepository(modelContainer: container),
-                        routines: RoutineRepository(modelContainer: container),
-                        workouts: WorkoutRepository(modelContainer: container)
-                    ),
-                    now: AppDependencies.now
-                )
+                exporter: BackupExporter(stores: backupStores, now: AppDependencies.now),
+                importer: BackupImporter(stores: backupStores)
             ),
             revisions: revisions,
             makeID: makeID,
