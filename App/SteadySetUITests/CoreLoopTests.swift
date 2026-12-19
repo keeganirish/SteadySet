@@ -44,10 +44,17 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["dashboard.muscles"].exists)
         attachScreenshot(of: app, named: "7 Summary after a workout")
 
+        reviewHistory(in: app)
+    }
+
+    /// Finds the workout in history, charts its exercise, then starts it again.
+    @MainActor
+    private func reviewHistory(in app: XCUIApplication) {
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
         openProgressChart(in: app)
+        startAgain(in: app)
     }
 
     /// Waits for the saved workout's recap and closes it.
@@ -69,6 +76,22 @@ final class CoreLoopTests: XCTestCase {
         progress.tap()
         XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "9 Exercise progress")
+    }
+
+    /// Closes the past workout and starts a new one like it from its row in history.
+    @MainActor
+    private func startAgain(in app: XCUIApplication) {
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: timeout))
+        done.tap()
+        waitUntilGone(done)
+        app.staticTexts["Push Day"].press(forDuration: 1)
+        let again = app.buttons["history.repeat"]
+        XCTAssertTrue(again.waitForExistence(timeout: timeout))
+        again.tap()
+        XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "10 Started again from history")
     }
 
     @MainActor

@@ -78,6 +78,17 @@
         }
       }
     },
+    "history.repeat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Again"
+          }
+        }
+      }
+    },
     "history.search" : {
       "extractionState" : "manual",
       "localizations" : {
