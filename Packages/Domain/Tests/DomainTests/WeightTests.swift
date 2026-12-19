@@ -73,4 +73,12 @@ struct WeightTests {
 
         #expect(hundredPounds < fiftyKilograms)
     }
+
+    @Test("Totals above the weight limit, such as volume, convert to either unit")
+    func convertsLargeTotals() {
+        let grams = Weight.maximum.grams * 3
+
+        #expect(WeightUnit.kilograms.amount(ofGrams: grams) == Double(grams) / 1_000)
+        #expect(WeightUnit.pounds.amount(ofGrams: 45_359_237) == 100_000)
+    }
 }

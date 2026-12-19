@@ -28,6 +28,7 @@ extension WorkoutLogModel {
             return
         }
         await dependencies.health?.record(finished)
+        recap = recap(of: finished)
         if updatingRoutine, let routine {
             await save(routine.updated(toMatch: setList.sets, revision: revision, makeID: dependencies.makeID))
         }
