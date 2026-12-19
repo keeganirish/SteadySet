@@ -37,7 +37,7 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            DashboardView(model: summary, onStart: start)
+            DashboardView(model: summary) { start($0) }
                 .tab("tab.summary", icon: "circle.circle")
             RoutineListView(model: routines, onStart: start)
                 .tab("tab.routines", icon: "dumbbell")
@@ -108,7 +108,7 @@ struct RootView: View {
         await dependencies.refreshPreferences(after: moment)
     }
 
-    private func start(_ routine: Routine) {
+    private func start(_ routine: Routine?) {
         Task { await log.start(routine) }
     }
 }
