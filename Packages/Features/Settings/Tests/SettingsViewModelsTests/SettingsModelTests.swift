@@ -12,6 +12,7 @@ struct SettingsModelTests {
 
     private let stores = InMemoryStores()
     private let saved = SavedProfiles()
+    private let exporter = FixedExporter()
     private let model: SettingsModel
 
     init() {
@@ -20,7 +21,7 @@ struct SettingsModelTests {
         let revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
         model = SettingsModel(
             dependencies: SettingsDependencies(
-                stores: (profiles: stores, eraser: stores),
+                stores: SettingsStores(profiles: stores, eraser: stores, exporter: exporter),
                 revisions: revisions,
                 makeID: { ids.make() },
                 didSave: { saved.append($0) }
@@ -112,6 +113,33 @@ struct SettingsModelTests {
         #expect(!model.isErased)
         #expect(model.failure == .eraseFailed)
     }
+
+    @Test("An export offers the backup file until the person has saved it")
+    func export() async {
+        await model.exportBackup()
+        #expect(model.backup == FixedExporter.contents)
+
+        model.finishBackup(failed: false)
+
+        #expect(model.backup == nil)
+        #expect(model.failure == nil)
+    }
+
+    @Test("A backup that can't be made or saved is reported")
+    func exportFailure() async {
+        await exporter.setFails(true)
+        await model.exportBackup()
+        #expect(model.backup == nil)
+        #expect(model.failure == .exportFailed)
+
+        model.failure = nil
+        await exporter.setFails(false)
+        await model.exportBackup()
+        model.finishBackup(failed: true)
+
+        #expect(model.backup == nil)
+        #expect(model.failure == .exportFailed)
+    }
 }
 
 /// Profiles passed to `didSave`, in order.
@@ -120,5 +148,22 @@ final class SavedProfiles: @unchecked Sendable {  // SAFETY: only touched from t
 
     func append(_ profile: UserProfile) {
         profiles.append(profile)
+    }
+}
+
+/// Returns fixed contents, or fails on demand.
+actor FixedExporter: DataExporter {
+    struct Failure: Error {}
+
+    static let contents = Data("backup".utf8)
+    private var fails = false
+
+    func setFails(_ fails: Bool) {
+        self.fails = fails
+    }
+
+    func exportAll() throws -> Data {
+        guard !fails else { throw Failure() }
+        return Self.contents
     }
 }
