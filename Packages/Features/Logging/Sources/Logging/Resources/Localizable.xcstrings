@@ -828,6 +828,40 @@
         }
       }
     },
+    "progress.session %@ %@ %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Top %1$@ %2$@ · %3$lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Top %1$@ %2$@ · %3$lld reps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "progress.sessions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        }
+      }
+    },
     "recap.duration" : {
       "extractionState" : "manual",
       "localizations" : {

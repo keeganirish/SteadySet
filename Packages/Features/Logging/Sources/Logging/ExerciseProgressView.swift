@@ -35,6 +35,7 @@ struct ExerciseProgressView: View {
                 } header: {
                     bestLabel
                 }
+                sessionList
             }
         }
         .scrollContentBackground(.hidden)
@@ -68,7 +69,6 @@ struct ExerciseProgressView: View {
                 if model.metric == .reps {
                     Text("progress.best.reps \(Int(best))", bundle: .module)
                 } else {
-                    let symbol = Text(model.unit.symbolKey, bundle: .module)
                     Text("progress.best \(best, format: WeightText.format) \(symbol)", bundle: .module)
                 }
             }
@@ -76,6 +76,29 @@ struct ExerciseProgressView: View {
             .foregroundStyle(Palette.primaryText)
             .textCase(nil)
         }
+    }
+
+    private var sessionList: some View {
+        Section {
+            ForEach(model.recentSessions, id: \.date) { session in
+                LabeledContent {
+                    summary(of: session).font(.setHint)
+                } label: {
+                    Text(session.date, format: .dateTime.month().day().year())
+                }
+            }
+        } header: {
+            Text("progress.sessions", bundle: .module)
+        }
+    }
+
+    private func summary(of session: ExerciseSession) -> Text {
+        let top = session.topWeight.value(in: model.unit)
+        return Text("progress.session \(top, format: WeightText.format) \(symbol) \(session.reps)", bundle: .module)
+    }
+
+    private var symbol: Text {
+        Text(model.unit.symbolKey, bundle: .module)
     }
 
     @ViewBuilder private var emptyState: some View {
