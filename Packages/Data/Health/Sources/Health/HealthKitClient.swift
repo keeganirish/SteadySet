@@ -2,16 +2,28 @@
 import HealthKit
 import OSLog
 
-/// Writes and deletes this app's workouts through HealthKit. Only workouts are requested, and
-/// nothing is read.
+/// Writes and deletes this app's workouts through HealthKit, with an energy estimate based on
+/// the latest body weight. Body weight is the only thing read.
 final class HealthKitClient: HealthStoreClient, @unchecked Sendable {  // SAFETY: only state is HKHealthStore
 
     private let store = HKHealthStore()
 
+    private let energy = HKQuantityType(.activeEnergyBurned)
+    private let bodyMass = HKQuantityType(.bodyMass)
+
     func requestWorkoutAccess() async throws -> Bool {
         let workouts = HKObjectType.workoutType()
-        try await store.requestAuthorization(toShare: [workouts], read: [])
+        try await store.requestAuthorization(toShare: [workouts, energy], read: [bodyMass])
         return store.authorizationStatus(for: workouts) == .sharingAuthorized
+    }
+
+    func latestBodyMassKilograms() async throws -> Double? {
+        let latest = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: bodyMass)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1
+        )
+        return try await latest.result(for: store).first?.quantity.doubleValue(for: .gramUnit(with: .kilo))
     }
 
     func save(_ workout: HealthWorkout) async throws {
@@ -23,9 +35,31 @@ final class HealthKitClient: HealthStoreClient, @unchecked Sendable {  // SAFETY
             HKMetadataKeySyncIdentifier: workout.syncIdentifier,
             HKMetadataKeySyncVersion: workout.syncVersion,
         ])
+        // Energy is optional: the person may share workouts but not energy.
+        if let kilocalories = workout.kilocalories, store.authorizationStatus(for: energy) == .sharingAuthorized {
+            let sample = HKQuantitySample(
+                type: energy,
+                quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kilocalories),
+                start: workout.start,
+                end: workout.end
+            )
+            try await add([sample], to: builder)
+        }
         try await builder.endCollection(at: workout.end)
         // HealthKit can return no workout and no error, for example while the device is locked.
         guard try await builder.finishWorkout() != nil else { throw HealthSaveError.notSaved }
+    }
+
+    private func add(_ samples: [HKSample], to builder: HKWorkoutBuilder) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+            builder.add(samples) { _, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume()
+                }
+            }
+        }
     }
 
     func delete(syncIdentifier: String) async throws {
