@@ -20,6 +20,8 @@ packages:
     path: Packages/Features/Dashboard
   Onboarding:
     path: Packages/Features/Onboarding
+  Settings:
+    path: Packages/Features/Settings
   Snapshot:
     path: Packages/Data/Snapshot
 targets:
@@ -81,4 +83,5 @@ schemes:
         - package: Logging/LoggingViewModelsTests
         - package: Dashboard/DashboardViewModelsTests
         - package: Onboarding/OnboardingViewModelsTests
+        - package: Settings/SettingsViewModelsTests
         - package: Snapshot/SnapshotTests
