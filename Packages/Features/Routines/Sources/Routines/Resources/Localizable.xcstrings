@@ -774,6 +774,17 @@
         }
       }
     },
+    "routines.startEmpty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Empty Workout"
+          }
+        }
+      }
+    },
     "routines.title" : {
       "extractionState" : "manual",
       "localizations" : {
