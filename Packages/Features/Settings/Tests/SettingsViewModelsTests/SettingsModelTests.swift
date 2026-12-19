@@ -34,6 +34,26 @@ struct SettingsModelTests {
 
         #expect(model.unit == Preferences.standard.unit)
         #expect(model.rest == Preferences.standard.rest)
+        #expect(model.training == nil)
+    }
+
+    @Test("The setup answers show once loaded")
+    func showsTraining() async throws {
+        let training = TrainingProfile(
+            goal: .strength,
+            experience: .new,
+            weekdays: [.monday, .thursday],
+            tier: .dumbbells,
+            hasPullUpBar: false
+        )
+        let ids = SequentialIDs()
+        var clock = HybridLogicalClock(node: ids.make())
+        let revision = clock.tick(now: Self.now)
+        try await stores.save(UserProfile(id: ids.make(), weightUnit: .pounds, training: training, revision: revision))
+
+        await model.load()
+
+        #expect(model.training == training)
     }
 
     @Test("Changing the unit and rest saves the profile and tells the app")
