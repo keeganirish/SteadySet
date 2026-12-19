@@ -36,6 +36,8 @@ public final class OnboardingModel {
     public private(set) var plan: [PlannedRoutine] = []
     /// Set once the answers are saved, so the app can move on.
     public private(set) var isFinished = false
+    /// Whether this is a return visit from Settings rather than first launch.
+    public private(set) var isRevisiting = false
     /// The last error, until the screen shows it and clears it.
     public var failure: OnboardingFailure?
 
@@ -103,10 +105,32 @@ public final class OnboardingModel {
         step = next
     }
 
-    /// The previous screen.
+    /// The previous screen. A return visit never goes back to the welcome screen.
     public func back() {
-        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
+        guard let previous = Step(rawValue: step.rawValue - 1), !(isRevisiting && previous == .welcome) else { return }
         step = previous
+    }
+
+    /// Opens setup again from Settings with the saved answers filled in: at `.plan` to find a
+    /// plan for them, or at the first question to change them. With no saved answers, starts
+    /// at the first question.
+    public func revisit(_ training: TrainingProfile?, unit: WeightUnit, at step: Step) {
+        goal = training?.goal
+        experience = training?.experience
+        weekdays = training?.weekdays ?? Self.suggestedDays
+        tier = training?.tier
+        hasPullUpBar = training?.hasPullUpBar ?? false
+        self.unit = unit
+        isRevisiting = true
+        isFinished = false
+        failure = nil
+        guard training != nil, step == .plan else {
+            self.step = .goal
+            return
+        }
+        planGoal = goal
+        buildPlan()
+        self.step = .plan
     }
 
     /// Shows the plan for another goal with the same days and equipment.
