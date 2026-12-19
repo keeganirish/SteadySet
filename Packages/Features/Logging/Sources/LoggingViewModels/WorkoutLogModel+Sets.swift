@@ -45,6 +45,27 @@ extension WorkoutLogModel {
         await commit(changed, reverting: previous)
     }
 
+    // Below RPE 6 a working set tells little; half steps match how lifters usually rate.
+    private static let easiestRating = 6.0
+    private static let hardestRating = 10.0
+    private static let ratingStep = 0.5
+
+    /// Effort ratings offered for a set, from an easy feel to all-out.
+    public static let effortRatings = Array(stride(from: easiestRating, through: hardestRating, by: ratingStep))
+
+    /// Rates how hard a set was, as RPE from 1 to 10, or clears the rating with `nil`.
+    public func updateEffort(of setID: UUID, to rpe: Double?) async {
+        guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
+        set.rpe = rpe
+        do {
+            try set.validate()
+        } catch {
+            failure = .invalidValue
+            return
+        }
+        await commit(set)
+    }
+
     /// Sets the note on a set; blank text removes it.
     public func updateNote(of setID: UUID, to text: String) async {
         guard var set = setList.sets.first(where: { $0.id == setID }) else { return }

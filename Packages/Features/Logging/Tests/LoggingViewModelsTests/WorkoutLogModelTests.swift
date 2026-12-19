@@ -149,4 +149,19 @@ struct WorkoutLogModelTests {
         #expect(model.failure == .invalidValue)
         #expect(model.workout?.note == "Felt strong")
     }
+
+    @Test("A set's effort is saved, cleared with nil, and refused outside 1 to 10")
+    func ratesEffort() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+
+        await model.updateEffort(of: set.id, to: 8.5)
+        #expect(model.setList.sets.first?.rpe == 8.5)
+        await model.updateEffort(of: set.id, to: 11)
+        #expect(model.failure == .invalidValue)
+        #expect(model.setList.sets.first?.rpe == 8.5)
+        await model.updateEffort(of: set.id, to: nil)
+        #expect(await fixture.stores.sets(inWorkout: try #require(model.workout?.id)).first?.rpe == nil)
+        #expect(WorkoutLogModel.effortRatings.first == 6 && WorkoutLogModel.effortRatings.last == 10)
+    }
 }

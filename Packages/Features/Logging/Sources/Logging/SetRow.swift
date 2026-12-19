@@ -87,6 +87,11 @@ struct SetRow: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.secondaryText)
                 recordBadge
+                if let rpe = loggedSet.rpe {
+                    Text("log.set.rpe \(rpe, format: .number)", bundle: .module)
+                        .font(.setHint)
+                        .foregroundStyle(Palette.secondaryText)
+                }
             }
             lastTimeHint
             if let note = loggedSet.note {
