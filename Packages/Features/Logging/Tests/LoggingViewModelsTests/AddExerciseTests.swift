@@ -34,6 +34,21 @@ struct AddExerciseTests {
         #expect(model.name(of: added.exerciseID) == (try squat()).name)
     }
 
+    @Test("An empty workout starts with no routine and no sets, and takes added exercises")
+    func startsEmptyWorkout() async throws {
+        let model = WorkoutLogModel(dependencies: fixture.dependencies)
+
+        await model.start(nil)
+        let workout = try #require(model.workout)
+        #expect(workout.routineID == nil && model.routine == nil && model.isActive)
+        #expect(model.setList.sets.isEmpty)
+
+        await model.addExercise(try squat())
+
+        #expect(model.setList.exercises.map(\.exerciseID) == [try squat().id])
+        #expect(await fixture.stores.unfinishedWorkout() == workout)
+    }
+
     @Test("Last session's working sets are prefilled")
     func prefillsLastSession() async throws {
         let squat = try squat()
