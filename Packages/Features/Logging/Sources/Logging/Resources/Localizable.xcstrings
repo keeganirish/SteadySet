@@ -299,6 +299,39 @@
         }
       }
     },
+    "log.harder.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every set reached the top of the rep range last time. Add a set or switch to a harder variation."
+          }
+        }
+      }
+    },
+    "log.harder.dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the current exercise"
+          }
+        }
+      }
+    },
+    "log.harder.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for a harder variation"
+          }
+        }
+      }
+    },
     "log.increase.detail %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
