@@ -3,9 +3,11 @@ import Domain
 import SwiftUI
 
 /// Offers more weight on a lift that reached the top of its rep range last time, with a
-/// choice of steps for gyms without the smallest plates.
+/// choice of steps for gyms without the smallest plates. With no weight to raise, suggests a
+/// harder variation or another set instead.
 struct IncreaseOfferRow: View {
-    let increase: WeightIncrease
+    /// The weight offer, or `nil` for an unweighted lift.
+    let increase: WeightIncrease?
     let unit: WeightUnit
     let onApply: (Weight) -> Void
     let onDismiss: () -> Void
@@ -13,16 +15,22 @@ struct IncreaseOfferRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             header
-            Text(
-                "log.increase.detail \(increase.current.value(in: unit), format: WeightText.format) \(symbol)",
-                bundle: .module
-            )
-            .font(.footnote)
-            .foregroundStyle(Palette.secondaryText)
-            HStack(spacing: Spacing.small) {
-                ForEach(increase.steps, id: \.self) { step in
-                    stepButton(step)
+            if let increase {
+                Text(
+                    "log.increase.detail \(increase.current.value(in: unit), format: WeightText.format) \(symbol)",
+                    bundle: .module
+                )
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+                HStack(spacing: Spacing.small) {
+                    ForEach(increase.steps, id: \.self) { step in
+                        stepButton(step, suggested: increase.suggested)
+                    }
                 }
+            } else {
+                Text("log.harder.detail", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondaryText)
             }
         }
         .padding(.vertical, Spacing.xSmall)
@@ -31,7 +39,7 @@ struct IncreaseOfferRow: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             Label {
-                Text("log.increase.title", bundle: .module)
+                Text(increase == nil ? "log.harder.title" : "log.increase.title", bundle: .module)
             } icon: {
                 Image(systemName: "arrow.up.circle.fill")
             }
@@ -55,12 +63,12 @@ struct IncreaseOfferRow: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Palette.secondaryText)
-        .accessibilityLabel(Text("log.increase.dismiss", bundle: .module))
+        .accessibilityLabel(Text(increase == nil ? "log.harder.dismiss" : "log.increase.dismiss", bundle: .module))
         .accessibilityIdentifier("log.increase.dismiss")
     }
 
-    @ViewBuilder private func stepButton(_ step: Weight) -> some View {
-        if step == increase.suggested {
+    @ViewBuilder private func stepButton(_ step: Weight, suggested: Weight) -> some View {
+        if step == suggested {
             Button {
                 onApply(step)
             } label: {
