@@ -4,13 +4,19 @@ import LoggingViewModels
 import SwiftUI
 
 /// The workout in progress: every set prefilled, one tap to check off, rest timer in reach.
-public struct WorkoutLogView: View {
+///
+/// Logging doesn't own an exercise picker, so the app supplies one for adding exercises.
+public struct WorkoutLogView<Picker: View>: View {
     @Bindable private var model: WorkoutLogModel
     @State private var isFinishing = false
+    @State private var isAddingExercise = false
+    private let exercisePicker: (@escaping (Exercise) -> Void) -> Picker
 
-    /// A screen for `model`'s workout in progress.
-    public init(model: WorkoutLogModel) {
+    /// A screen for `model`'s workout in progress; `exercisePicker` builds the sheet that adds
+    /// an exercise, given what to do with the one picked.
+    public init(model: WorkoutLogModel, exercisePicker: @escaping (@escaping (Exercise) -> Void) -> Picker) {
         self.model = model
+        self.exercisePicker = exercisePicker
     }
 
     /// Sets by exercise, the rest bar while resting, and Finish.
@@ -23,11 +29,26 @@ public struct WorkoutLogView: View {
                 .animation(Motion.smooth, value: model.rest.endsAt)
                 .sensoryFeedback(.success, trigger: model.rest.finishedCount)
                 .finishDialog(isPresented: $isFinishing, model: model)
+                .sheet(isPresented: $isAddingExercise) {
+                    exercisePicker { exercise in Task { await model.addExercise(exercise) } }
+                }
                 .failureAlert($model.failure)
         }
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Button {
+                isAddingExercise = true
+            } label: {
+                Label {
+                    Text("log.addExercise", bundle: .module)
+                } icon: {
+                    Image(systemName: "plus")
+                }
+            }
+            .accessibilityIdentifier("log.addExercise")
+        }
         ToolbarItem(placement: .principal) {
             if let startedAt = model.workout?.startedAt {
                 Text(startedAt, style: .timer)

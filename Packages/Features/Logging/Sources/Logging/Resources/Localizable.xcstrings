@@ -134,6 +134,17 @@
         }
       }
     },
+    "log.addExercise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Exercise"
+          }
+        }
+      }
+    },
     "log.elapsed" : {
       "extractionState" : "manual",
       "localizations" : {

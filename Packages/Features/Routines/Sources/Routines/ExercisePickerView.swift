@@ -5,14 +5,21 @@ import SwiftUI
 
 /// Picks an exercise by searching, browsing by muscle or filtering by equipment, or creates one.
 /// The person's own exercises can be edited by swiping.
-struct ExercisePickerView: View {
-    @Bindable var model: ExercisePickerModel
-    let onPick: (Exercise) -> Void
+public struct ExercisePickerView: View {
+    @Bindable private var model: ExercisePickerModel
+    private let onPick: (Exercise) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var isCreating = false
     @State private var editing: Exercise?
 
-    var body: some View {
+    /// A picker driven by `model` that passes the chosen exercise to `onPick` and closes.
+    public init(model: ExercisePickerModel, onPick: @escaping (Exercise) -> Void) {
+        self.model = model
+        self.onPick = onPick
+    }
+
+    /// The searchable list with its equipment filter and new exercise button.
+    public var body: some View {
         NavigationStack {
             list
                 .searchable(text: $model.query, prompt: Text("exercisePicker.search", bundle: .module))
