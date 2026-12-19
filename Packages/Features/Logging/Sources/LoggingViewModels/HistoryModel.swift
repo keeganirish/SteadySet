@@ -81,13 +81,14 @@ public final class HistoryModel {
         WorkoutLogModel(dependencies: dependencies)
     }
 
-    /// Soft-deletes a workout; undo brings it back with its sets.
+    /// Soft-deletes a workout and its Apple Health copy; undo brings both back.
     public func remove(_ workout: Workout) async {
         var removed = workout
         removed.deletedAt = dependencies.now()
         guard await save(&removed) else { return }
         entries.removeAll { $0.id == workout.id }
         recentlyDeleted = removed
+        await dependencies.health?.remove(removed)
     }
 
     /// Brings back the workout deleted last.
@@ -96,6 +97,7 @@ public final class HistoryModel {
         restored.deletedAt = nil
         guard await save(&restored) else { return }
         recentlyDeleted = nil
+        await dependencies.health?.record(restored)
         await load()
     }
 

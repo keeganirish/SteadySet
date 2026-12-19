@@ -5,6 +5,8 @@ import Foundation
 public actor RecordingHealth: HealthRecorder {
     /// Workouts saved while saving was on, in order.
     public private(set) var recorded: [Workout] = []
+    /// Workouts whose copies were deleted while saving was on, in order.
+    public private(set) var removed: [Workout] = []
     private var enabled: Bool
     private let allowsAccess: Bool
 
@@ -29,5 +31,11 @@ public actor RecordingHealth: HealthRecorder {
     public func record(_ workout: Workout) {
         guard enabled, workout.endedAt != nil, workout.deletedAt == nil else { return }
         recorded.append(workout)
+    }
+
+    /// Keeps workouts whose copies were deleted while saving is on.
+    public func remove(_ workout: Workout) {
+        guard enabled else { return }
+        removed.append(workout)
     }
 }
