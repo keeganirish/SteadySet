@@ -5,7 +5,7 @@ import Foundation
 ///
 /// It keeps the contract every real store guarantees: validate before saving, skip stale
 /// revisions, and hide soft-deleted records. Call ``setFailsWrites(_:)`` to exercise error paths.
-public actor InMemoryStores: ExerciseStore, ProfileStore, RoutineStore, WorkoutStore {
+public actor InMemoryStores: DataEraser, ExerciseStore, ProfileStore, RoutineStore, WorkoutStore {
     /// Thrown by every write while ``failsWrites`` is on.
     public struct WriteFailure: Error {}
 
@@ -23,6 +23,16 @@ public actor InMemoryStores: ExerciseStore, ProfileStore, RoutineStore, WorkoutS
     /// Turns write failures on or off.
     public func setFailsWrites(_ fails: Bool) {
         failsWrites = fails
+    }
+
+    /// Empties every collection.
+    public func eraseAll() throws {
+        if failsWrites { throw WriteFailure() }
+        storedExercises = [:]
+        storedProfiles = [:]
+        storedRoutines = [:]
+        storedWorkouts = [:]
+        storedSets = [:]
     }
 
     /// Live exercises, in no particular order.
