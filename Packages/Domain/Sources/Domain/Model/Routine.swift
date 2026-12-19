@@ -92,7 +92,7 @@ extension Routine: Validatable {
 }
 
 extension RoutineExercise {
-    /// Rest when neither the routine nor the exercise sets one.
+    /// Rest when neither the routine, the exercise nor the person sets one.
     public static let fallbackRest = Duration.seconds(fallbackRestSeconds)
     /// Working sets a routine can plan, for steppers to match validation.
     public static let targetSetsRange = Limits.targetSets
@@ -107,9 +107,10 @@ extension RoutineExercise {
     private static let fallbackRestSeconds: Int64 = 90
     private static let restAdjustmentSeconds: Int64 = 15
 
-    /// The rest after a set: this entry's override, else the exercise's default, else ``fallbackRest``.
-    public func rest(for exercise: Exercise?) -> Duration {
-        rest ?? exercise?.defaultRest ?? Self.fallbackRest
+    /// The rest after a set: this entry's override, else the exercise's default, else the
+    /// person's default `fallback`.
+    public func rest(for exercise: Exercise?, default fallback: Duration) -> Duration {
+        rest ?? exercise?.defaultRest ?? fallback
     }
 }
 
