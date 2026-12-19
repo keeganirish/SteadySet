@@ -35,7 +35,8 @@ public final class ExercisePickerModel: Identifiable {
     /// Matching exercises grouped by muscle, in body order; empty groups are left out.
     public var sections: [ExerciseSection] {
         let matching = catalog.all.filter { exercise in
-            (equipment.map { exercise.equipment == $0 } ?? true)
+            exercise.deletedAt == nil
+                && (equipment.map { exercise.equipment == $0 } ?? true)
                 && (query.isEmpty || exercise.name.localizedStandardContains(query))
         }
         let byMuscle = Dictionary(grouping: matching, by: \.muscleGroup)
@@ -84,6 +85,27 @@ public final class ExercisePickerModel: Identifiable {
         changed.equipment = equipment
         changed.revision = await dependencies.revisions.next()
         return await save(changed)
+    }
+
+    /// Deletes one of the person's exercises: it leaves the picker and every routine, while past
+    /// workouts and records keep showing it by name. Returns whether every change was saved.
+    @discardableResult
+    public func remove(_ exercise: Exercise) async -> Bool {
+        do {
+            for var routine in try await dependencies.routines.routines()
+            where routine.exercises.contains(where: { $0.exerciseID == exercise.id }) {
+                routine.exercises.removeAll { $0.exerciseID == exercise.id }
+                routine.revision = await dependencies.revisions.next()
+                try await dependencies.routines.save(routine)
+            }
+        } catch {
+            failure = .saveFailed
+            return false
+        }
+        var deleted = exercise
+        deleted.deletedAt = dependencies.now()
+        deleted.revision = await dependencies.revisions.next()
+        return await save(deleted) != nil
     }
 
     private func save(_ exercise: Exercise) async -> Exercise? {
