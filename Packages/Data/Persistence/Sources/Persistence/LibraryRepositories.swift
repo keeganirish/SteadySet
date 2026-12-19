@@ -44,9 +44,9 @@ public actor RoutineRepository: RoutineStore {
 
 /// The SwiftData-backed ``BodyMetricStore``.
 @ModelActor
-actor BodyMetricRepository: BodyMetricStore {
+public actor BodyMetricRepository: BodyMetricStore {
     /// Live body weight entries, newest first.
-    func bodyWeights() throws(PersistenceError) -> [BodyMetric] {
+    public func bodyWeights() throws(PersistenceError) -> [BodyMetric] {
         let bodyWeight = BodyMetricEntity.bodyWeightKind
         let descriptor = FetchDescriptor<BodyMetricEntity>(
             predicate: #Predicate { $0.deletedAt == nil && $0.kind == bodyWeight },
@@ -58,7 +58,7 @@ actor BodyMetricRepository: BodyMetricStore {
     }
 
     /// Validates and saves; a stale revision is skipped.
-    func save(_ metric: BodyMetric) throws(PersistenceError) {
+    public func save(_ metric: BodyMetric) throws(PersistenceError) {
         try modelContext.atomically { () throws(PersistenceError) in
             try modelContext.stage(metric, as: BodyMetricEntity.self)
         }

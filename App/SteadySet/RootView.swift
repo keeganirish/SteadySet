@@ -15,6 +15,7 @@ import SwiftUI
 /// Summary, Routines, History and Settings as tabs, with the workout in progress covering them.
 struct RootView: View {
     @State private var summary: DashboardModel
+    @State private var bodyWeight: BodyWeightModel
     @State private var routines: RoutineListModel
     @State private var history: HistoryModel
     @State private var settings: SettingsModel
@@ -27,6 +28,7 @@ struct RootView: View {
 
     init(dependencies: AppDependencies, log: WorkoutLogModel, onErase: @escaping () -> Void) {
         _summary = State(initialValue: DashboardModel(dependencies: dependencies.dashboard))
+        _bodyWeight = State(initialValue: BodyWeightModel(dependencies: dependencies.bodyWeight))
         _routines = State(initialValue: RoutineListModel(dependencies: dependencies.routines))
         _history = State(initialValue: HistoryModel(dependencies: dependencies.logging))
         _settings = State(initialValue: SettingsModel(dependencies: dependencies.settings))
@@ -37,7 +39,7 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            DashboardView(model: summary) { start($0) }
+            DashboardView(model: summary, bodyWeight: bodyWeight) { start($0) }
                 .tab("tab.summary", icon: "circle.circle")
             RoutineListView(model: routines, onStart: start)
                 .tab("tab.routines", icon: "dumbbell")
@@ -102,6 +104,7 @@ struct RootView: View {
     private func reloadAll(after moment: String) async {
         await settings.load()
         await summary.load()
+        await bodyWeight.load()
         await routines.load()
         await history.load()
         await dependencies.widgets.publish()
