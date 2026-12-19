@@ -31,6 +31,24 @@ struct FinishWorkoutTests {
         #expect(await fixture.health.recorded.map(\.id) == [workoutID])
     }
 
+    @Test("Finishing shows a recap of the checked-off sets until it's closed")
+    func finishShowsRecap() async throws {
+        let model = try await loggedOneOfTwoSets()
+        let workoutID = try #require(model.workout?.id)
+
+        await model.finish(updatingRoutine: false)
+
+        let recap = try #require(model.recap)
+        let done = await fixture.stores.sets(inWorkout: workoutID)
+        #expect(recap.id == workoutID)
+        #expect(recap.routineName == "Push")
+        #expect(recap.sets == 1)
+        #expect(recap.volumeInGrams == done.map(\.volumeInGrams).reduce(0, +))
+        #expect(recap.volume == recap.unit.amount(ofGrams: recap.volumeInGrams))
+        #expect(recap.records == 0)
+        #expect(recap.duration == .zero)
+    }
+
     @Test("Save and update routine sets its targets to what was done and keeps the rep range")
     func finishUpdatesRoutine() async throws {
         let model = try await loggedOneOfTwoSets()

@@ -27,6 +27,8 @@ public final class WorkoutLogModel: Identifiable {
     public internal(set) var harderVariations: Set<UUID> = []
     /// The rest timer between sets.
     public let rest: RestTimerModel
+    /// The workout just finished, until the person closes its recap.
+    public var recap: WorkoutRecap?
     /// The last error, until the screen shows it and clears it.
     public var failure: LoggingFailure?
 
