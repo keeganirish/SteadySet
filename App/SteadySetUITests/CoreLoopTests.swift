@@ -49,6 +49,30 @@ final class CoreLoopTests: XCTestCase {
     }
 
     @MainActor
+    func test_emptyWorkout_addExercise_showsItsSets() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+        skipSetup(in: app)
+
+        app.tabBars.buttons["Routines"].tap()
+        let startEmpty = app.buttons["routines.startEmpty"]
+        XCTAssertTrue(startEmpty.waitForExistence(timeout: timeout))
+        startEmpty.tap()
+
+        let addExercise = app.buttons["log.addExercise"]
+        XCTAssertTrue(addExercise.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Empty workout")
+        addExercise.tap()
+        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
+        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
+        exercise.tap()
+
+        XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Empty workout – exercise added")
+    }
+
+    @MainActor
     private func createRoutine(named name: String, in app: XCUIApplication) {
         let newRoutine = app.buttons["routines.new"].firstMatch
         XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
