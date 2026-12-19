@@ -15,6 +15,8 @@ public final class SettingsModel {
     public private(set) var unit = Preferences.standard.unit
     /// Rest between sets where the routine and exercise set none.
     public private(set) var rest = Preferences.standard.rest
+    /// The setup answers, or `nil` if setup was skipped.
+    public private(set) var training: TrainingProfile?
     /// Set once everything is erased, so the app can start over.
     public private(set) var isErased = false
     /// The last error, until the screen shows it and clears it.
@@ -82,6 +84,7 @@ public final class SettingsModel {
     }
 
     private func show(_ preferences: Preferences) {
+        training = profile?.training
         unit = preferences.unit
         rest = preferences.rest
     }
