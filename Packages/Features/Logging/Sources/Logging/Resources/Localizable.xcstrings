@@ -156,6 +156,28 @@
         }
       }
     },
+    "log.effort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort (RPE)"
+          }
+        }
+      }
+    },
+    "log.effort.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Rated"
+          }
+        }
+      }
+    },
     "log.elapsed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -548,6 +570,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reps"
+          }
+        }
+      }
+    },
+    "log.set.rpe %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE %@"
           }
         }
       }
