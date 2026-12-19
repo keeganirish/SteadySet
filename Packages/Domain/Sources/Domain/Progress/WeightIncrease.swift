@@ -43,6 +43,21 @@ extension RoutineExercise {
     }
 }
 
+extension RoutineExercise {
+    /// Whether to suggest a harder variation or another set: every working set last session was
+    /// unweighted and reached the top of the rep range, so adding weight isn't the next step.
+    public func outgrewBodyweight(after lastSession: [WorkoutSet]) -> Bool {
+        let working = lastSession.filter { $0.kind == .working && $0.completedAt != nil && $0.deletedAt == nil }
+        guard !working.isEmpty, working.allSatisfy({ $0.weight == .zero }) else { return false }
+        var measured = self
+        measured.targetWeight = .zero
+        // Only whether the range was topped matters, so the rule never moves a weight.
+        let rule = ProgressionRule(increaseAfter: 1, increment: .zero, deloadAfter: 1, deloadPercent: 0)
+        guard case .increase = rule.suggestion(for: measured, sessions: [working]) else { return false }
+        return true
+    }
+}
+
 /// Round-number weight steps in each unit.
 enum WeightStep {
     private static let smallPounds = 2.5
