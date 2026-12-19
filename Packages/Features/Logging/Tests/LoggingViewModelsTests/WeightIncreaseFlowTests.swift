@@ -8,13 +8,13 @@ import Testing
 struct WeightIncreaseFlowTests {
     private let fixture = LoggingFixture()
 
-    /// Finishes two sets of eight at 135 lb, the top of the fixture's range, and starts again.
-    private func secondSession() async throws -> WorkoutLogModel {
+    /// Finishes two sets of eight at `pounds`, the top of the fixture's range, and starts again.
+    private func secondSession(pounds: Double = 135) async throws -> WorkoutLogModel {
         let first = WorkoutLogModel(dependencies: fixture.dependencies)
         await first.start(try await fixture.routine(sets: 2))
         for set in first.setList.sets {
             await first.updateReps(of: set.id, to: 8)
-            await first.updateWeight(of: set.id, to: 135)
+            await first.updateWeight(of: set.id, to: pounds)
             await first.toggleCompletion(of: set.id)
         }
         await first.finish(updatingRoutine: false)
@@ -58,5 +58,16 @@ struct WeightIncreaseFlowTests {
         #expect(model.increases[bench] == nil)
         #expect(model.setList.sets.map(\.weight) == [kept, kept])
         #expect(await fixture.stores.routines().first?.exercises.first?.targetWeight == nil)
+    }
+
+    @Test("Unweighted sets at the top of the range suggest a harder variation until dismissed")
+    func suggestsHarderVariation() async throws {
+        let model = try await secondSession(pounds: 0)
+        let bench = try fixture.bench.id
+
+        #expect(model.harderVariations.contains(bench))
+        #expect(model.increases[bench] == nil)
+        model.dismissHarderVariation(for: bench)
+        #expect(!model.harderVariations.contains(bench))
     }
 }
