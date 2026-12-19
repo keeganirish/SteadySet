@@ -1,3 +1,4 @@
+import Backup
 import DashboardViewModels
 import Domain
 import Foundation
@@ -23,7 +24,7 @@ struct AppDependencies {
     let routineStore: any RoutineStore
     let preferences: ProfilePreferences
 
-    private static let now: @Sendable () -> Date = { Date() }
+    nonisolated static let now: @Sendable () -> Date = { Date() }
     private static let makeID: @Sendable () -> UUID = { UUID() }
 
     /// Opens the store and wires every feature to it.
@@ -128,8 +129,8 @@ extension OnboardingDependencies {
 }
 
 extension SettingsDependencies {
-    /// Settings saves to the profile, applies changes to every feature at once, and erases the
-    /// whole store.
+    /// Settings saves to the profile, applies changes to every feature at once, and backs up or
+    /// erases the whole store.
     static func live(
         container: ModelContainer,
         preferences: ProfilePreferences,
@@ -137,7 +138,19 @@ extension SettingsDependencies {
         makeID: @escaping @Sendable () -> UUID
     ) -> Self {
         Self(
-            stores: (profiles: preferences.profiles, eraser: StoreEraser(modelContainer: container)),
+            stores: SettingsStores(
+                profiles: preferences.profiles,
+                eraser: StoreEraser(modelContainer: container),
+                exporter: BackupExporter(
+                    stores: BackupStores(
+                        profiles: preferences.profiles,
+                        exercises: ExerciseRepository(modelContainer: container),
+                        routines: RoutineRepository(modelContainer: container),
+                        workouts: WorkoutRepository(modelContainer: container)
+                    ),
+                    now: AppDependencies.now
+                )
+            ),
             revisions: revisions,
             makeID: makeID,
             didSave: { preferences.update(from: $0) }
