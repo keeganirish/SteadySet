@@ -45,6 +45,43 @@ extension WorkoutLogModel {
         await commit(changed, reverting: previous)
     }
 
+    /// Sets the note on a set; blank text removes it.
+    public func updateNote(of setID: UUID, to text: String) async {
+        guard var set = setList.sets.first(where: { $0.id == setID }) else { return }
+        set.note = Self.note(from: text)
+        do {
+            try set.validate()
+        } catch {
+            failure = .invalidValue
+            return
+        }
+        await commit(set)
+    }
+
+    /// Sets the workout's note; blank text removes it.
+    public func updateWorkoutNote(to text: String) async {
+        guard var updated = workout, updated.note != Self.note(from: text) else { return }
+        updated.note = Self.note(from: text)
+        do {
+            try updated.validate()
+        } catch {
+            failure = .invalidValue
+            return
+        }
+        updated.revision = await dependencies.revisions.next()
+        do {
+            try await dependencies.workouts.save(updated, sets: [])
+            workout = updated
+        } catch {
+            failure = .saveFailed
+        }
+    }
+
+    private static func note(from text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     /// Warm-ups that ramp to the first working set of `exerciseID`. Empty once the exercise has
     /// warm-ups or a checked-off set, or when its weight is too light to need any.
     public func warmUps(for exerciseID: UUID) -> [WarmUpSet] {
