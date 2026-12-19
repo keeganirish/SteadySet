@@ -1,0 +1,106 @@
+import Domain
+import DomainTestDoubles
+import Foundation
+import Testing
+
+@testable import Backup
+
+struct BackupImporterTests {
+    // Saturday 19 Dec 2026, 09:30 UTC.
+    private static let now = Date(timeIntervalSince1970: 1_797_672_600)
+    private static let older = "000000000000001-000000000-00000000-0000-0000-0000-000000000001"
+    private static let newer = "000000000000002-000000000-00000000-0000-0000-0000-000000000001"
+    private let ids = SequentialIDs()
+
+    private func backup(of stores: InMemoryStores) async throws -> Data {
+        try await BackupExporter(stores: Self.stores(stores), now: { Self.now }).exportAll()
+    }
+
+    private func restore(_ data: Data, into stores: InMemoryStores) async throws(DataImportError) {
+        try await BackupImporter(stores: Self.stores(stores)).importAll(from: data)
+    }
+
+    private static func stores(_ stores: InMemoryStores) -> BackupStores {
+        BackupStores(profiles: stores, exercises: stores, routines: stores, workouts: stores)
+    }
+
+    private func routine(named name: String, id: UUID, revision: String) throws -> Routine {
+        Routine(id: id, name: name, exercises: [], revision: try #require(HybridTimestamp(encoded: revision)))
+    }
+
+    private func profile(_ unit: WeightUnit, revision: String) throws -> UserProfile {
+        UserProfile(id: ids.make(), weightUnit: unit, revision: try #require(HybridTimestamp(encoded: revision)))
+    }
+
+    @Test("A backup restores into an empty install, leaving out a workout still in progress")
+    func roundTrip() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.older))
+        let source = InMemoryStores()
+        let finished = Workout(id: ids.make(), startedAt: Self.now, endedAt: Self.now, revision: revision)
+        let set = WorkoutSet(
+            id: ids.make(),
+            workoutID: finished.id,
+            exerciseID: ids.make(),
+            position: 0,
+            reps: 5,
+            weight: try #require(Weight(grams: 100_000)),
+            revision: revision
+        )
+        try await source.save(finished, sets: [set])
+        try await source.save(Workout(id: ids.make(), startedAt: Self.now, revision: revision), sets: [])
+        try await source.save(try routine(named: "Pull", id: ids.make(), revision: Self.older))
+        try await source.save(try profile(.kilograms, revision: Self.older))
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.finishedWorkouts() == [finished])
+        #expect(await target.unfinishedWorkout() == nil)
+        #expect(await target.sets(inWorkout: finished.id) == [set])
+        #expect(await target.routines() == source.routines())
+        #expect(await target.profile() == source.profile())
+    }
+
+    @Test("A newer stored edit survives restoring an older backup")
+    func keepsNewerEdits() async throws {
+        let id = ids.make()
+        let source = InMemoryStores()
+        try await source.save(try routine(named: "Push", id: id, revision: Self.older))
+        let target = InMemoryStores()
+        try await target.save(try routine(named: "Push Day", id: id, revision: Self.newer))
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines().map(\.name) == ["Push Day"])
+    }
+
+    @Test("Newer backed-up settings apply to this install's profile instead of adding one")
+    func adoptsProfile() async throws {
+        let source = InMemoryStores()
+        try await source.save(try profile(.kilograms, revision: Self.newer))
+        let target = InMemoryStores()
+        let current = try profile(.pounds, revision: Self.older)
+        try await target.save(current)
+
+        try await restore(try await backup(of: source), into: target)
+
+        let restored = try #require(await target.profile())
+        #expect(restored.id == current.id)
+        #expect(restored.weightUnit == .kilograms)
+    }
+
+    @Test("A damaged file, a newer format or an invalid record saves nothing")
+    func rejectsBadFiles() async throws {
+        let source = InMemoryStores()
+        try await source.save(try routine(named: "Legs", id: ids.make(), revision: Self.older))
+        let text = try #require(String(data: try await backup(of: source), encoding: .utf8))
+        let target = InMemoryStores()
+
+        await #expect(throws: DataImportError.unreadable) { try await restore(Data("{}".utf8), into: target) }
+        let newer = text.replacingOccurrences(of: "\"version\" : 1", with: "\"version\" : 2")
+        await #expect(throws: DataImportError.newerVersion) { try await restore(Data(newer.utf8), into: target) }
+        let blank = text.replacingOccurrences(of: "\"name\" : \"Legs\"", with: "\"name\" : \"\"")
+        await #expect(throws: DataImportError.unreadable) { try await restore(Data(blank.utf8), into: target) }
+        #expect(await target.routines().isEmpty)
+    }
+}
