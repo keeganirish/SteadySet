@@ -39,6 +39,7 @@ extension WorkoutLogModel {
         if let known = lastSessions[exerciseID] { return known }
         let history = try await dependencies.workouts.sets(ofExercise: exerciseID)
         let finished = try await dependencies.workouts.finishedWorkouts()
+        earlierSets[exerciseID] = history
         return LastSession.sets(of: exerciseID, in: history, finished: finished)
     }
 

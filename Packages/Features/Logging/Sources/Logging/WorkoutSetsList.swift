@@ -53,6 +53,7 @@ struct WorkoutSetsList: View {
             loggedSet: set,
             unit: model.unit(of: set.exerciseID),
             lastTime: isLive ? model.lastTime(for: set) : nil,
+            isRecord: model.isRecord(set),
             focus: $focus,
             onWeight: { value in Task { await model.updateWeight(of: set.id, to: value) } },
             onReps: { reps in Task { await model.updateReps(of: set.id, to: reps) } },
