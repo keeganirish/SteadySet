@@ -49,6 +49,7 @@ struct ExerciseSessionTests {
         #expect(latest.topWeight == Weight(110, .kilograms))
         #expect(latest.reps == 11)
         #expect(latest.volumeInGrams == 110_000 * 3 + 90_000 * 8)
+        #expect(latest.volume(in: .kilograms) == 110 * 3 + 90 * 8)
         #expect(latest.estimatedOneRepMax == Weight(grams: 121_000))
     }
 
