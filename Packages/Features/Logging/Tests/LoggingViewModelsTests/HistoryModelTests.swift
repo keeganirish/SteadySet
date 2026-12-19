@@ -48,6 +48,21 @@ struct HistoryModelTests {
         #expect(!history.isEmpty)
     }
 
+    @Test("Picking a calendar day narrows the list to workouts started that day")
+    func filtersBySelectedDay() async throws {
+        let workout = try await logWorkout(try await fixture.routine(sets: 1))
+        let history = HistoryModel(dependencies: fixture.dependencies)
+        await history.load()
+        let hour: TimeInterval = 3_600
+
+        history.selectedDay = DateInterval(start: workout.startedAt.addingTimeInterval(-hour), duration: hour * 2)
+        #expect(history.results.map(\.id) == [workout.id])
+        history.selectedDay = DateInterval(start: workout.startedAt.addingTimeInterval(hour), duration: hour)
+        #expect(history.results.isEmpty)
+        #expect(history.workoutDates == [workout.startedAt])
+        #expect(history.now == LoggingFixture.now)
+    }
+
     @Test("Deleting hides a workout and its Health copy; undo restores both")
     func removeAndUndo() async throws {
         let workout = try await logWorkout(try await fixture.routine(sets: 1))

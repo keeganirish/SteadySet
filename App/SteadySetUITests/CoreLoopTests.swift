@@ -53,6 +53,11 @@ final class CoreLoopTests: XCTestCase {
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
+        let calendarToggle = app.buttons["history.calendar.toggle"]
+        calendarToggle.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["history.calendar"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "8b History calendar")
+        calendarToggle.tap()
         openProgressChart(in: app)
         startAgain(in: app)
     }
