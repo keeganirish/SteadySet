@@ -95,7 +95,7 @@ public final class RoutineEditorModel: Identifiable {
 
     /// The unit `entry`'s starting weight is typed in.
     public func unit(of entry: RoutineExercise) -> WeightUnit {
-        catalog[entry.exerciseID]?.weightUnit ?? dependencies.unit
+        catalog[entry.exerciseID]?.weightUnit ?? dependencies.unit()
     }
 
     /// Sets the weight an entry starts from, typed in its unit, or clears it with `nil` for
