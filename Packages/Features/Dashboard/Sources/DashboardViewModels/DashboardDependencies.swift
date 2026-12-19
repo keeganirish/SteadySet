@@ -16,22 +16,37 @@ public struct DashboardDependencies: Sendable {
         }
     }
 
+    /// The stores the summary reads.
+    public struct Stores: Sendable {
+        let workouts: any WorkoutStore
+        let routines: any RoutineStore
+        let exercises: any ExerciseStore
+
+        /// Collects the stores.
+        public init(workouts: any WorkoutStore, routines: any RoutineStore, exercises: any ExerciseStore) {
+            self.workouts = workouts
+            self.routines = routines
+            self.exercises = exercises
+        }
+    }
+
     let workouts: any WorkoutStore
     let routines: any RoutineStore
+    let exercises: any ExerciseStore
     let dismissedMissedDay: DismissedMissedDay
     let calendar: Calendar
     let now: @Sendable () -> Date
 
     /// Collects the dependencies.
     public init(
-        workouts: any WorkoutStore,
-        routines: any RoutineStore,
+        stores: Stores,
         dismissedMissedDay: DismissedMissedDay,
         calendar: Calendar,
         now: @escaping @Sendable () -> Date
     ) {
-        self.workouts = workouts
-        self.routines = routines
+        workouts = stores.workouts
+        routines = stores.routines
+        exercises = stores.exercises
         self.dismissedMissedDay = dismissedMissedDay
         self.calendar = calendar
         self.now = now
@@ -40,6 +55,6 @@ public struct DashboardDependencies: Sendable {
 
 /// What went wrong, for the screen to explain.
 public enum DashboardFailure: Error, Equatable, Sendable {
-    /// Workouts or routines couldn't be read.
+    /// Workouts, routines or exercises couldn't be read.
     case loadFailed
 }

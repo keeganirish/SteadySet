@@ -9,6 +9,7 @@ struct DashboardFixture {
     // Wednesday 16 Dec 2026, 12:00 UTC.
     private static let nowSeconds: TimeInterval = 1_797_422_400
     private static let monday = 2
+    private static let reps = 5
     static let now = Date(timeIntervalSince1970: nowSeconds)
 
     let stores = InMemoryStores()
@@ -28,16 +29,21 @@ struct DashboardFixture {
     var dependencies: DashboardDependencies {
         let dismissed = dismissed
         return DashboardDependencies(
-            workouts: stores,
-            routines: stores,
+            stores: .init(workouts: stores, routines: stores, exercises: stores),
             dismissedMissedDay: .init(read: { dismissed.day }, write: { dismissed.day = $0 }),
             calendar: calendar,
             now: { Self.now }
         )
     }
 
-    /// Saves a workout of `routine` that finished `daysAgo` days before now.
-    func finishWorkout(daysAgo: Int, routine: Routine? = nil) async throws {
+    /// Saves a workout of `routine` that finished `daysAgo` days before now, with `sets`
+    /// checked-off sets of `exercise`.
+    func finishWorkout(
+        daysAgo: Int,
+        routine: Routine? = nil,
+        sets: Int = 0,
+        of exercise: Exercise? = nil
+    ) async throws {
         let ended = try calendar.date(byAdding: .day, value: -daysAgo, to: Self.now).orThrow()
         let workout = Workout(
             id: ids.make(),
@@ -46,7 +52,27 @@ struct DashboardFixture {
             endedAt: ended,
             revision: await revisions.next()
         )
-        try await stores.save(workout, sets: [])
+        var logged: [WorkoutSet] = []
+        if let exercise {
+            try await stores.save(exercise)
+            for position in 0..<sets {
+                logged.append(try await set(of: exercise, at: position, in: workout))
+            }
+        }
+        try await stores.save(workout, sets: logged)
+    }
+
+    private func set(of exercise: Exercise, at position: Int, in workout: Workout) async throws -> WorkoutSet {
+        WorkoutSet(
+            id: ids.make(),
+            workoutID: workout.id,
+            exerciseID: exercise.id,
+            position: position,
+            reps: Self.reps,
+            weight: .zero,
+            completedAt: workout.startedAt,
+            revision: await revisions.next()
+        )
     }
 
     /// Saves a routine with no exercises, scheduled on `weekdays`.
