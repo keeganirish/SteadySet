@@ -27,7 +27,8 @@ public final class ExercisePickerModel: Identifiable {
     private var catalog = ExerciseCatalog([])
     private let dependencies: RoutinesDependencies
 
-    init(dependencies: RoutinesDependencies) {
+    /// A picker over the exercises in `dependencies`' store.
+    public init(dependencies: RoutinesDependencies) {
         self.dependencies = dependencies
     }
 

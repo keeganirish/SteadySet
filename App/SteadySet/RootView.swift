@@ -52,7 +52,9 @@ struct RootView: View {
         }
         .tint(Palette.accent)
         .fullScreenCover(isPresented: .constant(log.isActive)) {
-            WorkoutLogView(model: log)
+            WorkoutLogView(model: log) { onPick in
+                LogExercisePicker(dependencies: dependencies.routines, onPick: onPick)
+            }
         }
         .task {
             await log.restore()
@@ -121,5 +123,20 @@ extension View {
                 Image(systemName: icon)
             }
         }
+    }
+}
+
+/// The Routines exercise picker, kept for the life of the sheet so search text survives redraws.
+private struct LogExercisePicker: View {
+    @State private var model: ExercisePickerModel
+    let onPick: (Exercise) -> Void
+
+    init(dependencies: RoutinesDependencies, onPick: @escaping (Exercise) -> Void) {
+        _model = State(initialValue: ExercisePickerModel(dependencies: dependencies))
+        self.onPick = onPick
+    }
+
+    var body: some View {
+        ExercisePickerView(model: model, onPick: onPick)
     }
 }
