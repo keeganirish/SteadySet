@@ -33,7 +33,10 @@ Foundation, and is a local path rather than third-party code.
 
 ## Consequences
 
-Restore can validate a whole file before writing anything. Soft-deleted records are not in the
+Restore validates the whole file before writing anything, and merges: records already stored
+with a newer revision are kept, and the file's settings apply to this install's profile. A
+workout still in progress in the file is exported but not restored, since it would sit beside
+the current one. Soft-deleted records are not in the
 file, so restoring an old backup brings back nothing the person deleted since, as long as the
 deletion is still stored. The file is unencrypted; it goes wherever the person saves it, so
 Settings says so before exporting.
