@@ -34,6 +34,20 @@ struct RoutineUpdateTests {
         #expect(updated.revision == (try SessionFixture.later()))
     }
 
+    @Test("An exercise planned twice keeps both set counts, so they don't grow with every workout")
+    mutating func keepsCountsOfRepeatedExercise() throws {
+        var original = try routine()
+        original.exercises.append(
+            RoutineExercise(id: Fixture.id(32), exerciseID: SessionFixture.bench, targetSets: 2, repRange: 10...12)
+        )
+        let sets = try (0..<5).map { try fixture.set(SessionFixture.bench, position: $0, pounds: 155) }
+
+        let updated = original.updated(toMatch: sets, revision: try SessionFixture.later()) { fixture.makeID() }
+
+        #expect(updated.exercises.map(\.targetSets) == [3, 2])
+        #expect(updated.exercises.map(\.targetWeight) == [sets[0].weight, sets[0].weight])
+    }
+
     @Test("Skipped exercises keep their targets and added ones are appended")
     mutating func keepsSkippedAppendsAdded() throws {
         let original = try routine()
