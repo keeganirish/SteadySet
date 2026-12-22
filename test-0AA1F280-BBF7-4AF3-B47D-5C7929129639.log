@@ -1,0 +1,679 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme SteadySet -destination id=0AA1F280-BBF7-4AF3-B47D-5C7929129639 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+
+2026-12-22 18:16:01.599565+0000 SteadySetUITests-Runner[23545:73398] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 18:16:27.769.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 18:16:27.770.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 18:16:27.771.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' started.
+    t =     0.00s Start Test at 2026-12-22 18:16:27.776
+    t =     2.05s Set Up
+    t =     2.07s Open com.keeganirish.steadyset
+    t =     2.07s     Launch com.keeganirish.steadyset
+2026-12-22 18:16:37.777 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:16:37.777 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.07s         Setting up automation session
+    t =    35.31s         Wait for com.keeganirish.steadyset to idle
+    t =    38.13s Waiting 15.0s for "dashboard.next.start" Button to exist
+    t =    39.15s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    39.15s         Checking existence of `"dashboard.next.start" Button`
+    t =    42.78s         Capturing element debug description
+    t =    43.22s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    43.23s         Checking existence of `"dashboard.next.start" Button`
+    t =    49.70s Tap "Routines" Button
+    t =    49.70s     Wait for com.keeganirish.steadyset to idle
+    t =    49.71s     Find the "Routines" Button
+    t =    50.91s     Check for interrupting elements affecting "dumbbell" Button
+    t =    51.38s     Synthesize event
+    t =    52.20s     Wait for com.keeganirish.steadyset to idle
+    t =    60.13s Waiting 15.0s for "Push Day" StaticText to exist
+    t =    61.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    61.18s         Checking existence of `"Push Day" StaticText`
+    t =    67.69s Tap "History" Button
+    t =    67.69s     Wait for com.keeganirish.steadyset to idle
+    t =    67.70s     Find the "History" Button
+    t =    68.09s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    68.44s     Synthesize event
+    t =    68.86s     Wait for com.keeganirish.steadyset to idle
+    t =    72.66s Waiting 15.0s for "Push Day" StaticText to exist
+    t =    73.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    73.75s         Checking existence of `"Push Day" StaticText`
+    t =    78.99s Tap "history.calendar.toggle" Button
+    t =    78.99s     Wait for com.keeganirish.steadyset to idle
+    t =    79.00s     Find the "history.calendar.toggle" Button
+    t =    79.31s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    79.66s     Synthesize event
+    t =    80.10s     Wait for com.keeganirish.steadyset to idle
+    t =    81.93s Waiting 15.0s for "history.calendar" Any to exist
+    t =    82.98s     Checking `Expect predicate `existsNoRetry == 1` for object "history.calendar" Any`
+    t =    82.98s         Checking existence of `"history.calendar" Any`
+    t =    85.79s Tap "history.calendar.toggle" Button
+    t =    85.79s     Wait for com.keeganirish.steadyset to idle
+    t =    85.80s     Find the "history.calendar.toggle" Button
+    t =    86.18s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    86.65s     Synthesize event
+    t =    87.05s     Wait for com.keeganirish.steadyset to idle
+    t =    88.32s Tap "Push Day" StaticText
+    t =    88.32s     Wait for com.keeganirish.steadyset to idle
+    t =    88.33s     Find the "Push Day" StaticText
+    t =    89.87s     Check for interrupting elements affecting "Push Day" StaticText
+    t =    90.15s     Synthesize event
+    t =    90.51s     Wait for com.keeganirish.steadyset to idle
+    t =    93.09s Waiting 15.0s for "progress.open" Button to exist
+    t =    94.11s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.open" Button`
+    t =    94.11s         Checking existence of `"progress.open" Button`
+    t =    99.63s Tap "progress.open" Button
+    t =    99.63s     Wait for com.keeganirish.steadyset to idle
+    t =   100.09s     Find the "progress.open" Button
+    t =   101.93s     Check for interrupting elements affecting "progress.open" Button
+    t =   102.71s     Synthesize event
+    t =   103.05s     Wait for com.keeganirish.steadyset to idle
+    t =   107.86s Waiting 15.0s for "progress.chart" Any to exist
+    t =   108.90s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.chart" Any`
+    t =   108.90s         Checking existence of `"progress.chart" Any`
+    t =   112.89s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' passed (115.946 seconds).
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_2_workout]' started.
+    t =     0.00s Start Test at 2026-12-22 18:18:23.723
+    t =     0.03s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+    t =     0.04s     Launch com.keeganirish.steadyset
+    t =     0.04s         Terminate com.keeganirish.steadyset:24420
+2026-12-22 18:18:24.787 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:18:24.787 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    29.91s         Setting up automation session
+    t =    37.08s         Wait for com.keeganirish.steadyset to idle
+    t =    39.80s Waiting 15.0s for "dashboard.next.start" Button to exist
+    t =    40.84s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    40.84s         Checking existence of `"dashboard.next.start" Button`
+    t =    42.33s         Capturing element debug description
+    t =    42.87s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    42.87s         Checking existence of `"dashboard.next.start" Button`
+    t =    45.56s Tap "dashboard.next.start" Button
+    t =    45.56s     Wait for com.keeganirish.steadyset to idle
+    t =    45.58s     Find the "dashboard.next.start" Button
+    t =    46.32s     Check for interrupting elements affecting "dashboard.next.start" Button
+    t =    46.53s     Synthesize event
+    t =    46.91s     Wait for com.keeganirish.steadyset to idle
+    t =    46.95s Waiting 15.0s for "log.increase.apply" Button to exist
+    t =    47.97s     Checking `Expect predicate `existsNoRetry == 1` for object "log.increase.apply" Button`
+    t =    47.97s         Checking existence of `"log.increase.apply" Button`
+    t =    53.69s Tap "log.increase.apply" Button
+    t =    53.69s     Wait for com.keeganirish.steadyset to idle
+    t =    53.70s     Find the "log.increase.apply" Button
+    t =    55.66s     Check for interrupting elements affecting "log.increase.apply" Button
+    t =    56.58s     Synthesize event
+    t =    56.94s     Wait for com.keeganirish.steadyset to idle
+    t =    57.16s Tap "log.set.check" Button
+    t =    57.16s     Wait for com.keeganirish.steadyset to idle
+    t =    57.18s     Find the "log.set.check" Button
+    t =    58.22s     Check for interrupting elements affecting "log.set.check" Button
+    t =    58.96s     Synthesize event
+    t =    59.32s     Wait for com.keeganirish.steadyset to idle
+    t =    59.67s Waiting 5.0s for "Allow" Button to exist
+    t =    60.67s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    60.67s         Checking existence of `"Allow" Button`
+    t =    61.34s Tap "Allow" Button
+    t =    61.34s     Wait for com.apple.springboard to idle
+    t =    61.35s     Find the "Allow" Button
+    t =    61.79s     Check for interrupting elements affecting "Allow" Button
+    t =    62.18s     Synthesize event
+    t =    62.65s     Wait for com.apple.springboard to idle
+    t =    64.27s Tap "log.set.check" Button
+    t =    64.27s     Wait for com.keeganirish.steadyset to idle
+    t =    65.07s     Find the "log.set.check" Button
+    t =    74.71s     Check for interrupting elements affecting "log.set.check" Button
+    t =    75.78s     Synthesize event
+    t =    76.28s     Wait for com.keeganirish.steadyset to idle
+    t =    79.77s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    80.94s Find the Button (Element at index 0)
+    t =    83.41s Tap "log.set.check" Button
+    t =    83.41s     Wait for com.keeganirish.steadyset to idle
+    t =    83.42s     Find the "log.set.check" Button
+    t =    84.20s     Check for interrupting elements affecting "log.set.check" Button
+    t =    84.96s     Synthesize event
+    t =    85.49s     Wait for com.keeganirish.steadyset to idle
+    t =    85.58s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    87.37s Find the Button (Element at index 0)
+    t =    88.53s Find the Button (Element at index 1)
+    t =    89.51s Tap "log.set.check" Button
+    t =    89.51s     Wait for com.keeganirish.steadyset to idle
+    t =    89.52s     Find the "log.set.check" Button
+    t =    90.53s     Check for interrupting elements affecting "log.set.check" Button
+    t =    91.72s     Synthesize event
+    t =    92.20s     Wait for com.keeganirish.steadyset to idle
+    t =    92.32s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    94.90s Find the Button (Element at index 0)
+    t =    96.76s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    97.83s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    97.83s     Wait for com.keeganirish.steadyset to idle
+    t =    97.84s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    98.95s     Check for interrupting elements affecting "SteadySet" Application
+    t =    99.59s     Synthesize event
+    t =   100.21s     Wait for com.keeganirish.steadyset to idle
+    t =   104.16s Checking existence of `Button (First Match)`
+    t =   107.33s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   108.45s Find the Button (Element at index 0)
+    t =   109.34s Tap "log.set.check" Button
+    t =   109.34s     Wait for com.keeganirish.steadyset to idle
+    t =   109.36s     Find the "log.set.check" Button
+    t =   110.40s     Check for interrupting elements affecting "log.set.check" Button
+    t =   111.69s     Synthesize event
+    t =   112.22s     Wait for com.keeganirish.steadyset to idle
+    t =   112.36s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   113.90s Find the Button (Element at index 0)
+    t =   116.62s Tap "log.set.check" Button
+    t =   116.62s     Wait for com.keeganirish.steadyset to idle
+    t =   116.82s     Find the "log.set.check" Button
+    t =   117.63s     Check for interrupting elements affecting "log.set.check" Button
+    t =   118.38s     Synthesize event
+    t =   118.89s     Wait for com.keeganirish.steadyset to idle
+    t =   118.98s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   120.50s Find the Button (Element at index 0)
+    t =   121.82s Tap "log.set.check" Button
+    t =   121.82s     Wait for com.keeganirish.steadyset to idle
+    t =   121.86s     Find the "log.set.check" Button
+    t =   122.70s     Check for interrupting elements affecting "log.set.check" Button
+    t =   123.94s     Synthesize event
+    t =   124.46s     Wait for com.keeganirish.steadyset to idle
+    t =   124.53s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   125.49s Find the Button (Element at index 0)
+    t =   126.69s Tap "log.set.check" Button
+    t =   126.69s     Wait for com.keeganirish.steadyset to idle
+    t =   126.70s     Find the "log.set.check" Button
+    t =   127.61s     Check for interrupting elements affecting "log.set.check" Button
+    t =   128.77s     Synthesize event
+    t =   129.18s     Wait for com.keeganirish.steadyset to idle
+    t =   129.24s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   130.00s Find the Button (Element at index 0)
+    t =   131.08s Tap "log.set.check" Button
+    t =   131.08s     Wait for com.keeganirish.steadyset to idle
+    t =   131.11s     Find the "log.set.check" Button
+    t =   132.57s     Check for interrupting elements affecting "log.set.check" Button
+    t =   133.54s     Synthesize event
+    t =   134.09s     Wait for com.keeganirish.steadyset to idle
+    t =   134.22s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   135.36s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   136.60s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   136.60s     Wait for com.keeganirish.steadyset to idle
+    t =   136.61s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   137.07s     Check for interrupting elements affecting "SteadySet" Application
+    t =   137.87s     Synthesize event
+    t =   138.52s     Wait for com.keeganirish.steadyset to idle
+    t =   141.92s Checking existence of `Button (First Match)`
+    t =   143.40s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   144.32s Find the Button (Element at index 0)
+    t =   145.50s Tap "log.set.check" Button
+    t =   145.50s     Wait for com.keeganirish.steadyset to idle
+    t =   145.51s     Find the "log.set.check" Button
+    t =   146.58s     Check for interrupting elements affecting "log.set.check" Button
+    t =   147.58s     Synthesize event
+    t =   148.60s     Wait for com.keeganirish.steadyset to idle
+    t =   148.77s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   149.57s Find the Button (Element at index 0)
+    t =   150.51s Tap "log.set.check" Button
+    t =   150.51s     Wait for com.keeganirish.steadyset to idle
+    t =   150.53s     Find the "log.set.check" Button
+    t =   150.98s     Check for interrupting elements affecting "log.set.check" Button
+    t =   151.76s     Synthesize event
+    t =   152.47s     Wait for com.keeganirish.steadyset to idle
+    t =   152.59s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   153.67s Find the Button (Element at index 0)
+    t =   154.58s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   155.46s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   155.46s     Wait for com.keeganirish.steadyset to idle
+    t =   155.49s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   156.06s     Check for interrupting elements affecting "SteadySet" Application
+    t =   156.67s     Synthesize event
+    t =   157.23s     Wait for com.keeganirish.steadyset to idle
+    t =   160.78s Checking existence of `Button (First Match)`
+    t =   161.90s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   162.94s Find the Button (Element at index 0)
+    t =   164.11s Tap "log.set.check" Button
+    t =   164.11s     Wait for com.keeganirish.steadyset to idle
+    t =   164.15s     Find the "log.set.check" Button
+    t =   165.15s     Check for interrupting elements affecting "log.set.check" Button
+    t =   166.59s     Synthesize event
+    t =   167.52s     Wait for com.keeganirish.steadyset to idle
+    t =   167.67s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   168.66s Find the Button (Element at index 0)
+    t =   170.35s Tap "log.set.check" Button
+    t =   170.35s     Wait for com.keeganirish.steadyset to idle
+    t =   170.36s     Find the "log.set.check" Button
+    t =   171.11s     Check for interrupting elements affecting "log.set.check" Button
+    t =   171.94s     Synthesize event
+    t =   172.79s     Wait for com.keeganirish.steadyset to idle
+    t =   173.02s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   174.06s Find the Button (Element at index 0)
+    t =   175.16s Tap "log.set.check" Button
+    t =   175.16s     Wait for com.keeganirish.steadyset to idle
+    t =   175.17s     Find the "log.set.check" Button
+    t =   175.79s     Check for interrupting elements affecting "log.set.check" Button
+    t =   176.53s     Synthesize event
+    t =   176.96s     Wait for com.keeganirish.steadyset to idle
+    t =   177.09s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   178.00s Find the Button (Element at index 0)
+    t =   179.49s Tap "log.set.check" Button
+    t =   179.49s     Wait for com.keeganirish.steadyset to idle
+    t =   179.52s     Find the "log.set.check" Button
+    t =   180.70s     Check for interrupting elements affecting "log.set.check" Button
+    t =   181.26s     Synthesize event
+    t =   181.72s     Wait for com.keeganirish.steadyset to idle
+    t =   181.86s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   182.82s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   183.65s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   183.65s     Wait for com.keeganirish.steadyset to idle
+    t =   183.68s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   184.59s     Check for interrupting elements affecting "SteadySet" Application
+    t =   185.26s     Synthesize event
+    t =   185.82s     Wait for com.keeganirish.steadyset to idle
+    t =   187.69s Checking existence of `Button (First Match)`
+    t =   189.60s Waiting 15.0s for "log.finish" Button to exist
+    t =   190.64s     Checking `Expect predicate `existsNoRetry == 1` for object "log.finish" Button`
+    t =   190.64s         Checking existence of `"log.finish" Button`
+    t =   191.35s Tap "log.finish" Button
+    t =   191.35s     Wait for com.keeganirish.steadyset to idle
+    t =   191.38s     Find the "log.finish" Button
+    t =   192.05s     Check for interrupting elements affecting "log.finish" Button
+    t =   192.61s     Synthesize event
+    t =   193.11s     Wait for com.keeganirish.steadyset to idle
+    t =   198.56s Waiting 15.0s for "Save Workout" Button to exist
+    t =   199.64s     Checking `Expect predicate `existsNoRetry == 1` for object "Save Workout" Button`
+    t =   199.64s         Checking existence of `"Save Workout" Button`
+    t =   200.49s Tap "Save Workout" Button
+    t =   200.50s     Wait for com.keeganirish.steadyset to idle
+    t =   200.51s     Find the "Save Workout" Button
+    t =   201.35s     Check for interrupting elements affecting "Save Workout" Button
+    t =   202.26s     Synthesize event
+    t =   202.92s     Wait for com.keeganirish.steadyset to idle
+    t =   203.79s Waiting 15.0s for "recap.done" Button to exist
+    t =   204.83s     Checking `Expect predicate `existsNoRetry == 1` for object "recap.done" Button`
+    t =   204.84s         Checking existence of `"recap.done" Button`
+    t =   207.88s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_2_workout]' passed (208.723 seconds).
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_3_setup]' started.
+    t =     0.00s Start Test at 2026-12-22 18:21:52.446
+    t =     0.02s Set Up
+    t =     0.02s Open com.keeganirish.steadyset
+    t =     0.02s     Launch com.keeganirish.steadyset
+    t =     0.02s         Terminate com.keeganirish.steadyset:26908
+2026-12-22 18:21:53.551 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:21:53.551 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.06s         Setting up automation session
+    t =     6.50s         Wait for com.keeganirish.steadyset to idle
+    t =     9.43s Waiting 15.0s for "onboarding.start" Button to exist
+    t =    10.45s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.start" Button`
+    t =    10.45s         Checking existence of `"onboarding.start" Button`
+    t =    10.54s Tap "onboarding.start" Button
+    t =    10.54s     Wait for com.keeganirish.steadyset to idle
+    t =    10.55s     Find the "onboarding.start" Button
+    t =    10.61s     Check for interrupting elements affecting "onboarding.start" Button
+    t =    10.66s     Synthesize event
+    t =    10.99s     Wait for com.keeganirish.steadyset to idle
+    t =    11.04s Waiting 15.0s for "onboarding.goal.muscle" Button to exist
+    t =    12.13s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.goal.muscle" Button`
+    t =    12.13s         Checking existence of `"onboarding.goal.muscle" Button`
+    t =    12.22s Tap "onboarding.goal.muscle" Button
+    t =    12.22s     Wait for com.keeganirish.steadyset to idle
+    t =    12.24s     Find the "onboarding.goal.muscle" Button
+    t =    12.32s     Check for interrupting elements affecting "onboarding.goal.muscle" Button
+    t =    12.40s     Synthesize event
+    t =    12.84s     Wait for com.keeganirish.steadyset to idle
+    t =    12.91s Waiting 15.0s for "onboarding.experience.experienced" Button to exist
+    t =    13.93s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.experience.experienced" Button`
+    t =    13.93s         Checking existence of `"onboarding.experience.experienced" Button`
+    t =    14.03s Tap "onboarding.experience.experienced" Button
+    t =    14.03s     Wait for com.keeganirish.steadyset to idle
+    t =    14.04s     Find the "onboarding.experience.experienced" Button
+    t =    14.11s     Check for interrupting elements affecting "onboarding.experience.experienced" Button
+    t =    14.18s     Synthesize event
+    t =    14.53s     Wait for com.keeganirish.steadyset to idle
+    t =    14.63s Waiting 15.0s for "onboarding.continue" Button to exist
+    t =    15.66s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    15.66s         Checking existence of `"onboarding.continue" Button`
+    t =    15.72s Tap "onboarding.continue" Button
+    t =    15.72s     Wait for com.keeganirish.steadyset to idle
+    t =    15.73s     Find the "onboarding.continue" Button
+    t =    15.79s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    15.87s     Synthesize event
+    t =    16.20s     Wait for com.keeganirish.steadyset to idle
+    t =    16.25s Waiting 15.0s for "onboarding.equipment.fullGym" Button to exist
+    t =    17.31s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.equipment.fullGym" Button`
+    t =    17.31s         Checking existence of `"onboarding.equipment.fullGym" Button`
+    t =    17.40s Tap "onboarding.equipment.fullGym" Button
+    t =    17.40s     Wait for com.keeganirish.steadyset to idle
+    t =    17.41s     Find the "onboarding.equipment.fullGym" Button
+    t =    17.52s     Check for interrupting elements affecting "onboarding.equipment.fullGym" Button
+    t =    17.61s     Synthesize event
+    t =    17.97s     Wait for com.keeganirish.steadyset to idle
+    t =    17.98s Waiting 15.0s for "onboarding.continue" Button to exist
+    t =    19.00s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    19.00s         Checking existence of `"onboarding.continue" Button`
+    t =    19.12s Tap "onboarding.continue" Button
+    t =    19.12s     Wait for com.keeganirish.steadyset to idle
+    t =    19.13s     Find the "onboarding.continue" Button
+    t =    19.33s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    19.41s     Synthesize event
+    t =    19.75s     Wait for com.keeganirish.steadyset to idle
+    t =    19.83s Waiting 15.0s for "onboarding.units.lb" Button to exist
+    t =    20.84s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.units.lb" Button`
+    t =    20.85s         Checking existence of `"onboarding.units.lb" Button`
+    t =    20.88s Tap "onboarding.units.lb" Button
+    t =    20.88s     Wait for com.keeganirish.steadyset to idle
+    t =    20.90s     Find the "onboarding.units.lb" Button
+    t =    20.95s     Check for interrupting elements affecting "onboarding.units.lb" Button
+    t =    21.02s     Synthesize event
+    t =    21.34s     Wait for com.keeganirish.steadyset to idle
+    t =    21.52s Waiting 15.0s for "onboarding.plan.start" Button to exist
+    t =    22.53s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.plan.start" Button`
+    t =    22.53s         Checking existence of `"onboarding.plan.start" Button`
+    t =    24.55s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_3_setup]' passed (25.185 seconds).
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_4_privacy]' started.
+    t =     0.00s Start Test at 2026-12-22 18:22:17.632
+    t =     0.02s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+    t =     0.03s     Launch com.keeganirish.steadyset
+    t =     0.03s         Terminate com.keeganirish.steadyset:31238
+2026-12-22 18:22:18.796 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:22:18.796 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.61s         Setting up automation session
+    t =     7.62s         Wait for com.keeganirish.steadyset to idle
+    t =    10.02s Waiting 15.0s for "Settings" Button to exist
+    t =    11.06s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    11.06s         Checking existence of `"Settings" Button`
+    t =    11.89s Tap "Settings" Button
+    t =    11.89s     Wait for com.keeganirish.steadyset to idle
+    t =    12.18s     Find the "Settings" Button
+    t =    13.28s     Check for interrupting elements affecting "Settings" Button
+    t =    14.19s     Synthesize event
+    t =    14.61s     Wait for com.keeganirish.steadyset to idle
+    t =    18.59s Waiting 15.0s for "settings.units" SegmentedControl to exist
+    t =    19.60s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.units" SegmentedControl`
+    t =    19.60s         Checking existence of `"settings.units" SegmentedControl`
+    t =    20.09s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    20.09s     Wait for com.keeganirish.steadyset to idle
+    t =    20.10s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    20.27s     Check for interrupting elements affecting "SteadySet" Application
+    t =    20.51s     Synthesize event
+    t =    21.04s     Wait for com.keeganirish.steadyset to idle
+    t =    21.85s Waiting 15.0s for "settings.privacy" Button to exist
+    t =    22.90s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.privacy" Button`
+    t =    22.90s         Checking existence of `"settings.privacy" Button`
+    t =    23.41s Tap "settings.privacy" Button
+    t =    23.41s     Wait for com.keeganirish.steadyset to idle
+    t =    23.46s     Find the "settings.privacy" Button
+    t =    23.78s     Check for interrupting elements affecting "settings.privacy" Button
+    t =    24.06s     Synthesize event
+    t =    24.40s     Wait for com.keeganirish.steadyset to idle
+    t =    25.18s Waiting 15.0s for "Stays on This iPhone" StaticText to exist
+    t =    26.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Stays on This iPhone" StaticText`
+    t =    26.25s         Checking existence of `"Stays on This iPhone" StaticText`
+    t =    29.95s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_4_privacy]' passed (31.508 seconds).
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_5_widgets]' started.
+    t =     0.00s Start Test at 2026-12-22 18:22:49.142
+    t =     0.03s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+    t =     0.03s     Launch com.keeganirish.steadyset
+    t =     0.03s         Terminate com.keeganirish.steadyset:31873
+2026-12-22 18:22:50.572 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:22:50.572 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.09s         Setting up automation session
+    t =    10.17s         Wait for com.keeganirish.steadyset to idle
+    t =    13.37s Waiting 15.0s for "dashboard.next.start" Button to exist
+    t =    14.38s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    14.38s         Checking existence of `"dashboard.next.start" Button`
+    t =    15.54s         Capturing element debug description
+    t =    16.44s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    16.45s         Checking existence of `"dashboard.next.start" Button`
+    t =    17.11s Pressing Home button
+    t =    20.66s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.0 seconds
+    t =    20.66s     Wait for com.apple.springboard to idle
+    t =    20.67s     Find the Application 'com.apple.springboard'
+    t =    20.88s     Check for interrupting elements affecting " " Application
+    t =    21.05s     Synthesize event
+    t =    21.06s         Find the Application 'com.apple.springboard'
+    t =    21.35s         Find the Application 'com.apple.springboard'
+    t =    21.57s         Find the Application 'com.apple.springboard'
+    t =    24.47s     Wait for com.apple.springboard to idle
+    t =    25.57s Waiting 5.0s for "Edit" Button to exist
+    t =    26.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    26.58s         Checking existence of `"Edit" Button`
+    t =    27.79s Tap "Edit" Button
+    t =    27.80s     Wait for com.apple.springboard to idle
+    t =    27.81s     Find the "Edit" Button
+    t =    29.22s     Check for interrupting elements affecting "Edit" Button
+    t =    29.84s     Synthesize event
+    t =    34.83s     Wait for com.apple.springboard to idle
+    t =    41.23s Waiting 15.0s for "Add Widget" Button to exist
+    t =    42.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    42.25s         Checking existence of `"Add Widget" Button`
+    t =    44.44s Tap "Add Widget" Button
+    t =    44.44s     Wait for com.apple.springboard to idle
+    t =    44.53s     Find the "Add Widget" Button
+    t =    46.48s     Check for interrupting elements affecting "Add Widget" Button
+    t =    47.43s     Synthesize event
+    t =    52.88s     Wait for com.apple.springboard to idle
+    t =    55.09s Waiting 15.0s for SearchField (First Match) to exist
+    t =    56.15s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    56.15s         Checking existence of `SearchField (First Match)`
+    t =    57.19s Tap SearchField (First Match)
+    t =    57.19s     Wait for com.apple.springboard to idle
+    t =    57.20s     Find the SearchField (First Match)
+    t =    57.94s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    58.50s     Synthesize event
+    t =    60.60s     Wait for com.apple.springboard to idle
+    t =    61.38s Type 'SteadySet' into "Search Widgets" SearchField
+    t =    61.38s     Wait for com.apple.springboard to idle
+    t =    62.51s     Find the "Search Widgets" SearchField
+    t =    64.29s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    65.29s     Synthesize event
+    t =    65.73s     Wait for com.apple.springboard to idle
+    t =    71.72s Requesting snapshot of accessibility hierarchy for app with pid 11949
+    t =    77.99s Requesting snapshot of accessibility hierarchy for app with pid 11949
+    t =    78.82s Checking existence of `Cell (First Match)`
+    t =    79.74s Tap Cell (First Match)
+    t =    79.74s     Wait for com.apple.springboard to idle
+    t =    79.75s     Find the Cell (First Match)
+    t =    80.67s     Check for interrupting elements affecting "SteadySet" Cell
+    t =    81.14s     Synthesize event
+    t =    84.55s     Wait for com.apple.springboard to idle
+    t =    93.78s Requesting snapshot of accessibility hierarchy for app with pid 11949
+    t =   104.77s Requesting snapshot of accessibility hierarchy for app with pid 11949
+    t =   105.57s Waiting 15.0s for Button (First Match) to exist
+    t =   106.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   106.58s         Checking existence of `Button (First Match)`
+    t =   107.84s Tap Button (First Match)
+    t =   107.84s     Wait for com.apple.springboard to idle
+    t =   107.88s     Find the Button (First Match)
+    t =   109.42s     Check for interrupting elements affecting " Add Widget" Button
+    t =   110.14s     Synthesize event
+    t =   115.71s     Wait for com.apple.springboard to idle
+2026-12-22 18:24:50.320150+0000 SteadySetUITests-Runner[23545:99736] [XPCErrors] [C:1] Error received: Connection interrupted.
+    t =   121.35s Unable to monitor event loop
+    t =   123.39s Checking existence of `"Done" Button`
+    t =   124.40s Checking existence of `"Done" Button` (retry 1)
+    t =   125.40s Checking existence of `"Done" Button` (retry 2)
+    t =   126.41s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.0 seconds
+    t =   126.41s     Wait for com.apple.springboard to idle
+    t =   126.42s     Find the Application 'com.apple.springboard'
+    t =   126.42s         Collecting debug information to assist test failure triage
+/Users/runner/work/SteadySet/SteadySet/App/SteadySetUITests/AppStoreScreenshots.swift:166: error: -[SteadySetUITests.AppStoreScreenshots test_5_widgets] : Failed to get matching snapshot: Application com.apple.springboard is not running
+    t =   128.68s Tear Down
+    t =   133.91s             Interface orientation changed to Unknown
+    t =   133.91s             Interface orientation changed to Portrait
+    t =   135.41s             Interface orientation changed to Portrait
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_5_widgets]' failed (138.292 seconds).
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_6_liveActivity]' started.
+    t =     0.00s Start Test at 2026-12-22 18:25:07.436
+    t =     0.05s Set Up
+    t =     0.06s         Open com.keeganirish.steadyset
+    t =     0.06s             Launch com.keeganirish.steadyset
+    t =     0.06s                 Terminate com.keeganirish.steadyset:32797
+2026-12-22 18:25:14.873 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 18:25:14.873 xcodebuild[15370:52660] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-22 18:25:17.717 xcodebuild[15370:100818]  iOSSimulator: 0AA1F280-BBF7-4AF3-B47D-5C7929129639: Failed to launch app with identifier: com.keeganirish.steadyset and options: {
+    "activate_suspended" = 0;
+    arguments =     (
+    );
+    binpref = "x86_64";
+    environment =     {
+        "APP_DISTRIBUTOR_ID_OVERRIDE" = "com.apple.AppStore";
+        "CA_ASSERT_MAIN_THREAD_TRANSACTIONS" = 0;
+        "CA_DEBUG_TRANSACTIONS" = 0;
+        "DYLD_FRAMEWORK_PATH" = "/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator:/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks";
+        "DYLD_INSERT_LIBRARIES" = "/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib:/usr/lib/libRPAC.dylib";
+        "DYLD_LIBRARY_PATH" = "/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator";
+        "LLVM_PROFILE_FILE" = "/dev/null";
+        NSUnbufferedIO = YES;
+        "OS_ACTIVITY_DT_MODE" = YES;
+        "OS_ACTIVITY_MODE" = info;
+        "PERFC_ENABLE_EXTENDED_DIAGNOSTIC_FORMAT" = 1;
+        "PERFC_ENABLE_PROFILE_MODE" = 1;
+        "PERFC_RESET_INSERT_LIBRARIES" = 1;
+        "PERFC_SUPPRESS_SYSTEM_REPORTS" = 1;
+        "SCREENSHOT_SEED" = "/tmp/steadyset-seed.json";
+        "SWIFT_BACKTRACE" = "enable=no";
+        TERM = dumb;
+        "XCODE_SCHEME_NAME" = SteadySet;
+        "__XCODE_BUILT_PRODUCTS_DIR_PATHS" = "/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator";
+        "__XPC_DYLD_FRAMEWORK_PATH" = "/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator";
+        "__XPC_DYLD_LIBRARY_PATH" = "/Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator";
+        "__XPC_LLVM_PROFILE_FILE" = "/dev/null";
+    };
+    stderr = "/dev/ttys001";
+    stdout = "/dev/ttys001";
+    "terminate_running_process" = 1;
+    "wait_for_debugger" = 1;
+} (error = Error Domain=NSPOSIXErrorDomain Code=64 "Host is down" UserInfo={BSErrorCodeDescription=host down, NSUnderlyingError=0x6000041115f0 {Error Domain=NSPOSIXErrorDomain Code=64 "Host is down" UserInfo={NSLocalizedFailure=The request to terminate "com.keeganirish.steadyset" failed., NSLocalizedFailureReason=The system shell (SpringBoard:11949) probably crashed., BSErrorCodeDescription=host down}}, NSLocalizedDescription=Simulator device failed to launch com.keeganirish.steadyset., NSLocalizedFailure=The request to terminate "com.keeganirish.steadyset" failed., SimCallingSelector=launchApplicationWithID:options:pid:error:, NSLocalizedFailureReason=The system shell (SpringBoard:11949) probably crashed.})
+2026-12-22 18:25:18.850 xcodebuild[15370:52660] [MT] IDELaunchReport: 4687b3d3bc465e80:4687b3d3bc465e80: Finished with error: Simulator device failed to launch com.keeganirish.steadyset.
+Domain: NSPOSIXErrorDomain
+Code: 64
+Failure Reason: The system shell (SpringBoard:11949) probably crashed.
+User Info: {
+    BSErrorCodeDescription = "host down";
+    DVTErrorCreationDateKey = "2026-12-22 18:25:17 +0000";
+    IDERunOperationFailingWorker = IDELaunchiPhoneSimulatorLauncher;
+    NSLocalizedFailure = "The request to terminate \"com.keeganirish.steadyset\" failed.";
+    SimCallingSelector = "launchApplicationWithID:options:pid:error:";
+}
+--
+The request to terminate "com.keeganirish.steadyset" failed. The system shell (SpringBoard:11949) probably crashed.
+Domain: NSPOSIXErrorDomain
+Code: 64
+Failure Reason: The system shell (SpringBoard:11949) probably crashed.
+User Info: {
+    BSErrorCodeDescription = "host down";
+    NSLocalizedFailure = "The request to terminate \"com.keeganirish.steadyset\" failed.";
+}
+--
+
+2026-12-22 18:25:18.861 xcodebuild[15370:52660] [MT] IDELaunchReport: 4687b3d3bc465e80:4687b3d3bc465e80: com.apple.dt.IDERunOperationWorkerFinished {
+    "device_identifier" = "0AA1F280-BBF7-4AF3-B47D-5C7929129639";
+    "device_model" = "iPhone18,2";
+    "device_osBuild" = "26.5 (23F77)";
+    "device_osBuild_monotonic" = 2305007700;
+    "device_os_variant" = 1;
+    "device_platform" = "com.apple.platform.iphonesimulator";
+    "device_platform_family" = 2;
+    "device_reality" = 2;
+    "device_thinningType" = "iPhone18,2";
+    "device_transport" = 4;
+    "launchSession_schemeCommand" = Test;
+    "launchSession_schemeCommand_enum" = 2;
+    "launchSession_targetArch" = "x86_64";
+    "launchSession_targetArch_enum" = 1;
+    "operation_duration_ms" = 1947;
+    "operation_errorCode" = 64;
+    "operation_errorDomain" = NSPOSIXErrorDomain;
+    "operation_errorWorker" = IDELaunchiPhoneSimulatorLauncher;
+    "operation_error_reportable" = 1;
+    "operation_name" = IDERunOperationWorkerGroup;
+    "param_consoleMode" = 0;
+    "param_debugger_attachToExtensions" = 0;
+    "param_debugger_attachToXPC" = 0;
+    "param_debugger_type" = 1;
+    "param_destination_isProxy" = 0;
+    "param_destination_platform" = "com.apple.platform.iphonesimulator";
+    "param_diag_MTE_enable" = 0;
+    "param_diag_MainThreadChecker_stopOnIssue" = 0;
+    "param_diag_MallocStackLogging_enableDuringAttach" = 0;
+    "param_diag_MallocStackLogging_enableForXPC" = 0;
+    "param_diag_allowLocationSimulation" = 0;
+    "param_diag_checker_mtc_enable" = 0;
+    "param_diag_checker_tpc_enable" = 1;
+    "param_diag_gpu_frameCapture_enable" = 3;
+    "param_diag_gpu_shaderValidation_enable" = 0;
+    "param_diag_gpu_validation_enable" = 1;
+    "param_diag_guardMalloc_enable" = 0;
+    "param_diag_memoryGraphOnResourceException" = 0;
+    "param_diag_queueDebugging_enable" = 0;
+    "param_diag_runtimeProfile_generate" = 0;
+    "param_diag_sanitizer_asan_enable" = 0;
+    "param_diag_sanitizer_tsan_enable" = 0;
+    "param_diag_sanitizer_tsan_stopOnIssue" = 0;
+    "param_diag_sanitizer_ubsan_enable" = 0;
+    "param_diag_sanitizer_ubsan_stopOnIssue" = 0;
+    "param_diag_showNonLocalizedStrings" = 0;
+    "param_diag_viewDebugging_enabled" = 0;
+    "param_diag_viewDebugging_insertDylibOnLaunch" = 0;
+    "param_install_style" = 2;
+    "param_launcher_UID" = 2;
+    "param_launcher_allowDeviceSensorReplayData" = 0;
+    "param_launcher_kind" = 0;
+    "param_launcher_style" = 0;
+    "param_launcher_substyle" = 0;
+    "param_runnable_appExtensionHostRunMode" = 0;
+    "param_testing_launchedForTesting" = 1;
+    "param_testing_suppressSimulatorApp" = 1;
+    "param_testing_usingCLI" = 0;
+    "sdk_canonicalName" = "iphonesimulator26.5";
+    "sdk_osVersion" = "26.5";
+    "sdk_platformID" = 7;
+    "sdk_variant" = iphonesimulator;
+    "sdk_version_monotonic" = 2305008100;
+}
+/Users/runner/work/SteadySet/SteadySet/App/SteadySetUITests/AppStoreScreenshots.swift:130: error: -[SteadySetUITests.AppStoreScreenshots test_6_liveActivity] : Failed to get launch progress for <XCUIApplicationImpl: 0x600001716c00 com.keeganirish.steadyset at /Users/runner/work/SteadySet/SteadySet/build/dd/Build/Products/Debug-iphonesimulator/SteadySet.app>: Simulator device failed to launch com.keeganirish.steadyset. The system shell (SpringBoard:11949) probably crashed. (Underlying Error: The request to terminate "com.keeganirish.steadyset" failed. The system shell (SpringBoard:11949) probably crashed.)
+    t =    11.46s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_6_liveActivity]' failed (23.716 seconds).
+Test Suite 'AppStoreScreenshots' failed at 2026-12-22 18:25:31.152.
+	 Executed 6 tests, with 2 failures (0 unexpected) in 543.371 (543.381) seconds
+Test Suite 'SteadySetUITests.xctest' failed at 2026-12-22 18:25:31.154.
+	 Executed 6 tests, with 2 failures (0 unexpected) in 543.371 (543.383) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 18:25:31.155.
+	 Executed 6 tests, with 2 failures (0 unexpected) in 543.371 (543.386) seconds
+2026-12-22 18:29:05.747 xcodebuild[15370:52660] [MT] IDETestOperationsObserverDebug: 931.590 elapsed -- Testing started completed.
+2026-12-22 18:29:05.750 xcodebuild[15370:52660] [MT] IDETestOperationsObserverDebug: 0.004 sec, +0.004 sec -- start
+2026-12-22 18:29:05.750 xcodebuild[15370:52660] [MT] IDETestOperationsObserverDebug: 931.591 sec, +931.586 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-SteadySet-2026.12.22_18-13-04-+0000.xcresult
+
+Testing failed:
+	Simulator device failed to launch com.keeganirish.steadyset.
+
+Failing tests:
+	AppStoreScreenshots.test_5_widgets()
+	AppStoreScreenshots.test_6_liveActivity()
+
+** TEST EXECUTE FAILED **
+
+Testing started
