@@ -33,6 +33,7 @@ public final class WorkoutLogModel: Identifiable {
     public var failure: LoggingFailure?
 
     let dependencies: LoggingDependencies
+    private var isStarting = false
 
     /// A model with no workout in progress.
     public init(dependencies: LoggingDependencies) {
@@ -63,6 +64,8 @@ public final class WorkoutLogModel: Identifiable {
             guard let unfinished = try await dependencies.workouts.unfinishedWorkout() else { return }
             let sets = try await dependencies.workouts.sets(inWorkout: unfinished.id)
             try await loadContext(routineID: unfinished.routineID, exerciseIDs: Set(sets.map(\.exerciseID)))
+            // A widget may have started this workout, or logged to it, while it was being read.
+            guard workout == nil else { return }
             setList = SetList(sets)
             workout = unfinished
         } catch {
@@ -72,9 +75,11 @@ public final class WorkoutLogModel: Identifiable {
 
     /// Starts a workout from `routine` with every set planned and prefilled from last session,
     /// or an empty one to add exercises to when `routine` is `nil`. Does nothing while another
-    /// workout is in progress, so one can't silently replace another.
+    /// workout is in progress or starting, so a double tap can't leave a second one unfinished.
     public func start(_ routine: Routine?) async {
-        guard workout == nil else { return }
+        guard workout == nil, !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
         do {
             try await loadContext(routineID: routine?.id, exerciseIDs: Set(routine?.exercises.map(\.exerciseID) ?? []))
         } catch {
@@ -89,7 +94,9 @@ public final class WorkoutLogModel: Identifiable {
     /// Starts a workout that repeats `past`: the same exercises and sets, prefilled with what
     /// was lifted then. Notes, effort and check marks stay with the original.
     public func start(repeating past: Workout) async {
-        guard workout == nil else { return }
+        guard workout == nil, !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
         let sets: [WorkoutSet]
         do {
             sets = try await dependencies.workouts.sets(inWorkout: past.id)
