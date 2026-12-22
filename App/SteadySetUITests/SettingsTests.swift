@@ -47,6 +47,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
         app.swipeUp()
         XCTAssertTrue(privacy.waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.safety"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["settings.support"].exists)
         privacy.tap()
 
