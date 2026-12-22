@@ -26,5 +26,9 @@
 	</dict>
 	<key>SteadySetAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
+	<key>SteadySetPrivacyPolicyURL</key>
+	<string>https://keeganirish.github.io/SteadySet/privacy/</string>
+	<key>SteadySetSupportURL</key>
+	<string>https://keeganirish.github.io/SteadySet/support/</string>
 </dict>
 </plist>

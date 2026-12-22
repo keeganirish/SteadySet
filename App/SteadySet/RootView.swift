@@ -49,6 +49,7 @@ struct RootView: View {
             .tab("tab.history", icon: "clock.arrow.circlepath")
             SettingsView(
                 model: settings,
+                links: AppConfig.settingsLinks,
                 onEditTraining: { revisitSetup(at: .goal) },
                 onFindPlan: { revisitSetup(at: .plan) }
             )
