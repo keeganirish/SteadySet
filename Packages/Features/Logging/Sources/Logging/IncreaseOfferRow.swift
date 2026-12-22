@@ -75,7 +75,7 @@ struct IncreaseOfferRow: View {
                 stepLabel(step)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .accessibilityIdentifier("log.increase.apply")
         } else {
             Button {

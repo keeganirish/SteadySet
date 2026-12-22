@@ -36,7 +36,7 @@ struct MissedCard: View {
                     .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .accessibilityIdentifier("dashboard.missed.today")
             Button(action: onDismiss) {
                 Text("dashboard.missed.dismiss", bundle: .module)

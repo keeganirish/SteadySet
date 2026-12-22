@@ -113,7 +113,7 @@ struct PlanActions: View {
                 .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Palette.accent)
+        .tint(Palette.accentFill)
         .accessibilityIdentifier("onboarding.plan.start")
         .confirmationDialog(
             Text("onboarding.plan.replace.title", bundle: .module),

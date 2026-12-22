@@ -48,7 +48,7 @@ struct NextRoutineCard: View {
                     .frame(minHeight: Size.minimumTapTarget)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .accessibilityLabel(Text("dashboard.next.start.label \(routine.name)", bundle: .module))
             .accessibilityIdentifier("dashboard.next.start")
         }

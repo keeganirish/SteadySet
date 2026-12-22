@@ -12,6 +12,9 @@ public enum Palette {
     /// Deep evergreen: primary actions, checked-off sets, the streak ring. Lighter in dark mode
     /// so it keeps contrast against the near-black background.
     public static let accent = Color(Swatch.accent)
+    /// Behind the white label of a prominent button. Darker than ``accent`` in dark mode, where
+    /// white on the lighter green is hard to read.
+    public static let accentFill = Color(Swatch.accentFill)
     /// Off-white by day, near-black by night; warmer than pure white and black.
     public static let background = Color(Swatch.background)
     /// Cards and rows that sit on ``background``.

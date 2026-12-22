@@ -47,7 +47,7 @@ struct WelcomeActions: View {
                     .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .accessibilityIdentifier("onboarding.start")
             Button {
                 Task { await skip() }

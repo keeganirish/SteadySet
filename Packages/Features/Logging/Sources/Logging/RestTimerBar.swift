@@ -55,7 +55,7 @@ struct RestTimerBar: View {
                 .frame(minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Palette.accent)
+        .tint(Palette.accentFill)
         .accessibilityIdentifier("rest.skip")
     }
 
