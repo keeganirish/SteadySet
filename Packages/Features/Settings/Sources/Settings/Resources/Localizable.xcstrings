@@ -513,7 +513,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changing your answers or adding a plan never changes your existing routines."
+            "value" : "Changing your answers never changes your routines. Starting a plan asks before replacing your current schedule."
           }
         }
       }
