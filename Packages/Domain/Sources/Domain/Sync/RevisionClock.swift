@@ -28,4 +28,10 @@ public actor RevisionClock {
         persist(revision)
         return revision
     }
+
+    /// Moves past `revision`, read from a backup, so the next edit sorts after it.
+    public func observe(_ revision: HybridTimestamp) {
+        clock.observe(revision, now: now())
+        persist(clock.latest)
+    }
 }

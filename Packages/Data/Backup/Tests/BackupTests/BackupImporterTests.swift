@@ -13,11 +13,15 @@ struct BackupImporterTests {
     private let ids = SequentialIDs()
 
     private func backup(of stores: InMemoryStores) async throws -> Data {
-        try await BackupExporter(stores: Self.stores(stores), now: { Self.now }).exportAll()
+        try await BackupExporter(stores: Self.stores(stores), now: { Self.now }, timeZone: .gmt).exportAll()
     }
 
     private func restore(_ data: Data, into stores: InMemoryStores) async throws(DataImportError) {
-        try await BackupImporter(stores: Self.stores(stores)).importAll(from: data)
+        try await BackupImporter(stores: Self.stores(stores), revisions: clock()).importAll(from: data)
+    }
+
+    private func clock(at now: Date = Self.now) -> RevisionClock {
+        RevisionClock(resuming: nil, node: ids.make(), now: { now }, persist: { _ in })
     }
 
     private static func stores(_ stores: InMemoryStores) -> BackupStores {
@@ -129,6 +133,37 @@ struct BackupImporterTests {
         let restored = try #require(await target.profile())
         #expect(restored.id == current.id)
         #expect(restored.weightUnit == .kilograms)
+    }
+
+    @Test("Older backed-up settings apply on a new phone, but never replace a choice made there")
+    func restoresSettingsOnNewPhone() async throws {
+        let source = InMemoryStores()
+        try await source.save(try profile(.kilograms, revision: Self.older))
+        let data = try await backup(of: source)
+        let skippedSetup = InMemoryStores()
+        try await skippedSetup.save(try profile(.pounds, revision: Self.newer))
+        let choseRest = InMemoryStores()
+        var chosen = try profile(.pounds, revision: Self.newer)
+        chosen.defaultRest = .seconds(45)
+        try await choseRest.save(chosen)
+
+        try await restore(data, into: skippedSetup)
+        try await restore(data, into: choseRest)
+
+        #expect(await skippedSetup.profile()?.weightUnit == .kilograms)
+        #expect(await choseRest.profile() == chosen)
+    }
+
+    @Test("Edits after a restore sort later than the file, even if its phone's clock ran ahead")
+    func movesClockPastBackup() async throws {
+        let source = InMemoryStores()
+        try await source.save(try routine(named: "Push", id: ids.make(), revision: Self.newer))
+        let data = try await backup(of: source)
+        let revisions = clock(at: Date(timeIntervalSince1970: 0))
+
+        try await BackupImporter(stores: Self.stores(InMemoryStores()), revisions: revisions).importAll(from: data)
+
+        #expect(await revisions.next() > (try #require(HybridTimestamp(encoded: Self.newer))))
     }
 
     @Test("A damaged file, a newer format or an invalid record saves nothing")

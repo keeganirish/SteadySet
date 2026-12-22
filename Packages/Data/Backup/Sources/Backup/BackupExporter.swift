@@ -5,11 +5,13 @@ import Foundation
 public struct BackupExporter: DataExporter {
     private let stores: BackupStores
     private let now: @Sendable () -> Date
+    private let timeZone: TimeZone
 
-    /// An exporter reading `stores` and stamping files with `now`.
-    public init(stores: BackupStores, now: @escaping @Sendable () -> Date) {
+    /// An exporter reading `stores`, stamping files with `now` and dating table rows in `timeZone`.
+    public init(stores: BackupStores, now: @escaping @Sendable () -> Date, timeZone: TimeZone) {
         self.stores = stores
         self.now = now
+        self.timeZone = timeZone
     }
 
     /// The backup file's contents: the profile, the person's own and changed exercises,
@@ -42,7 +44,8 @@ public struct BackupExporter: DataExporter {
         let table = WorkoutTable(
             routineNames: Dictionary(routines.map { ($0.id, $0.name) }) { first, _ in first },
             catalog: try await ExerciseCatalog.load(from: stores.exercises),
-            unit: try await stores.profiles.profile()?.weightUnit ?? Preferences.standard.unit
+            unit: try await stores.profiles.profile()?.weightUnit ?? Preferences.standard.unit,
+            timeZone: timeZone
         )
         var rows = [WorkoutTable.header]
         for workout in try await stores.workouts.finishedWorkouts().reversed() {
