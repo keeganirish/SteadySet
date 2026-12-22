@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere are not affected."
+            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere and workouts already in Apple Health are not affected."
           }
         }
       }
@@ -122,6 +122,17 @@
         }
       }
     },
+    "privacy.policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
     "privacy.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -161,7 +172,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets read a short summary (routine names, streak and set counts) that SteadySet keeps on this iPhone for them."
+            "value" : "Widgets read a short summary that SteadySet keeps on this iPhone for them: your next routine, streak, workout days, latest record and weekly volume."
           }
         }
       }
@@ -470,6 +481,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default rest %@"
+          }
+        }
+      }
+    },
+    "settings.support" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help and Support"
           }
         }
       }
