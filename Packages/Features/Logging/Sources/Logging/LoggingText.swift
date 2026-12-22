@@ -23,7 +23,7 @@ extension LoggingFailure {
 
 extension View {
     /// Shows `failure` as an alert and clears it when dismissed.
-    func failureAlert(_ failure: Binding<LoggingFailure?>) -> some View {
+    public func failureAlert(_ failure: Binding<LoggingFailure?>) -> some View {
         alert(
             Text("log.error.title", bundle: .module),
             isPresented: Binding(
