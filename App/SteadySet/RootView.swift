@@ -54,7 +54,6 @@ struct RootView: View {
             )
             .tab("tab.settings", icon: "gearshape")
         }
-        .tint(Palette.accent)
         .fullScreenCover(isPresented: .constant(log.isActive || log.recap != nil)) {
             WorkoutLogView(model: log) { onPick in
                 LogExercisePicker(dependencies: dependencies.routines, onPick: onPick)
