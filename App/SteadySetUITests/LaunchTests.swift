@@ -35,6 +35,12 @@ extension XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: Self.setupTimeout), .completed)
     }
 
+    /// Switches tabs. iOS 26 can list a tab's button twice, so this takes the first.
+    @MainActor
+    func openTab(_ title: String, in app: XCUIApplication) {
+        app.tabBars.buttons[title].firstMatch.tap()
+    }
+
     /// Keeps a screenshot in the result bundle; CI exports these as the PR's preview.
     @MainActor
     func attachScreenshot(of app: XCUIApplication, named name: String) {
