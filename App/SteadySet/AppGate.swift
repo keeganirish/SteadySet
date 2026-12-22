@@ -22,7 +22,17 @@ struct AppGate: View {
         self.log = log
     }
 
+    // The link is handled here rather than in the app's screens because one that launches the
+    // app arrives while the stage is still loading, before those screens exist.
     var body: some View {
+        current
+            .onOpenURL { url in
+                guard let routineID = WorkoutLink.routineID(in: url) else { return }
+                Task { await dependencies.startWorkout(routineID: routineID, in: log) }
+            }
+    }
+
+    @ViewBuilder private var current: some View {
         switch stage {
         case .loading:
             Palette.background
