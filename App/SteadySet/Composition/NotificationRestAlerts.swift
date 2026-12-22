@@ -29,17 +29,19 @@ final class NotificationRestAlerts: NSObject, @unchecked Sendable {  // SAFETY: 
 }
 
 extension NotificationRestAlerts: RestAlerts {
-    /// Replaces any pending alert with one at `date`.
-    func schedule(at date: Date) async {
+    /// Replaces any pending alert with one at the end of `rest`. A rest can run out while the
+    /// permission prompt is open; that one gets no alert.
+    func schedule(_ rest: DateInterval) async {
         do {
             guard try await isAuthorized() else { return }
+            let delay = rest.end.timeIntervalSince(now())
+            guard delay > 0 else { return }
             let content = UNMutableNotificationContent()
             content.title = String(localized: "rest.notification.title")
             content.body = String(localized: "rest.notification.body")
             content.sound = UNNotificationSound(
                 named: UNNotificationSoundName("\(Self.soundName).\(Self.soundExtension)")
             )
-            let delay = max(date.timeIntervalSince(now()), 1)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
             try await center.add(UNNotificationRequest(identifier: Self.requestID, content: content, trigger: trigger))
         } catch {
@@ -47,8 +49,9 @@ extension NotificationRestAlerts: RestAlerts {
         }
     }
 
-    /// Withdraws the pending alert.
+    /// Withdraws the alert, whether it's still pending or already in Notification Center.
     func cancel() {
+        center.removeDeliveredNotifications(withIdentifiers: [Self.requestID])
         center.removePendingNotificationRequests(withIdentifiers: [Self.requestID])
     }
 
