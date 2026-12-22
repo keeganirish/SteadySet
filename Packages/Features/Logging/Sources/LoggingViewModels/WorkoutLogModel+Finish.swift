@@ -7,16 +7,33 @@ extension WorkoutLogModel {
         setList.sets.contains { $0.completedAt != nil }
     }
 
-    /// Ends the workout. Sets that were planned but never checked off are removed, so history
-    /// shows only what was done. With `updatingRoutine`, the routine's targets become what was
-    /// done today. A saved workout is also copied to Apple Health when the person turned that on.
+    // Longer than any rest between sets, so a workout still being trained isn't questioned.
+    private static let forgottenAfter: TimeInterval = 3_600
+    // Long enough to put the weights away.
+    private static let wrapUp: TimeInterval = 300
+
+    /// When the last set was checked off, if that was so long ago that the person probably
+    /// forgot to finish; `nil` otherwise.
+    public var forgottenSince: Date? {
+        guard let last = setList.sets.compactMap(\.completedAt).max(),
+            dependencies.now().timeIntervalSince(last) > Self.forgottenAfter
+        else { return nil }
+        return last
+    }
+
+    /// Ends the workout now or, when it was forgotten, five minutes after its last set. The end
+    /// time can be corrected afterwards with ``editEndTime()``.
+    ///
+    /// Sets that were planned but never checked off are removed, so history shows only what was
+    /// done. With `updatingRoutine`, the routine's targets become what was done today. A saved
+    /// workout is also copied to Apple Health when the person turned that on.
     public func finish(updatingRoutine: Bool) async {
         let revision = await dependencies.revisions.next()
         guard var finished = workout else { return }
         let now = dependencies.now()
         // A clock set back during the workout can't leave one that ends before it starts, which
         // could never be saved.
-        finished.endedAt = max(now, finished.startedAt)
+        finished.endedAt = max(forgottenSince?.addingTimeInterval(Self.wrapUp) ?? now, finished.startedAt)
         finished.revision = revision
         var unchecked = setList.sets.filter { $0.completedAt == nil }
         for index in unchecked.indices {
