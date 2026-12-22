@@ -1,0 +1,81 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_4_privacy"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+
+2026-12-22 19:38:16.017524+0000 SteadySetUITests-Runner[39252:117790] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 19:38:23.785.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 19:38:23.787.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 19:38:23.789.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_4_privacy]' started.
+    t =     0.01s Start Test at 2026-12-22 19:38:23.805
+    t =     0.05s Set Up
+    t =     0.13s Open com.keeganirish.steadyset
+    t =     0.14s     Launch com.keeganirish.steadyset
+2026-12-22 19:38:24.086 xcodebuild[39025:117030] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 19:38:24.086 xcodebuild[39025:117030] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     7.34s         Setting up automation session
+    t =    15.39s         Wait for com.keeganirish.steadyset to idle
+    t =    18.36s Waiting 60.0s for "Settings" Button to exist
+    t =    19.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    19.39s         Checking existence of `"Settings" Button`
+    t =    21.30s Tap "Settings" Button
+    t =    21.30s     Wait for com.keeganirish.steadyset to idle
+    t =    21.44s     Find the "Settings" Button
+    t =    25.86s     Check for interrupting elements affecting "Settings" Button
+    t =    26.08s     Synthesize event
+    t =    26.42s     Wait for com.keeganirish.steadyset to idle
+    t =    31.06s Waiting 60.0s for "settings.units" SegmentedControl to exist
+    t =    32.07s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.units" SegmentedControl`
+    t =    32.07s         Checking existence of `"settings.units" SegmentedControl`
+    t =    32.60s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    32.60s     Wait for com.keeganirish.steadyset to idle
+    t =    32.61s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    32.82s     Check for interrupting elements affecting "SteadySet" Application
+    t =    33.11s     Synthesize event
+    t =    33.57s     Wait for com.keeganirish.steadyset to idle
+    t =    34.53s Waiting 60.0s for "settings.privacy" Button to exist
+    t =    35.59s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.privacy" Button`
+    t =    35.59s         Checking existence of `"settings.privacy" Button`
+    t =    35.90s Tap "settings.privacy" Button
+    t =    35.90s     Wait for com.keeganirish.steadyset to idle
+    t =    35.91s     Find the "settings.privacy" Button
+    t =    36.20s     Check for interrupting elements affecting "settings.privacy" Button
+    t =    36.49s     Synthesize event
+    t =    36.84s     Wait for com.keeganirish.steadyset to idle
+    t =    37.59s Waiting 60.0s for "Stays on This iPhone" StaticText to exist
+    t =    38.59s     Checking `Expect predicate `existsNoRetry == 1` for object "Stays on This iPhone" StaticText`
+    t =    38.59s         Checking existence of `"Stays on This iPhone" StaticText`
+    t =    41.74s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_4_privacy]' passed (42.848 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-22 19:39:06.651.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.848 (42.862) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-22 19:39:06.653.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.848 (42.866) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 19:39:06.654.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.848 (42.869) seconds
+2026-12-22 19:39:08.010 xcodebuild[39025:117030] [MT] IDETestOperationsObserverDebug: 57.839 elapsed -- Testing started completed.
+2026-12-22 19:39:08.010 xcodebuild[39025:117030] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 19:39:08.010 xcodebuild[39025:117030] [MT] IDETestOperationsObserverDebug: 57.839 sec, +57.839 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.22_19-38-09-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
