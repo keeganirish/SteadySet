@@ -30,6 +30,7 @@ struct RoutineEditorView: View {
             .failureAlert($model.failure)
             .task { await model.load() }
         }
+        .interactiveDismissDisabled(model.hasChanges)
     }
 
     private var title: Text {
@@ -135,6 +136,10 @@ private struct RoutineEntryRow: View {
         .padding(.vertical, Spacing.xSmall)
     }
 
+    private var typedWeight: Weight? {
+        startingWeight.flatMap { Weight($0, unit) }
+    }
+
     // Blank is a valid answer: the first session fills it in from what was lifted.
     private var startingWeightField: some View {
         LabeledContent {
@@ -158,10 +163,12 @@ private struct RoutineEntryRow: View {
         }
         .frame(minHeight: Size.minimumTapTarget)
         .onAppear { startingWeight = entry.targetWeight?.value(in: unit) }
-        .onChange(of: startingWeight) { _, value in
-            if value != entry.targetWeight?.value(in: unit) { onStartingWeight(value) }
+        .onChange(of: startingWeight) { _, value in onStartingWeight(value) }
+        .onChange(of: entry.targetWeight) { _, weight in
+            // Pounds don't convert to whole grams and back exactly, so writing 2 lb back
+            // mid-typing would drop the point from "2.5".
+            if typedWeight != weight { startingWeight = weight?.value(in: unit) }
         }
-        .onChange(of: entry.targetWeight) { _, weight in startingWeight = weight?.value(in: unit) }
     }
 
     // Each end's stepper stops at the other end, so the range can never invert.

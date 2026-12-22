@@ -117,13 +117,14 @@ public struct RoutineListView: View {
     }
 
     @ViewBuilder private var undoBanner: some View {
-        if model.recentlyDeleted != nil {
+        if let deleted = model.recentlyDeleted {
             UndoBanner(
                 message: Text("routines.deleted", bundle: .module),
                 actionTitle: Text("common.undo", bundle: .module),
                 onUndo: { Task { await model.undoDelete() } },
                 onDismiss: { model.dismissUndo() }
             )
+            .id(deleted.id)  // A second delete gets its own full undo window.
         }
     }
 }
