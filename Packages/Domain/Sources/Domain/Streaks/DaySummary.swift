@@ -10,9 +10,10 @@ public struct DaySummary: Sendable {
     /// Each day of the week, in the order the person's week starts.
     public let week: [(day: Date, status: PlanDay)]
 
-    /// The summary as of `now`, from the person's routines and finished workouts.
-    public init(routines: [Routine], workouts: [Workout], now: Date, calendar: Calendar) {
-        let plan = DailyStreak(routines: routines, workouts: workouts, calendar: calendar)
+    /// The summary as of `now`, from the person's routines, finished workouts and the `active`
+    /// one in progress, if any.
+    public init(routines: [Routine], workouts: [Workout], active: Workout?, now: Date, calendar: Calendar) {
+        let plan = DailyStreak(routines: routines, workouts: workouts, active: active, calendar: calendar)
         next = Routine.next(from: routines, after: workouts, now: now, calendar: calendar)
         streak = plan.count(now: now)
         week = plan.week(containing: now)

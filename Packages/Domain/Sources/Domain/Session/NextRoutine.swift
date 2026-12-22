@@ -28,8 +28,7 @@ extension Routine {
         }
         let today = calendar.startOfDay(for: now)
         let doneToday = Set(
-            workouts.filter { $0.endedAt.map { calendar.isDate($0, inSameDayAs: now) } ?? false }
-                .compactMap(\.routineID)
+            workouts.filter { $0.planDay(in: calendar) == today }.compactMap(\.routineID)
         )
         let daysToCheck = Weekday.allCases.count + 1
         for offset in 0..<daysToCheck {
