@@ -12,7 +12,7 @@ extension Routine {
         now: Date,
         calendar: Calendar
     ) -> (routine: Routine, day: Date)? {
-        let finished = workouts.compactMap(\.endedAt)
+        let finished = workouts.compactMap { $0.planDay(in: calendar) }
         let today = calendar.startOfDay(for: now)
         guard let first = finished.min(), let todayWeekday = Weekday(rawValue: calendar.component(.weekday, from: now))
         else { return nil }

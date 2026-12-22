@@ -8,7 +8,8 @@ public enum PlanDay: Equatable, Sendable {
     case rest
     /// A past workout day with no workout; it ends the streak.
     case missed
-    /// Today is a workout day and the workout isn't done yet.
+    /// Today is a workout day and the workout isn't done yet, or yesterday's is still in progress
+    /// shortly after midnight.
     case due
     /// A workout day still to come.
     case planned
@@ -22,16 +23,18 @@ public enum PlanDay: Equatable, Sendable {
 public struct DailyStreak: Sendable {
     private let calendar: Calendar
     private let workoutDays: Set<Weekday>
-    private let trainedDays: Set<DateComponents>
+    private let trainedDays: Set<Date>
     private let firstWorkout: Date?
+    private let active: Workout?
 
-    /// A streak for the weekly plan made of `routines` and the finished `workouts`.
-    public init(routines: [Routine], workouts: [Workout], calendar: Calendar) {
+    /// A streak for the weekly plan made of `routines` and the finished `workouts`. `active` is
+    /// the workout in progress, which keeps its day open past midnight while it can still count.
+    public init(routines: [Routine], workouts: [Workout], active: Workout?, calendar: Calendar) {
         self.calendar = calendar
         workoutDays = routines.reduce(into: []) { $0.formUnion($1.weekdays) }
-        let finished = workouts.compactMap(\.endedAt)
-        trainedDays = Set(finished.map(calendar.day(containing:)))
-        firstWorkout = finished.min().map(calendar.startOfDay(for:))
+        trainedDays = Set(workouts.compactMap { $0.planDay(in: calendar) })
+        firstWorkout = trainedDays.min()
+        self.active = active
     }
 
     /// Days in a row as of `now`, counted back to the first workout ever finished.
@@ -61,20 +64,19 @@ public struct DailyStreak: Sendable {
 
     /// The status of the day containing `day`.
     public func status(of day: Date, now: Date) -> PlanDay {
-        if trainedDays.contains(calendar.day(containing: day)) { return .trained }
+        let start = calendar.startOfDay(for: day)
+        if trainedDays.contains(start) { return .trained }
         let isWorkoutDay =
             workoutDays.isEmpty
             || Weekday(rawValue: calendar.component(.weekday, from: day)).map(workoutDays.contains) == true
         guard isWorkoutDay else { return .rest }
         let today = calendar.startOfDay(for: now)
-        let start = calendar.startOfDay(for: day)
-        if start == today { return .due }
+        if start == today || isHeldOpen(start, now: now) { return .due }
         return start < today ? .missed : .planned
     }
-}
 
-extension Calendar {
-    func day(containing date: Date) -> DateComponents {
-        dateComponents([.year, .month, .day], from: date)
+    private func isHeldOpen(_ day: Date, now: Date) -> Bool {
+        guard let active, calendar.startOfDay(for: active.startedAt) == day else { return false }
+        return calendar.endOfGrace(after: day).map { now < $0 } ?? false
     }
 }
