@@ -7,6 +7,10 @@ import Observation
 @MainActor
 @Observable
 public final class RestTimerModel {
+    /// How late a countdown can finish and still sound: later means the app was suspended
+    /// when the rest ended, and the notification has already told the person.
+    private static let punctualFinish: TimeInterval = 2
+
     /// When the current rest ends; `nil` when no rest is running.
     public private(set) var endsAt: Date?
     /// The full length of the current rest, for the progress ring.
@@ -26,8 +30,10 @@ public final class RestTimerModel {
     /// Whether a rest is counting down.
     public var isRunning: Bool { endsAt != nil }
 
-    /// Starts a rest of `duration`, replacing any rest already running.
+    /// Starts a rest of `duration`, replacing any rest already running. An exercise with no
+    /// rest only ends the previous one.
     public func start(_ duration: Duration) {
+        guard duration > .zero else { return skip() }
         total = duration
         run(until: dependencies.now().addingTimeInterval(duration.timeInterval))
     }
@@ -50,10 +56,17 @@ public final class RestTimerModel {
         changeAlert { await $0.cancel() }
     }
 
+    /// Waits until every alert change so far has reached the system, for callers whose
+    /// process may be suspended as soon as they return.
+    public func alertsSettled() async {
+        await alertChanges?.value
+    }
+
     private func run(until end: Date) {
         countdown?.cancel()
         endsAt = end
-        changeAlert { await $0.schedule(at: end) }
+        let rest = DateInterval(start: end.addingTimeInterval(-total.timeInterval), end: end)
+        changeAlert { await $0.schedule(rest) }
         let sleep = dependencies.sleep
         let remaining = Duration.seconds(end.timeIntervalSince(dependencies.now()))
         countdown = Task {
@@ -62,7 +75,8 @@ public final class RestTimerModel {
             } catch {
                 return  // Cancelled: a newer rest or a skip replaced this one.
             }
-            await finish()
+            guard !Task.isCancelled else { return }
+            finish(due: end)
         }
     }
 
@@ -75,11 +89,14 @@ public final class RestTimerModel {
         }
     }
 
-    private func finish() async {
+    private func finish(due end: Date) {
         countdown = nil
         endsAt = nil
+        guard dependencies.now().timeIntervalSince(end) < Self.punctualFinish else {
+            return changeAlert { await $0.cancel() }
+        }
         finishedCount += 1
-        await dependencies.alerts.play()
+        changeAlert { await $0.play() }
     }
 }
 
