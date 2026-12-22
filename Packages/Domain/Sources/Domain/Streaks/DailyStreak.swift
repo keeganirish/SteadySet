@@ -4,9 +4,10 @@ import Foundation
 public enum PlanDay: Equatable, Sendable {
     /// A workout was finished that day, scheduled or not.
     case trained
-    /// Not a workout day, and nothing was done; it still counts toward the streak.
+    /// Not a workout day, and nothing was done; it still counts toward the streak. Also any past
+    /// day before the first workout.
     case rest
-    /// A past workout day with no workout; it ends the streak.
+    /// A past workout day with no workout, after the first one ever finished; it ends the streak.
     case missed
     /// Today is a workout day and the workout isn't done yet, or yesterday's is still in progress
     /// shortly after midnight.
@@ -83,7 +84,9 @@ public struct DailyStreak: Sendable {
         guard isWorkoutDay else { return .rest }
         let today = calendar.startOfDay(for: now)
         if start == today || isHeldOpen(start, now: now) { return .due }
-        return start < today ? .missed : .planned
+        if start > today { return .planned }
+        // Nothing can be missed before the first workout, such as the days before installing.
+        return firstWorkout.map { start > $0 } == true ? .missed : .rest
     }
 
     private func isHeldOpen(_ day: Date, now: Date) -> Bool {
