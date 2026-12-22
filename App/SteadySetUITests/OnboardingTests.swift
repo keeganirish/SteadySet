@@ -13,6 +13,8 @@ final class OnboardingTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
         app.launch()
 
+        XCTAssertTrue(app.staticTexts["onboarding.safety"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "0 Setup – welcome")
         tap("onboarding.start", in: app)
         tap("onboarding.goal.muscle", in: app)
         tap("onboarding.experience.new", in: app)
