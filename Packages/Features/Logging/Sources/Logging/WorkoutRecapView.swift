@@ -5,6 +5,7 @@ import SwiftUI
 
 /// The workout just saved: how long it took, what was done, and any records.
 struct WorkoutRecapView: View {
+    let model: WorkoutLogModel
     let recap: WorkoutRecap
     let onDone: () -> Void
 
@@ -30,6 +31,7 @@ struct WorkoutRecapView: View {
                 stat("recap.duration", icon: "timer") {
                     Text(recap.duration, format: .units(allowed: [.hours, .minutes], width: .abbreviated))
                 }
+                EndTimeRow(model: model, endedAt: recap.endedAt)
                 stat("recap.sets", icon: "checkmark.circle") {
                     Text(recap.sets, format: .number)
                 }
