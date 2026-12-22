@@ -1,10 +1,10 @@
 name: widget probe (throwaway)
 concurrency:
-  group: widget-probe
+  group: widget-probe-arm
   cancel-in-progress: true
 on:
   push:
-    branches: [claude/v1-widget-probe]
+    branches: [claude/v1-widget-probe-arm]
 permissions:
   contents: read
 jobs:
