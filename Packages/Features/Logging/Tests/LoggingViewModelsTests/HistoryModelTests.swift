@@ -33,6 +33,24 @@ struct HistoryModelTests {
         #expect(entry.setCount == 2)
     }
 
+    @Test("A deleted routine still names its past workouts, in the list and when opened")
+    func keepsDeletedRoutineName() async throws {
+        var routine = try await fixture.routine(sets: 1)
+        let workout = try await logWorkout(routine)
+        routine.deletedAt = LoggingFixture.now
+        routine.revision = await fixture.dependencies.revisions.next()
+        try await fixture.stores.save(routine)
+        let history = HistoryModel(dependencies: fixture.dependencies)
+
+        await history.load()
+        let editor = history.makeEditor()
+        await editor.open(workout)
+
+        #expect(await fixture.stores.routines().isEmpty)
+        #expect(history.results.first?.routineName == "Push")
+        #expect(editor.routine?.name == "Push")
+    }
+
     @Test("Search matches routine or exercise names, ignoring case")
     func searches() async throws {
         _ = try await logWorkout(try await fixture.routine(sets: 1))

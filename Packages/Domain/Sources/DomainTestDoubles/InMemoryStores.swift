@@ -78,6 +78,11 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedRoutines.values.filter { $0.deletedAt == nil }.sorted { $0.name < $1.name }
     }
 
+    /// Deleted routines.
+    public func deletedRoutines() -> [Routine] {
+        storedRoutines.values.filter { $0.deletedAt != nil }
+    }
+
     /// Validates and stores, keeping the newer revision and the schedule it replaced.
     public func save(_ routine: Routine) throws {
         let before = plannedDays

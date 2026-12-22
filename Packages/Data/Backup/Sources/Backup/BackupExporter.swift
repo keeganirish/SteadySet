@@ -15,7 +15,8 @@ public struct BackupExporter: DataExporter {
     }
 
     /// The backup file's contents: the profile, the person's own and changed exercises,
-    /// routines, every workout with its sets, including one still in progress, and body weight.
+    /// routines including deleted ones, every workout with its sets, including one still in
+    /// progress, and body weight.
     public func exportAll() async throws -> Data {
         var workouts = try await stores.workouts.finishedWorkouts()
         if let unfinished = try await stores.workouts.unfinishedWorkout() {
@@ -31,7 +32,7 @@ public struct BackupExporter: DataExporter {
             exportedAt: now(),
             profile: try await stores.profiles.profile().map(ProfileRecord.init),
             exercises: try await stores.exercises.exercises().map(ExerciseRecord.init),
-            routines: try await stores.routines.routines().map(RoutineRecord.init),
+            routines: try await allRoutines().map(RoutineRecord.init),
             workouts: workoutRecords,
             bodyWeights: try await stores.bodyWeights.bodyWeights().compactMap(BodyWeightRecord.init),
             pastSchedules: try await stores.routines.pastSchedules().map(PastScheduleRecord.init)
@@ -41,7 +42,7 @@ public struct BackupExporter: DataExporter {
 
     /// One row per set of every finished workout, oldest first, under a header row.
     public func exportWorkoutTable() async throws -> Data {
-        let routines = try await stores.routines.routines()
+        let routines = try await allRoutines()
         let table = WorkoutTable(
             routineNames: Dictionary(routines.map { ($0.id, $0.name) }) { first, _ in first },
             catalog: try await ExerciseCatalog.load(from: stores.exercises),
@@ -54,6 +55,11 @@ public struct BackupExporter: DataExporter {
             rows += sets.map { table.row(for: $0, in: workout) }
         }
         return WorkoutTable.data(rows)
+    }
+
+    /// Deleted routines included, so workouts done from them keep their names.
+    private func allRoutines() async throws -> [Routine] {
+        try await stores.routines.routines() + stores.routines.deletedRoutines()
     }
 }
 
