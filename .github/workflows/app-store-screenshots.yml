@@ -1,4 +1,4 @@
-# Captures App Store screenshots and pushes them to claude/app-store-screenshots-output.
+# Captures App Store screenshots and pushes them to claude/app-store-screenshots-output-<runner>.
 # Lives only on this branch: it needs write access, which main's workflows never get.
 name: App Store screenshots
 
@@ -13,13 +13,17 @@ concurrency:
   group: app-store-screenshots
   cancel-in-progress: true
 
-env:
-  OUTPUT_BRANCH: claude/app-store-screenshots-output
-
 jobs:
   capture:
-    runs-on: macos-latest
-    timeout-minutes: 60
+    # Both are free standard runners. Intel ones start when the arm64 pool is out of capacity.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      OUTPUT_BRANCH: claude/app-store-screenshots-output-${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate Xcode project
