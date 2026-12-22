@@ -178,6 +178,10 @@ jobs:
       - name: Dead code (M-02)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: |
-          brew install periphery
-          periphery scan --project "$XCODE_PROJECT" --schemes "$XCODE_SCHEME" \
+          # Homebrew has no Intel build of Periphery and compiles it from source for 20 minutes.
+          curl -sSfL -o "$RUNNER_TEMP/periphery.zip" \
+            "https://github.com/peripheryapp/periphery/releases/download/${PERIPHERY_VERSION}/periphery-${PERIPHERY_VERSION}.zip"
+          echo "${PERIPHERY_SHA256}  $RUNNER_TEMP/periphery.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/periphery.zip" -d "$RUNNER_TEMP/periphery"
+          "$RUNNER_TEMP/periphery/periphery" scan --project "$XCODE_PROJECT" --schemes "$XCODE_SCHEME" \
             --retain-swift-ui-previews --retain-equatable-properties --strict --quiet
