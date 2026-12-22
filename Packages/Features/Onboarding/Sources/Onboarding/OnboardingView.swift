@@ -100,7 +100,7 @@ public struct OnboardingView: View {
                     .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .disabled(!model.canContinue)
             .accessibilityIdentifier("onboarding.continue")
         case .plan:
