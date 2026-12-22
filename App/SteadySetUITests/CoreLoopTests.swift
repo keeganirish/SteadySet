@@ -62,12 +62,18 @@ final class CoreLoopTests: XCTestCase {
         startAgain(in: app)
     }
 
-    /// Waits for the saved workout's recap and closes it.
+    /// Waits for the saved workout's recap, opens and saves its end time, and closes it.
     @MainActor
     private func closeRecap(in app: XCUIApplication) {
         let done = app.buttons["recap.done"]
         XCTAssertTrue(done.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6b Workout recap")
+        app.buttons["endTime"].tap()
+        let save = app.buttons["endTime.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "6c End time")
+        save.tap()
+        waitUntilGone(save)
         done.tap()
         waitUntilGone(done)
     }

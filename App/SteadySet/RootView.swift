@@ -82,8 +82,9 @@ struct RootView: View {
             }
         }
         .onChange(of: isCovered) { _, isCovered in
-            // The tab underneath doesn't reappear when the cover closes, so it would keep old targets.
-            if !isCovered { Task { await reloadLists() } }
+            // The tab underneath doesn't reappear when the cover closes, so it would keep old
+            // targets, and an end time corrected in the recap can move the workout to another day.
+            if !isCovered { Task { await reloadAfterWorkout() } }
         }
         .failureAlert(launchFailure)
         .onChange(of: scenePhase) { _, phase in refresh(for: phase) }
@@ -105,6 +106,12 @@ struct RootView: View {
         case .background: Task { await dependencies.widgets.publish() }
         default: break
         }
+    }
+
+    private func reloadAfterWorkout() async {
+        await reloadLists()
+        await summary.load()
+        await dependencies.widgets.publish()
     }
 
     private func reloadLists() async {
