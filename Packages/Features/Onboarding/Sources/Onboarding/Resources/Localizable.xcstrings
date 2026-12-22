@@ -705,6 +705,50 @@
         }
       }
     },
+    "onboarding.plan.replace.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Both"
+          }
+        }
+      }
+    },
+    "onboarding.plan.replace.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace Schedule"
+          }
+        }
+      }
+    },
+    "onboarding.plan.replace.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replacing takes your current routines off their days. They stay in your list, and nothing is deleted."
+          }
+        }
+      }
+    },
+    "onboarding.plan.replace.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace your current schedule?"
+          }
+        }
+      }
+    },
     "onboarding.plan.start" : {
       "extractionState" : "manual",
       "localizations" : {

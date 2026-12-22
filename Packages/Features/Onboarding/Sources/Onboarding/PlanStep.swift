@@ -80,7 +80,7 @@ private struct ExerciseLine: View {
 
 /// Start the plan, look at another goal's plan, or build routines by hand.
 struct PlanActions: View {
-    let model: OnboardingModel
+    @Bindable var model: OnboardingModel
 
     var body: some View {
         VStack(spacing: Spacing.small) {
@@ -107,7 +107,7 @@ struct PlanActions: View {
 
     private var startButton: some View {
         Button {
-            Task { await model.startPlan() }
+            Task { await model.requestStart() }
         } label: {
             Text("onboarding.plan.start", bundle: .module)
                 .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
@@ -115,6 +115,28 @@ struct PlanActions: View {
         .buttonStyle(.borderedProminent)
         .tint(Palette.accent)
         .accessibilityIdentifier("onboarding.plan.start")
+        .confirmationDialog(
+            Text("onboarding.plan.replace.title", bundle: .module),
+            isPresented: $model.asksToReplace,
+            titleVisibility: .visible
+        ) {
+            replaceActions
+        } message: {
+            Text("onboarding.plan.replace.message", bundle: .module)
+        }
+    }
+
+    @ViewBuilder private var replaceActions: some View {
+        Button {
+            Task { await model.startPlan(replacing: true) }
+        } label: {
+            Text("onboarding.plan.replace.confirm", bundle: .module)
+        }
+        Button {
+            Task { await model.startPlan(replacing: false) }
+        } label: {
+            Text("onboarding.plan.replace.add", bundle: .module)
+        }
     }
 
     private var otherPlans: some View {
