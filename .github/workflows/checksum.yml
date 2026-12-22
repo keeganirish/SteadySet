@@ -1,0 +1,14 @@
+name: checksum (throwaway)
+on:
+  push:
+    branches: [claude/tool-checksum]
+permissions:
+  contents: read
+jobs:
+  checksum:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSfL -o p.zip https://github.com/peripheryapp/periphery/releases/download/3.8.0/periphery-3.8.0.zip
+          sha256sum p.zip; unzip -l p.zip; unzip -q p.zip; file periphery libIndexStore.dylib
+          curl -sSfL https://api.github.com/repos/peripheryapp/periphery/releases/tags/3.8.0 | jq -r '.body, (.assets[]|"\(.name) \(.digest) \(.uploader.login)")'
