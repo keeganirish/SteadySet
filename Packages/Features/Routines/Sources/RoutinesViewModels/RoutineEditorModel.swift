@@ -34,6 +34,12 @@ public final class RoutineEditorModel: Identifiable {
     /// Whether this creates a routine rather than changing one.
     public var isNew: Bool { original == nil }
 
+    /// Whether anything differs from the stored routine, so a stray swipe can't throw it away.
+    public var hasChanges: Bool {
+        name != (original?.name ?? "") || entries != (original?.exercises ?? [])
+            || weekdays != (original?.weekdays ?? [])
+    }
+
     /// A routine needs a name and at least one exercise.
     public var canSave: Bool {
         !trimmedName.isEmpty && !entries.isEmpty
