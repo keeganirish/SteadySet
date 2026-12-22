@@ -22,11 +22,15 @@ public struct WorkoutLogView<Picker: View>: View {
 
     /// Sets by exercise, the rest bar while resting, and Finish; once saved, the workout's recap.
     public var body: some View {
-        if let recap = model.recap, !model.isActive {
-            WorkoutRecapView(recap: recap) { model.recap = nil }
-        } else {
-            log
+        Group {
+            if let recap = model.recap, !model.isActive {
+                WorkoutRecapView(recap: recap) { model.recap = nil }
+            } else {
+                log
+            }
         }
+        // On both screens, since a routine that couldn't be updated is reported over the recap.
+        .failureAlert($model.failure)
     }
 
     private var log: some View {
@@ -43,7 +47,6 @@ public struct WorkoutLogView<Picker: View>: View {
                 .sheet(isPresented: $isAddingExercise) {
                     exercisePicker { exercise in Task { await model.addExercise(exercise) } }
                 }
-                .failureAlert($model.failure)
         }
     }
 
