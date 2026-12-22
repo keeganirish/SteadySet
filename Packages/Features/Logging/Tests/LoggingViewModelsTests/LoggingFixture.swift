@@ -71,6 +71,20 @@ struct LoggingFixture {
     }
 }
 
+/// A clock the test moves by hand.
+final class MovableClock: @unchecked Sendable {  // SAFETY: `time` is only touched under `lock`
+    private let lock = NSLock()
+    private var time: Date
+
+    init(_ start: Date) { time = start }
+
+    var now: Date { lock.withLock { time } }
+
+    func advance(by interval: TimeInterval) {
+        lock.withLock { time = time.addingTimeInterval(interval) }
+    }
+}
+
 enum FixtureError: Error {
     case emptyLibrary
 }
