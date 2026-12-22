@@ -33,6 +33,34 @@ struct WorkoutLogModelTests {
         #expect(model.workout == first)
     }
 
+    @Test("Two starts at once, as from a double tap, store one workout")
+    func doubleStart() async throws {
+        let model = WorkoutLogModel(dependencies: fixture.dependencies)
+        let routine = try await fixture.routine(sets: 1)
+
+        async let first: Void = model.start(routine)
+        async let second: Void = model.start(routine)
+        _ = await (first, second)
+        await model.discard()
+
+        // A second workout would still be unfinished here and reopen at the next launch.
+        #expect(await fixture.stores.unfinishedWorkout() == nil)
+    }
+
+    @Test("A weight typed just before the check is kept when both save at once")
+    func overlappingEdits() async throws {
+        let model = try await started()
+        let set = try #require(model.setList.sets.first)
+
+        async let typed: Void = model.updateWeight(of: set.id, to: 140)
+        async let checked: Void = model.toggleCompletion(of: set.id)
+        _ = await (typed, checked)
+
+        let stored = await fixture.stores.sets(inWorkout: set.workoutID).first { $0.id == set.id }
+        #expect(stored?.weight == Weight(140, .pounds))
+        #expect(stored?.completedAt == LoggingFixture.now)
+    }
+
     @Test("Checking off a set saves it and starts the exercise's rest")
     func checkOffSavesAndRests() async throws {
         let model = try await started()
