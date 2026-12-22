@@ -138,6 +138,10 @@ public struct SettingsView: View {
                 Text("privacy.title", bundle: .module)
             }
             .accessibilityIdentifier("settings.privacy")
+            Link(destination: links.safety) {
+                Text("settings.safety", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.safety")
             Link(destination: links.support) {
                 Text("settings.support", bundle: .module)
             }

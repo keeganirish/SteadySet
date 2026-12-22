@@ -485,6 +485,17 @@
         }
       }
     },
+    "settings.safety" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health and Safety"
+          }
+        }
+      }
+    },
     "settings.support" : {
       "extractionState" : "manual",
       "localizations" : {

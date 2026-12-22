@@ -5,6 +5,7 @@ import Settings
 enum AppConfig {
     private static let appGroupKey = "SteadySetAppGroup"
     private static let privacyPolicyKey = "SteadySetPrivacyPolicyURL"
+    private static let safetyKey = "SteadySetSafetyURL"
     private static let supportKey = "SteadySetSupportURL"
 
     /// The App Group shared with the widgets and Live Activity, where the store lives.
@@ -17,7 +18,11 @@ enum AppConfig {
 
     /// The public pages Settings links to; App Review requires the privacy policy to be one.
     static var settingsLinks: SettingsLinks {
-        SettingsLinks(privacyPolicy: url(for: privacyPolicyKey), support: url(for: supportKey))
+        SettingsLinks(
+            privacyPolicy: url(for: privacyPolicyKey),
+            safety: url(for: safetyKey),
+            support: url(for: supportKey)
+        )
     }
 
     private static func url(for key: String) -> URL {
