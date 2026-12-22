@@ -28,12 +28,14 @@ struct GraceHourTests {
         )
     }
 
-    private func streak(_ workout: Workout, calendar: Calendar) throws -> DailyStreak {
+    /// A daily plan with `last` and a workout two days before it, so the day between can be missed.
+    private func streak(_ last: Workout, calendar: Calendar) throws -> DailyStreak {
         let everyDay = try routine(on: Set(Weekday.allCases))
+        let earlier = try #require(calendar.date(byAdding: .day, value: -2, to: last.startedAt))
         return DailyStreak(
             routines: [everyDay],
             pastSchedules: [],
-            workouts: [workout],
+            workouts: [try workout(from: earlier, to: earlier), last],
             active: nil,
             calendar: calendar
         )

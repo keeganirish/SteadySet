@@ -132,6 +132,14 @@ struct DailyStreakTests {
         #expect(streak.week(containing: now).map(\.status) == [.trained, .rest, .due, .rest, .planned, .rest, .rest])
     }
 
+    @Test("Days before the first workout aren't missed", arguments: [Set<Weekday>(), [.monday, .wednesday]])
+    func startsWithFirstWorkout(days: Set<Weekday>) throws {
+        let monday = try #require(calendar.date(byAdding: .day, value: -2, to: now))
+
+        #expect(try streak(days, trainedDaysAgo: []).status(of: monday, now: now) == .rest)
+        #expect(try streak(days, trainedDaysAgo: [3]).status(of: monday, now: now) == .missed)
+    }
+
     /// Trains every day for `days` days from `first`, then counts at the last workout.
     private func countDaily(days: Int, from first: Date, calendar: Calendar) throws -> Int {
         let workouts = try (0..<days).map { offset in
