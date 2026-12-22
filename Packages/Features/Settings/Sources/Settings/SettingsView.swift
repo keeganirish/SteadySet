@@ -4,17 +4,24 @@ import SettingsViewModels
 import SwiftUI
 
 /// The setup answers, units, the default rest between sets, backing up or deleting everything
-/// stored on the device, and what happens to that data.
+/// stored on the device, what happens to that data, and where to get help.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
     @State private var isConfirmingErase = false
+    private let links: SettingsLinks
     private let onEditTraining: () -> Void
     private let onFindPlan: () -> Void
 
     /// Settings driven by `model`; the app starts over once `model.isErased` is set.
     /// `onEditTraining` and `onFindPlan` open setup again at its questions or its plan.
-    public init(model: SettingsModel, onEditTraining: @escaping () -> Void, onFindPlan: @escaping () -> Void) {
+    public init(
+        model: SettingsModel,
+        links: SettingsLinks,
+        onEditTraining: @escaping () -> Void,
+        onFindPlan: @escaping () -> Void
+    ) {
         self.model = model
+        self.links = links
         self.onEditTraining = onEditTraining
         self.onFindPlan = onFindPlan
     }
@@ -28,7 +35,7 @@ public struct SettingsView: View {
                 rest
                 health
                 BackupSection(model: model)
-                privacy
+                about
                 erase
             }
             .tint(Palette.accent)
@@ -123,14 +130,18 @@ public struct SettingsView: View {
         }
     }
 
-    private var privacy: some View {
+    private var about: some View {
         Section {
             NavigationLink {
-                PrivacyView()
+                PrivacyView(policy: links.privacyPolicy)
             } label: {
                 Text("privacy.title", bundle: .module)
             }
             .accessibilityIdentifier("settings.privacy")
+            Link(destination: links.support) {
+                Text("settings.support", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.support")
         }
     }
 
