@@ -11,10 +11,12 @@ extension WorkoutLogModel {
     /// shows only what was done. With `updatingRoutine`, the routine's targets become what was
     /// done today. A saved workout is also copied to Apple Health when the person turned that on.
     public func finish(updatingRoutine: Bool) async {
+        let revision = await dependencies.revisions.next()
         guard var finished = workout else { return }
         let now = dependencies.now()
-        let revision = await dependencies.revisions.next()
-        finished.endedAt = now
+        // A clock set back during the workout can't leave one that ends before it starts, which
+        // could never be saved.
+        finished.endedAt = max(now, finished.startedAt)
         finished.revision = revision
         var unchecked = setList.sets.filter { $0.completedAt == nil }
         for index in unchecked.indices {
@@ -27,12 +29,12 @@ extension WorkoutLogModel {
             failure = .saveFailed
             return
         }
-        await dependencies.health?.record(finished)
+        let updated = routine?.updated(toMatch: setList.sets, revision: revision, makeID: dependencies.makeID)
         recap = recap(of: finished)
-        if updatingRoutine, let routine {
-            await save(routine.updated(toMatch: setList.sets, revision: revision, makeID: dependencies.makeID))
-        }
+        // The workout is stored, so the screen moves on before the slower Apple Health copy.
         reset()
+        if updatingRoutine, let updated { await save(updated) }
+        await dependencies.health?.record(finished)
     }
 
     /// Throws the workout away; it's soft-deleted, so it never appears in history or last-session values.
