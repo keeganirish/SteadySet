@@ -26,19 +26,22 @@ struct SetRow: View {
 
     @State private var weight = 0.0
     @State private var reps = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isCompleted: Bool { loggedSet.completedAt != nil }
 
     var body: some View {
-        HStack(spacing: Spacing.medium) {
+        layout {
             heading
-            valueField(weight: true)
-            Text(verbatim: "×")
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
-            valueField(weight: false)
-            if let onToggle {
-                CheckButton(isCompleted: isCompleted, number: number, action: onToggle)
+            HStack(spacing: Spacing.medium) {
+                valueField(weight: true)
+                Text(verbatim: "×")
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
+                valueField(weight: false)
+                if let onToggle {
+                    CheckButton(isCompleted: isCompleted, number: number, action: onToggle)
+                }
             }
         }
         .padding(.vertical, Spacing.xSmall)
@@ -49,6 +52,13 @@ struct SetRow: View {
         .onAppear(perform: syncFromSet)
         .onChange(of: loggedSet) { syncFromSet() }
         .onChange(of: focus.wrappedValue) { syncFromSet() }
+    }
+
+    /// Accessibility text sizes leave no room for the heading beside the values, so it goes above.
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xSmall))
+            : AnyLayout(HStackLayout(spacing: Spacing.medium))
     }
 
     @ViewBuilder private var recordBadge: some View {
@@ -134,7 +144,11 @@ struct SetRow: View {
         .focused(focus, equals: field(isWeight: isWeight))
         .font(.setValue)
         .multilineTextAlignment(.center)
-        .frame(width: Size.valueField, height: Size.minimumTapTarget)
+        .frame(
+            minWidth: Size.valueField,
+            maxWidth: typeSize.isAccessibilitySize ? .infinity : Size.valueField,
+            minHeight: Size.minimumTapTarget
+        )
         .background(Palette.background, in: .rect(cornerRadius: Radius.small, style: .continuous))
     }
 
