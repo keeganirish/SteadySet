@@ -29,7 +29,7 @@ final class OnboardingTests: XCTestCase {
 
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "0c Summary – after setup")
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
     }
 

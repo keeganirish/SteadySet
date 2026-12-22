@@ -16,7 +16,7 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         createRoutine(named: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
@@ -39,7 +39,7 @@ final class CoreLoopTests: XCTestCase {
         save.tap()
         closeRecap(in: app)
 
-        app.tabBars.buttons["Summary"].tap()
+        openTab("Summary", in: app)
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
         XCTAssertTrue(app.descendants(matching: .any)["dashboard.muscles"].exists)
         attachScreenshot(of: app, named: "7 Summary after a workout")
@@ -50,7 +50,7 @@ final class CoreLoopTests: XCTestCase {
     /// Finds the workout in history, charts its exercise, then starts it again.
     @MainActor
     private func reviewHistory(in app: XCUIApplication) {
-        app.tabBars.buttons["History"].tap()
+        openTab("History", in: app)
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
         let calendarToggle = app.buttons["history.calendar.toggle"]
@@ -106,7 +106,7 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         let startEmpty = app.buttons["routines.startEmpty"]
         XCTAssertTrue(startEmpty.waitForExistence(timeout: timeout))
         startEmpty.tap()
