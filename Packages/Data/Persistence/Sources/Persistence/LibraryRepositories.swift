@@ -34,11 +34,44 @@ public actor RoutineRepository: RoutineStore {
         }
     }
 
-    /// Validates and saves; a stale revision is skipped.
+    /// Validates and saves; a stale revision is skipped. The schedule a change replaces is kept
+    /// in the same save, so every way of editing the plan preserves the streak earned under it.
     public func save(_ routine: Routine) throws(PersistenceError) {
         try modelContext.atomically { () throws(PersistenceError) in
+            let before = try plannedDays()
             try modelContext.stage(routine, as: RoutineEntity.self)
+            guard try plannedDays() != before, try hasFinishedWorkouts() else { return }
+            modelContext.insert(PastScheduleEntity(revision: routine.revision.encoded, weekdays: before))
         }
+    }
+
+    /// Schedules the plan had before.
+    public func pastSchedules() throws(PersistenceError) -> [PastSchedule] {
+        try modelContext.fetchMapped(FetchDescriptor<PastScheduleEntity>()).map { entity throws(PersistenceError) in
+            try entity.domainValue()
+        }
+    }
+
+    /// Saves a schedule from a backup; one already stored is left as it is.
+    public func save(_ schedule: PastSchedule) throws(PersistenceError) {
+        try modelContext.atomically { () throws(PersistenceError) in
+            modelContext.insert(PastScheduleEntity(schedule))
+        }
+    }
+
+    /// The live routines' days as one mask. Read from the column alone, so a routine whose
+    /// exercises are damaged can't block saving another.
+    private func plannedDays() throws(PersistenceError) -> Int {
+        let live = FetchDescriptor<RoutineEntity>(predicate: #Predicate { $0.deletedAt == nil })
+        return try modelContext.fetchMapped(live).reduce(0) { $0 | $1.weekdays }
+    }
+
+    private func hasFinishedWorkouts() throws(PersistenceError) -> Bool {
+        var finished = FetchDescriptor<WorkoutEntity>(
+            predicate: #Predicate { $0.endedAt != nil && $0.deletedAt == nil }
+        )
+        finished.fetchLimit = 1
+        return try !modelContext.fetchMapped(finished).isEmpty
     }
 }
 

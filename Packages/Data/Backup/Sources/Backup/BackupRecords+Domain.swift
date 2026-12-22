@@ -47,6 +47,13 @@ extension RoutineRecord {
     }
 }
 
+extension PastScheduleRecord {
+    init(_ schedule: PastSchedule) {
+        weekdays = schedule.weekdays.map(\.rawValue).sorted()
+        revision = schedule.revision.encoded
+    }
+}
+
 extension RoutineExerciseRecord {
     init(_ exercise: RoutineExercise) {
         id = exercise.id
