@@ -122,6 +122,24 @@ final class AppStoreScreenshots: XCTestCase {
         try capture("lockscreen")
     }
 
+    /// Not for the store: checks the rest bar at the largest accessibility text size.
+    @MainActor
+    func test_7_largestText() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--in-memory-store", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launchEnvironment = ["SCREENSHOT_SEED": Self.seedPath]
+        app.launch()
+        tap(app.buttons["dashboard.next.start"])
+        let check = app.buttons.matching(identifier: "log.set.check").firstMatch
+        for _ in 0..<5 where !(check.exists && check.isHittable) { app.swipeUp() }
+        tap(check)
+        allowIfAsked()
+        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        try capture("largest-text-rest")
+    }
+
     // MARK: Steps
 
     @MainActor
