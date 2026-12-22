@@ -27,6 +27,10 @@ enum AppConfig {
         return url
     }
 
+    /// Where the light or dark choice is stored. Kept on the device rather than in the profile,
+    /// so a backup or another phone never changes how this one looks.
+    static let appearanceKey = "settings.appearance"
+
     /// UI tests launch with this argument to start from an empty store every run.
     static let inMemoryStoreArgument = "--in-memory-store"
 }

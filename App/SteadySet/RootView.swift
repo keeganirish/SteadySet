@@ -21,17 +21,24 @@ struct RootView: View {
     @State private var settings: SettingsModel
     // Setup opened again from Settings, while its sheet is up.
     @State private var revisit: OnboardingModel?
+    @Binding private var appearance: Appearance
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
     private let dependencies: AppDependencies
     private let onErase: () -> Void
 
-    init(dependencies: AppDependencies, log: WorkoutLogModel, onErase: @escaping () -> Void) {
+    init(
+        dependencies: AppDependencies,
+        log: WorkoutLogModel,
+        appearance: Binding<Appearance>,
+        onErase: @escaping () -> Void
+    ) {
         _summary = State(initialValue: DashboardModel(dependencies: dependencies.dashboard))
         _bodyWeight = State(initialValue: BodyWeightModel(dependencies: dependencies.bodyWeight))
         _routines = State(initialValue: RoutineListModel(dependencies: dependencies.routines))
         _history = State(initialValue: HistoryModel(dependencies: dependencies.logging))
         _settings = State(initialValue: SettingsModel(dependencies: dependencies.settings))
+        _appearance = appearance
         self.log = log
         self.dependencies = dependencies
         self.onErase = onErase
@@ -49,6 +56,7 @@ struct RootView: View {
             .tab("tab.history", icon: "clock.arrow.circlepath")
             SettingsView(
                 model: settings,
+                appearance: $appearance,
                 links: AppConfig.settingsLinks,
                 onEditTraining: { revisitSetup(at: .goal) },
                 onFindPlan: { revisitSetup(at: .plan) }
