@@ -117,7 +117,9 @@ jobs:
 
   build-test:
     name: build-test
-    runs-on: macos-latest
+    # Free for public repositories like macos-latest, whose arm64 pool can leave a job waiting until
+    # GitHub cancels it. Pinned because Intel has no "latest" label.
+    runs-on: macos-26-intel
     needs: detect
     if: needs.detect.outputs.has-swift == 'true'
     steps:
