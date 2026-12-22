@@ -33,9 +33,13 @@ struct MissedRoutineTests {
         )
     }
 
-    private func missed(_ routines: [Routine], trainedDaysAgo: [Int]) throws -> (routine: Routine, day: Date)? {
+    private func missed(
+        _ routines: [Routine],
+        trainedDaysAgo: [Int],
+        pastSchedules: [PastSchedule] = []
+    ) throws -> (routine: Routine, day: Date)? {
         Routine.missed(
-            from: routines,
+            from: (routines, pastSchedules),
             after: try trainedDaysAgo.map(workout(daysAgo:)),
             now: now,
             calendar: calendar
@@ -55,6 +59,16 @@ struct MissedRoutineTests {
     @Test("A workout since the missed day means nothing is offered")
     func workoutSinceClears() throws {
         #expect(try missed([try routine(1, on: [.monday])], trainedDaysAgo: [7, 1]) == nil)
+    }
+
+    @Test("A day added to the plan today isn't offered as missed for last week")
+    func ignoresDaysNotPlannedThen() throws {
+        var clock = HybridLogicalClock(node: Fixture.id(1))
+        let past = PastSchedule(weekdays: [.friday], endedAt: now, revision: clock.tick(now: now))
+        let push = try routine(1, on: [.monday])
+
+        #expect(try missed([push], trainedDaysAgo: [5], pastSchedules: [past]) == nil)
+        #expect(try missed([push], trainedDaysAgo: [5]) != nil)
     }
 
     @Test("The missed day done means nothing is offered")
