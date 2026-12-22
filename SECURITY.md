@@ -20,6 +20,7 @@ auth tokens, Health-derived data (never leaves the device).
 |---|---|---|
 | A user reads or edits another user's data through the API | RLS enabled + forced on every table, policies on `auth.uid()`, SQL tests for cross-user access | S-01, S-02, T-06 |
 | Leaked privileged key | Only publishable key in client; `service_role` blocked by lint + gitleaks | S-03, S-05 |
+| Leaked App Store Connect key | Stored in a GitHub environment limited to `main`; the job that holds it does not build the project ([ADR 0008](docs/adr/0008-sign-and-upload-from-github-actions.md)) | S-05 |
 | Token theft from device backup or logs | Keychain, `ThisDeviceOnly`; logs redact user values | S-04, S-08 |
 | Health data exfiltration | HealthKit isolated in one package with no path to Sync; not logged or sent | S-06, A-05 |
 | Tracking by third-party SDKs | No third-party analytics/ads/crash SDKs | P-02 |

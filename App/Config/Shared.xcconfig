@@ -1,8 +1,9 @@
-// Settings every target shares. Per-developer values such as DEVELOPMENT_TEAM will live in a
-// git-ignored Secrets.xcconfig once device signing is set up (S-05).
+// Settings every target shares. Signing values such as the team ID are never committed; the
+// TestFlight workflow supplies them (ADR 0008).
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
 TARGETED_DEVICE_FAMILY = 1
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 1.0.0
+// The TestFlight workflow overrides this: App Store Connect rejects a reused build number.
 CURRENT_PROJECT_VERSION = 1
 GENERATE_INFOPLIST_FILE = YES
 
