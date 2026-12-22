@@ -40,6 +40,7 @@ struct DailyStreakTests {
         DailyStreak(
             routines: [try routine(on: weekdays)],
             workouts: try trainedDaysAgo.map(workout(daysAgo:)),
+            active: nil,
             calendar: calendar
         )
     }
@@ -105,6 +106,7 @@ struct DailyStreakTests {
         let streak = DailyStreak(
             routines: [try routine(on: Set(Weekday.allCases))],
             workouts: workouts,
+            active: nil,
             calendar: calendar
         )
         return streak.count(now: last)

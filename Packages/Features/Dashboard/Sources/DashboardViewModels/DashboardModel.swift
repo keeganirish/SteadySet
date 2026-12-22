@@ -41,17 +41,19 @@ public final class DashboardModel {
     public func load() async {
         let workouts: [Workout]
         let routines: [Routine]
+        let active: Workout?
         let now = dependencies.now()
         let calendar = dependencies.calendar
         do {
             workouts = try await dependencies.workouts.finishedWorkouts()
             routines = try await dependencies.routines.routines()
+            active = try await dependencies.workouts.unfinishedWorkout()
             muscleSets = try await setsPerMuscle(in: workouts, weekOf: now)
         } catch {
             failure = .loadFailed
             return
         }
-        let summary = DaySummary(routines: routines, workouts: workouts, now: now, calendar: calendar)
+        let summary = DaySummary(routines: routines, workouts: workouts, active: active, now: now, calendar: calendar)
         next = summary.next
         streak = summary.streak
         week = summary.week
