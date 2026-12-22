@@ -129,12 +129,7 @@ jobs:
         run: bash scripts/test-packages.sh
       - name: Generate Xcode project (ADR 0003)
         if: needs.detect.outputs.has-xcode-project == 'true'
-        run: |
-          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
-          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec "$XCODE_SPEC"
+        run: bash scripts/generate-project.sh
       # The recording and the UI tests' screenshots are uploaded below, so the app can be
       # reviewed on every PR without a Mac.
       - name: Build and test while recording the Simulator, warnings as errors (C-05, T-*)
