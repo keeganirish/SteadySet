@@ -34,6 +34,14 @@ public actor RoutineRepository: RoutineStore {
         }
     }
 
+    /// Soft-deleted routines.
+    public func deletedRoutines() throws(PersistenceError) -> [Routine] {
+        let descriptor = FetchDescriptor<RoutineEntity>(predicate: #Predicate { $0.deletedAt != nil })
+        return try modelContext.fetchMapped(descriptor).map { routine throws(PersistenceError) in
+            try routine.domainValue()
+        }
+    }
+
     /// Validates and saves; a stale revision is skipped. The schedule a change replaces is kept
     /// in the same save, so every way of editing the plan preserves the streak earned under it.
     public func save(_ routine: Routine) throws(PersistenceError) {
