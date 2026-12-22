@@ -16,7 +16,8 @@ struct BackupExporterTests {
     private func export(_ stores: InMemoryStores) async throws -> BackupRecords {
         let exporter = BackupExporter(
             stores: BackupStores(profiles: stores, exercises: stores, routines: stores, logged: (stores, stores)),
-            now: { [now] in now }
+            now: { [now] in now },
+            timeZone: .gmt
         )
         return try BackupRecords.decoder.decode(BackupRecords.self, from: try await exporter.exportAll())
     }
