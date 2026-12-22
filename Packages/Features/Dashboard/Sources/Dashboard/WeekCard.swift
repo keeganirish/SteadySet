@@ -27,14 +27,19 @@ private struct DayColumn: View {
     let day: Date
     let status: PlanDay
     @ScaledMetric(relativeTo: .caption) private var markerSize = Size.dayMarker
+    // The largest text sizes are wider than a seventh of the screen.
+    private static let letterMinimumScale = 0.5
 
     var body: some View {
         VStack(spacing: Spacing.xSmall) {
             Text(day, format: .dateTime.weekday(.narrow))
                 .font(.caption2)
                 .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(Self.letterMinimumScale)
             DayMarker(kind)
-                .frame(width: markerSize, height: markerSize)
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: markerSize)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

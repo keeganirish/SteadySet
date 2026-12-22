@@ -11,6 +11,7 @@ struct IncreaseOfferRow: View {
     let unit: WeightUnit
     let onApply: (Weight) -> Void
     let onDismiss: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -22,7 +23,7 @@ struct IncreaseOfferRow: View {
                 )
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
-                HStack(spacing: Spacing.small) {
+                stepsLayout {
                     ForEach(increase.steps, id: \.self) { step in
                         stepButton(step, suggested: increase.suggested)
                     }
@@ -34,6 +35,12 @@ struct IncreaseOfferRow: View {
             }
         }
         .padding(.vertical, Spacing.xSmall)
+    }
+
+    /// Side by side, or stacked at accessibility text sizes, where three labels don't fit a row.
+    private var stepsLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.small)) : AnyLayout(HStackLayout(spacing: Spacing.small))
     }
 
     private var header: some View {
