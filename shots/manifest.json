@@ -1,0 +1,92 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "C626EFCB-628E-4A5D-8EF6-EB1EA039CEAC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Dark – workout_0_34F01CD0-E674-4FB8-ACCF-E39E07C55B58.png",
+        "timestamp" : 1797973672.474
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "5418C93F-76B1-4987-9862-40A75B896F33.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Dark – Summary_0_FFB4DB4C-F135-4BA8-9C23-B37B93CA22CF.png",
+        "timestamp" : 1797973664.262
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "E137FF8C-5B7F-485F-B5AE-A91A31DC0ABC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Dark – setup sheet_0_2EB9234F-30AE-445D-9647-8DD6ADD4EFBA.png",
+        "timestamp" : 1797973642.996
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "3BD6658F-5717-42B9-9867-7BC8649EEE75.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Dark – Settings_0_1B7611C5-9C88-4EE5-B8B1-1FC50C588E65.png",
+        "timestamp" : 1797973638.399
+      }
+    ],
+    "testIdentifier" : "AppearanceTests/test_settings_appearance_appliesEverywhereAndPersists()",
+    "testIdentifierURL" : "test://com.apple.xcode/SteadySet/SteadySetUITests/AppearanceTests/test_settings_appearance_appliesEverywhereAndPersists"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "042E0EC2-48F0-460D-9F39-7859DB288CD9.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "10 Delete all data_0_2F391494-FA74-4A18-A0BA-B8DBB5502AB6.png",
+        "timestamp" : 1797973739.357
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "A02DD07D-CC05-4CC6-BE93-1E097527F899.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "9 Settings_0_FED05BD3-98C3-4830-917B-7C6BA4A156FE.png",
+        "timestamp" : 1797973729.664
+      }
+    ],
+    "testIdentifier" : "SettingsTests/test_settings_eraseAllData_returnsToSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/SteadySet/SteadySetUITests/SettingsTests/test_settings_eraseAllData_returnsToSetup"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "AC32414A-7064-48C9-998B-171FE9D74E00.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Privacy policy link_0_13A9C1D0-1551-413F-B250-046708E98ADA.png",
+        "timestamp" : 1797973843.612
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "CCA27E39-64AD-43DA-AA3D-EBC41175C213.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Privacy_0_641553A9-2BC4-42F5-BC92-7F1149321E08.png",
+        "timestamp" : 1797973839.795
+      }
+    ],
+    "testIdentifier" : "SettingsTests/test_settings_privacy_explainsWhereDataGoes()",
+    "testIdentifierURL" : "test://com.apple.xcode/SteadySet/SteadySetUITests/SettingsTests/test_settings_privacy_explainsWhereDataGoes"
+  }
+]

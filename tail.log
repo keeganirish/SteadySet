@@ -1,0 +1,200 @@
+    t =    36.96s     Synthesize event
+    t =    37.36s     Wait for com.keeganirish.steadyset to idle
+    t =    38.24s Waiting 10.0s for "onboarding.skip" Button to exist
+    t =    39.29s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.skip" Button`
+    t =    39.29s         Checking existence of `"onboarding.skip" Button`
+    t =    39.59s Tear Down
+Test Case '-[SteadySetUITests.SettingsTests test_settings_eraseAllData_returnsToSetup]' passed (42.143 seconds).
+Test Case '-[SteadySetUITests.SettingsTests test_settings_findPlanAfterSkippingSetup_addsRoutines]' started.
+    t =     0.00s Start Test at 2026-12-22 21:09:05.335
+    t =     0.03s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+    t =     0.04s     Launch com.keeganirish.steadyset
+    t =     0.04s         Terminate com.keeganirish.steadyset:32366
+2026-12-22 21:09:06.626 xcodebuild[4611:22409] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 21:09:06.626 xcodebuild[4611:22409] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.95s         Setting up automation session
+    t =     9.32s         Wait for com.keeganirish.steadyset to idle
+    t =    12.01s Waiting 10.0s for "onboarding.skip" Button to exist
+    t =    13.03s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.skip" Button`
+    t =    13.03s         Checking existence of `"onboarding.skip" Button`
+    t =    13.15s Tap "onboarding.skip" Button
+    t =    13.15s     Wait for com.keeganirish.steadyset to idle
+    t =    13.17s     Find the "onboarding.skip" Button
+    t =    13.33s     Check for interrupting elements affecting "onboarding.skip" Button
+    t =    13.40s     Synthesize event
+    t =    13.78s     Wait for com.keeganirish.steadyset to idle
+    t =    14.85s Checking `Expect predicate `exists == 0` for object "onboarding.skip" Button`
+    t =    14.85s     Checking existence of `"onboarding.skip" Button`
+    t =    15.49s Tap "Settings" Button
+    t =    15.50s     Wait for com.keeganirish.steadyset to idle
+    t =    15.53s     Find the "Settings" Button
+    t =    15.71s     Check for interrupting elements affecting "Settings" Button
+    t =    18.90s     Synthesize event
+    t =    18.97s         Scroll element to visible
+    t =    18.98s         Find the "Settings" Button
+    t =    19.24s         Computed hit point {329.5, 822} after scrolling to visible
+    t =    19.56s     Wait for com.keeganirish.steadyset to idle
+    t =    23.19s Waiting 10.0s for "settings.training.findPlan" Button to exist
+    t =    24.22s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.training.findPlan" Button`
+    t =    24.22s         Checking existence of `"settings.training.findPlan" Button`
+    t =    24.63s Tap "settings.training.findPlan" Button
+    t =    24.64s     Wait for com.keeganirish.steadyset to idle
+    t =    24.66s     Find the "settings.training.findPlan" Button
+    t =    25.11s     Check for interrupting elements affecting "settings.training.findPlan" Button
+    t =    25.41s     Synthesize event
+    t =    25.79s     Wait for com.keeganirish.steadyset to idle
+    t =    26.62s Waiting 10.0s for "onboarding.goal.strength" Button to exist
+    t =    27.66s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.goal.strength" Button`
+    t =    27.66s         Checking existence of `"onboarding.goal.strength" Button`
+    t =    28.01s Tap "onboarding.goal.strength" Button
+    t =    28.01s     Wait for com.keeganirish.steadyset to idle
+    t =    28.02s     Find the "onboarding.goal.strength" Button
+    t =    28.44s     Check for interrupting elements affecting "onboarding.goal.strength" Button
+    t =    28.73s     Synthesize event
+    t =    29.10s     Wait for com.keeganirish.steadyset to idle
+    t =    30.94s Waiting 10.0s for "onboarding.experience.experienced" Button to exist
+    t =    31.96s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.experience.experienced" Button`
+    t =    31.97s         Checking existence of `"onboarding.experience.experienced" Button`
+    t =    32.32s Tap "onboarding.experience.experienced" Button
+    t =    32.32s     Wait for com.keeganirish.steadyset to idle
+    t =    32.34s     Find the "onboarding.experience.experienced" Button
+    t =    32.68s     Check for interrupting elements affecting "onboarding.experience.experienced" Button
+    t =    33.03s     Synthesize event
+    t =    33.41s     Wait for com.keeganirish.steadyset to idle
+    t =    33.52s Waiting 10.0s for "onboarding.continue" Button to exist
+    t =    34.53s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    34.53s         Checking existence of `"onboarding.continue" Button`
+    t =    34.82s Tap "onboarding.continue" Button
+    t =    34.82s     Wait for com.keeganirish.steadyset to idle
+    t =    34.83s     Find the "onboarding.continue" Button
+    t =    35.18s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    35.53s     Synthesize event
+    t =    35.89s     Wait for com.keeganirish.steadyset to idle
+    t =    35.96s Waiting 10.0s for "onboarding.equipment.dumbbells" Button to exist
+    t =    37.00s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.equipment.dumbbells" Button`
+    t =    37.00s         Checking existence of `"onboarding.equipment.dumbbells" Button`
+    t =    37.32s Tap "onboarding.equipment.dumbbells" Button
+    t =    37.32s     Wait for com.keeganirish.steadyset to idle
+    t =    37.33s     Find the "onboarding.equipment.dumbbells" Button
+    t =    37.70s     Check for interrupting elements affecting "onboarding.equipment.dumbbells" Button
+    t =    38.03s     Synthesize event
+    t =    38.41s     Wait for com.keeganirish.steadyset to idle
+    t =    38.44s Waiting 10.0s for "onboarding.continue" Button to exist
+    t =    39.46s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    39.47s         Checking existence of `"onboarding.continue" Button`
+    t =    39.93s Tap "onboarding.continue" Button
+    t =    39.93s     Wait for com.keeganirish.steadyset to idle
+    t =    39.94s     Find the "onboarding.continue" Button
+    t =    40.31s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    40.62s     Synthesize event
+    t =    40.96s     Wait for com.keeganirish.steadyset to idle
+    t =    40.98s Waiting 10.0s for "onboarding.units.kg" Button to exist
+    t =    42.00s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.units.kg" Button`
+    t =    42.00s         Checking existence of `"onboarding.units.kg" Button`
+    t =    42.33s Tap "onboarding.units.kg" Button
+    t =    42.33s     Wait for com.keeganirish.steadyset to idle
+    t =    42.34s     Find the "onboarding.units.kg" Button
+    t =    42.71s     Check for interrupting elements affecting "onboarding.units.kg" Button
+    t =    43.05s     Synthesize event
+    t =    43.39s     Wait for com.keeganirish.steadyset to idle
+    t =    43.45s Waiting 10.0s for "onboarding.plan.start" Button to exist
+    t =    44.47s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.plan.start" Button`
+    t =    44.47s         Checking existence of `"onboarding.plan.start" Button`
+    t =    45.09s Tap "onboarding.plan.start" Button
+    t =    45.09s     Wait for com.keeganirish.steadyset to idle
+    t =    45.10s     Find the "onboarding.plan.start" Button
+    t =    45.68s     Check for interrupting elements affecting "onboarding.plan.start" Button
+    t =    46.21s     Synthesize event
+    t =    46.56s     Wait for com.keeganirish.steadyset to idle
+    t =    47.18s Tap "Routines" Button
+    t =    47.18s     Wait for com.keeganirish.steadyset to idle
+    t =    47.89s     Find the "Routines" Button
+    t =    48.53s     Check for interrupting elements affecting "dumbbell" Button
+    t =    48.78s     Synthesize event
+    t =    49.14s     Wait for com.keeganirish.steadyset to idle
+    t =    52.31s Waiting 10.0s for "Full Body A" StaticText to exist
+    t =    53.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Full Body A" StaticText`
+    t =    53.36s         Checking existence of `"Full Body A" StaticText`
+    t =    53.75s Tear Down
+Test Case '-[SteadySetUITests.SettingsTests test_settings_findPlanAfterSkippingSetup_addsRoutines]' passed (55.799 seconds).
+Test Case '-[SteadySetUITests.SettingsTests test_settings_privacy_explainsWhereDataGoes]' started.
+    t =     0.00s Start Test at 2026-12-22 21:10:01.134
+    t =     0.03s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+    t =     0.03s     Launch com.keeganirish.steadyset
+    t =     0.03s         Terminate com.keeganirish.steadyset:33633
+2026-12-22 21:10:02.583 xcodebuild[4611:22409] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 21:10:02.583 xcodebuild[4611:22409] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.45s         Setting up automation session
+    t =     8.34s         Wait for com.keeganirish.steadyset to idle
+    t =    11.70s Waiting 10.0s for "onboarding.skip" Button to exist
+    t =    12.70s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.skip" Button`
+    t =    12.70s         Checking existence of `"onboarding.skip" Button`
+    t =    12.89s Tap "onboarding.skip" Button
+    t =    12.89s     Wait for com.keeganirish.steadyset to idle
+    t =    12.90s     Find the "onboarding.skip" Button
+    t =    12.96s     Check for interrupting elements affecting "onboarding.skip" Button
+    t =    13.02s     Synthesize event
+    t =    13.42s     Wait for com.keeganirish.steadyset to idle
+    t =    15.45s Checking `Expect predicate `exists == 0` for object "onboarding.skip" Button`
+    t =    15.45s     Checking existence of `"onboarding.skip" Button`
+    t =    16.18s Tap "Settings" Button
+    t =    16.18s     Wait for com.keeganirish.steadyset to idle
+    t =    16.19s     Find the "Settings" Button
+    t =    16.31s     Check for interrupting elements affecting "gearshape" Button
+    t =    16.48s     Synthesize event
+    t =    16.84s     Wait for com.keeganirish.steadyset to idle
+    t =    20.36s Waiting 10.0s for "settings.units" SegmentedControl to exist
+    t =    21.37s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.units" SegmentedControl`
+    t =    21.37s         Checking existence of `"settings.units" SegmentedControl`
+    t =    21.65s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    21.65s     Wait for com.keeganirish.steadyset to idle
+    t =    21.66s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    21.83s     Check for interrupting elements affecting "SteadySet" Application
+    t =    22.08s     Synthesize event
+    t =    22.56s     Wait for com.keeganirish.steadyset to idle
+    t =    24.38s Waiting 10.0s for "settings.privacy" Button to exist
+    t =    25.38s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.privacy" Button`
+    t =    25.39s         Checking existence of `"settings.privacy" Button`
+    t =    25.60s Checking existence of `"settings.support" Any`
+    t =    25.82s Tap "settings.privacy" Button
+    t =    25.82s     Wait for com.keeganirish.steadyset to idle
+    t =    25.83s     Find the "settings.privacy" Button
+    t =    26.04s     Check for interrupting elements affecting "settings.privacy" Button
+    t =    26.31s     Synthesize event
+    t =    26.66s     Wait for com.keeganirish.steadyset to idle
+    t =    34.85s Waiting 10.0s for "Stays on This iPhone" StaticText to exist
+    t =    35.86s     Checking `Expect predicate `existsNoRetry == 1` for object "Stays on This iPhone" StaticText`
+    t =    35.86s         Checking existence of `"Stays on This iPhone" StaticText`
+    t =    37.86s Find the Target Application 'com.keeganirish.steadyset'
+    t =    38.66s Added attachment named 'Privacy'
+    t =    38.67s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    38.68s     Wait for com.keeganirish.steadyset to idle
+    t =    38.68s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    38.85s     Check for interrupting elements affecting "SteadySet" Application
+    t =    39.07s     Synthesize event
+    t =    39.55s     Wait for com.keeganirish.steadyset to idle
+    t =    40.73s Waiting 10.0s for "privacy.policy" Any to exist
+    t =    41.77s     Checking `Expect predicate `existsNoRetry == 1` for object "privacy.policy" Any`
+    t =    41.77s         Checking existence of `"privacy.policy" Any`
+    t =    41.98s Find the Target Application 'com.keeganirish.steadyset'
+    t =    42.48s Added attachment named 'Privacy policy link'
+    t =    42.48s Tear Down
+Test Case '-[SteadySetUITests.SettingsTests test_settings_privacy_explainsWhereDataGoes]' passed (42.985 seconds).
+Test Suite 'SettingsTests' passed at 2026-12-22 21:10:44.119.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 140.927 (140.931) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-22 21:10:44.120.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 283.367 (283.382) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 21:10:44.121.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 283.367 (283.387) seconds
+2026-12-22 21:10:44.748 xcodebuild[4611:22409] [MT] IDETestOperationsObserverDebug: 379.433 elapsed -- Testing started completed.
+2026-12-22 21:10:44.748 xcodebuild[4611:22409] [MT] IDETestOperationsObserverDebug: 0.003 sec, +0.003 sec -- start
+2026-12-22 21:10:44.748 xcodebuild[4611:22409] [MT] IDETestOperationsObserverDebug: 379.433 sec, +379.430 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/ci.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

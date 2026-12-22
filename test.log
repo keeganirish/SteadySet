@@ -1,0 +1,10 @@
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME SteadySetUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.keeganirish.steadyset.uitests.xctrunner --macro-expansion TESTPRODUCTNAME SteadySetUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.keeganirish.steadyset.uitests --copy-value UIDeviceFamily /Users/runner/Library/Developer/Xcode/DerivedData/SteadySet-fzyyhkelirwejxgfilbvcatoyoxx/Build/Products/Debug-iphonesimulator/SteadySetUITests-Runner.app/PlugIns/SteadySetUITests.xctest/Info.plist --outdir /Users/runner/Library/Developer/Xcode/DerivedData/SteadySet-fzyyhkelirwejxgfilbvcatoyoxx/Build/Products/Debug-iphonesimulator/SteadySetUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+Test Case '-[SteadySetUITests.AppearanceTests test_settings_appearance_appliesEverywhereAndPersists]' started.
+Test Case '-[SteadySetUITests.AppearanceTests test_settings_appearance_appliesEverywhereAndPersists]' passed (142.441 seconds).
+Test Case '-[SteadySetUITests.SettingsTests test_settings_eraseAllData_returnsToSetup]' started.
+Test Case '-[SteadySetUITests.SettingsTests test_settings_eraseAllData_returnsToSetup]' passed (42.143 seconds).
+Test Case '-[SteadySetUITests.SettingsTests test_settings_findPlanAfterSkippingSetup_addsRoutines]' started.
+Test Case '-[SteadySetUITests.SettingsTests test_settings_findPlanAfterSkippingSetup_addsRoutines]' passed (55.799 seconds).
+Test Case '-[SteadySetUITests.SettingsTests test_settings_privacy_explainsWhereDataGoes]' started.
+Test Case '-[SteadySetUITests.SettingsTests test_settings_privacy_explainsWhereDataGoes]' passed (42.985 seconds).
+** TEST SUCCEEDED **
