@@ -23,6 +23,11 @@ struct RestTimerBar: View {
             : AnyLayout(HStackLayout(spacing: Spacing.small))
     }
 
+    /// Buttons share the row equally at accessibility sizes, so no single label is cut short.
+    private var buttonWidth: CGFloat? {
+        typeSize.isAccessibilitySize ? .infinity : nil
+    }
+
     var body: some View {
         layout {
             TimelineView(.animation(minimumInterval: 1)) { context in
@@ -52,7 +57,7 @@ struct RestTimerBar: View {
         } label: {
             Text("rest.skip", bundle: .module)
                 .bold()
-                .frame(minHeight: Size.minimumTapTarget)
+                .frame(maxWidth: buttonWidth, minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.borderedProminent)
         .tint(Palette.accent)
@@ -80,7 +85,7 @@ struct RestTimerBar: View {
         } label: {
             Text(longer ? Self.longerKey : Self.shorterKey, bundle: .module)
                 .font(.setValue)
-                .frame(minHeight: Size.minimumTapTarget)
+                .frame(maxWidth: buttonWidth, minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.bordered)
         .tint(Palette.accent)
