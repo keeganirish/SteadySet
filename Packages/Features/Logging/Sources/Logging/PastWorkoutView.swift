@@ -2,7 +2,7 @@ import DesignSystem
 import LoggingViewModels
 import SwiftUI
 
-/// A finished workout opened from history to correct weights and reps, or remove sets.
+/// A finished workout opened from history to correct its end time, weights and reps, or remove sets.
 struct PastWorkoutView: View {
     @Bindable var model: WorkoutLogModel
     @Environment(\.dismiss) private var dismiss
