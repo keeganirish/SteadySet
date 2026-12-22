@@ -118,6 +118,8 @@ final class CoreLoopTests: XCTestCase {
         let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
         XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
         exercise.tap()
+        // The set rows exist while the picker still covers them, and a long press then is lost.
+        waitUntilGone(app.searchFields.firstMatch)
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
@@ -142,7 +144,7 @@ final class CoreLoopTests: XCTestCase {
     /// Long-presses the first set of a barbell lift and opens its plates.
     @MainActor
     private func showPlates(in app: XCUIApplication) {
-        app.staticTexts["Set 1"].firstMatch.press(forDuration: 1)
+        app.staticTexts["Set 1"].firstMatch.press(forDuration: 2)
         let show = app.buttons["Show Plates"]
         XCTAssertTrue(show.waitForExistence(timeout: timeout))
         show.tap()
