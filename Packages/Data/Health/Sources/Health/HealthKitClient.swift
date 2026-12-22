@@ -41,7 +41,11 @@ final class HealthKitClient: HealthStoreClient, @unchecked Sendable {  // SAFETY
                 type: energy,
                 quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kilocalories),
                 start: workout.start,
-                end: workout.end
+                end: workout.end,
+                metadata: [
+                    HKMetadataKeySyncIdentifier: Self.energyIdentifier(workout.syncIdentifier),
+                    HKMetadataKeySyncVersion: workout.syncVersion,
+                ]
             )
             try await add([sample], to: builder)
         }
@@ -62,13 +66,25 @@ final class HealthKitClient: HealthStoreClient, @unchecked Sendable {  // SAFETY
         }
     }
 
+    /// The energy is a sample of its own: deleting the workout alone leaves its calories in the
+    /// day's total, and undoing the delete would then add them twice.
     func delete(syncIdentifier: String) async throws {
+        try await delete(HKObjectType.workoutType(), syncIdentifier: syncIdentifier)
+        guard store.authorizationStatus(for: energy) == .sharingAuthorized else { return }
+        try await delete(energy, syncIdentifier: Self.energyIdentifier(syncIdentifier))
+    }
+
+    private static func energyIdentifier(_ workoutIdentifier: String) -> String {
+        workoutIdentifier + ".energy"
+    }
+
+    private func delete(_ type: HKSampleType, syncIdentifier: String) async throws {
         let predicate = HKQuery.predicateForObjects(
             withMetadataKey: HKMetadataKeySyncIdentifier,
             allowedValues: [syncIdentifier]
         )
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            store.deleteObjects(of: HKObjectType.workoutType(), predicate: predicate) { _, _, error in
+            store.deleteObjects(of: type, predicate: predicate) { _, _, error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else {
