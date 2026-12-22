@@ -25,6 +25,7 @@ struct AppDependencies {
     let widgets: WidgetSnapshots
     let routineStore: any RoutineStore
     let preferences: ProfilePreferences
+    let container: ModelContainer
 
     nonisolated static let now: @Sendable () -> Date = { Date() }
     nonisolated static let makeID: @Sendable () -> UUID = { UUID() }
@@ -67,7 +68,8 @@ struct AppDependencies {
             settings: .live(container: container, preferences: preferences, revisions: revisions, health: health),
             widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
             routineStore: routines,
-            preferences: preferences
+            preferences: preferences,
+            container: container
         )
     }
 

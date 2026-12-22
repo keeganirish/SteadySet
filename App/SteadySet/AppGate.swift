@@ -27,7 +27,10 @@ struct AppGate: View {
         case .loading:
             Palette.background
                 .ignoresSafeArea()
-                .task { stage = await dependencies.needsSetup() ? .setup : .ready }
+                .task {
+                    await dependencies.importScreenshotSeed()
+                    stage = await dependencies.needsSetup() ? .setup : .ready
+                }
         case .setup:
             OnboardingView(model: onboarding)
                 .onChange(of: onboarding.isFinished) { Task { await finishSetup() } }
