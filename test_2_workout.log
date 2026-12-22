@@ -1,0 +1,266 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_2_workout"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+
+2026-12-22 19:31:29.178343+0000 SteadySetUITests-Runner[26311:83956] [Default] Running tests...
+2026-12-22 19:31:29.323027+0000 SteadySetUITests-Runner[26311:86199] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 19:31:33.739.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 19:31:33.742.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 19:31:33.743.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_2_workout]' started.
+    t =     0.01s Start Test at 2026-12-22 19:31:33.756
+    t =     0.06s Set Up
+    t =     0.09s Open com.keeganirish.steadyset
+    t =     0.09s     Launch com.keeganirish.steadyset
+2026-12-22 19:31:34.050 xcodebuild[25606:81888] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 19:31:34.050 xcodebuild[25606:81888] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-22 19:31:33.950134+0000 SteadySetUITests-Runner[26311:86211] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =    10.71s         Setting up automation session
+    t =    20.07s         Wait for com.keeganirish.steadyset to idle
+    t =    22.26s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    23.26s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    23.26s         Checking existence of `"dashboard.next.start" Button`
+    t =    23.61s         Capturing element debug description
+    t =    24.44s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    24.45s         Checking existence of `"dashboard.next.start" Button`
+    t =    25.12s Tap "dashboard.next.start" Button
+    t =    25.12s     Wait for com.keeganirish.steadyset to idle
+    t =    25.13s     Find the "dashboard.next.start" Button
+    t =    25.58s     Check for interrupting elements affecting "dashboard.next.start" Button
+    t =    25.86s     Synthesize event
+    t =    26.33s     Wait for com.keeganirish.steadyset to idle
+    t =    26.40s Waiting 60.0s for "log.increase.apply" Button to exist
+    t =    27.48s     Checking `Expect predicate `existsNoRetry == 1` for object "log.increase.apply" Button`
+    t =    27.48s         Checking existence of `"log.increase.apply" Button`
+    t =    53.02s Tap "log.increase.apply" Button
+    t =    53.02s     Wait for com.keeganirish.steadyset to idle
+    t =    53.02s     Find the "log.increase.apply" Button
+    t =    54.62s     Check for interrupting elements affecting "log.increase.apply" Button
+    t =    55.28s     Synthesize event
+    t =    55.74s     Wait for com.keeganirish.steadyset to idle
+    t =    56.01s Tap "log.set.check" Button
+    t =    56.01s     Wait for com.keeganirish.steadyset to idle
+    t =    56.16s     Find the "log.set.check" Button
+    t =    56.95s     Check for interrupting elements affecting "log.set.check" Button
+    t =    57.35s     Synthesize event
+    t =    57.67s     Wait for com.keeganirish.steadyset to idle
+    t =    58.23s Waiting 5.0s for "Allow" Button to exist
+    t =    59.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    59.26s         Checking existence of `"Allow" Button`
+    t =    60.53s Tap "Allow" Button
+    t =    60.53s     Wait for com.apple.springboard to idle
+    t =    60.88s     Find the "Allow" Button
+    t =    61.46s     Check for interrupting elements affecting "Allow" Button
+    t =    61.82s     Synthesize event
+    t =    62.35s     Wait for com.apple.springboard to idle
+    t =    63.94s Tap "log.set.check" Button
+    t =    63.94s     Wait for com.keeganirish.steadyset to idle
+    t =    63.96s     Find the "log.set.check" Button
+    t =    66.26s     Check for interrupting elements affecting "log.set.check" Button
+    t =    67.79s     Synthesize event
+    t =    68.22s     Wait for com.keeganirish.steadyset to idle
+    t =    71.78s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    72.36s Find the Button (Element at index 0)
+    t =    75.61s Tap "log.set.check" Button
+    t =    75.61s     Wait for com.keeganirish.steadyset to idle
+    t =    75.64s     Find the "log.set.check" Button
+    t =    76.16s     Check for interrupting elements affecting "log.set.check" Button
+    t =    77.09s     Synthesize event
+    t =    77.65s     Wait for com.keeganirish.steadyset to idle
+    t =    77.83s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    79.62s Find the Button (Element at index 0)
+    t =    80.83s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    81.81s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    81.81s     Wait for com.keeganirish.steadyset to idle
+    t =    81.82s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    82.73s     Check for interrupting elements affecting "SteadySet" Application
+    t =    83.52s     Synthesize event
+    t =    84.25s     Wait for com.keeganirish.steadyset to idle
+    t =    87.76s Checking existence of `Button (First Match)`
+    t =    90.26s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    91.53s Find the Button (Element at index 0)
+    t =    92.48s Tap "log.set.check" Button
+    t =    92.48s     Wait for com.keeganirish.steadyset to idle
+    t =    92.50s     Find the "log.set.check" Button
+    t =    93.58s     Check for interrupting elements affecting "log.set.check" Button
+    t =    94.43s     Synthesize event
+    t =    95.28s     Wait for com.keeganirish.steadyset to idle
+    t =    95.94s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    97.94s Find the Button (Element at index 0)
+    t =    99.09s Tap "log.set.check" Button
+    t =    99.09s     Wait for com.keeganirish.steadyset to idle
+    t =    99.16s     Find the "log.set.check" Button
+    t =   100.09s     Check for interrupting elements affecting "log.set.check" Button
+    t =   100.87s     Synthesize event
+    t =   101.25s     Wait for com.keeganirish.steadyset to idle
+    t =   101.33s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   103.81s Find the Button (Element at index 0)
+    t =   104.97s Tap "log.set.check" Button
+    t =   104.97s     Wait for com.keeganirish.steadyset to idle
+    t =   105.51s     Find the "log.set.check" Button
+    t =   108.88s     Check for interrupting elements affecting "log.set.check" Button
+    t =   109.38s     Synthesize event
+    t =   109.84s     Wait for com.keeganirish.steadyset to idle
+    t =   110.03s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   110.93s Find the Button (Element at index 0)
+    t =   111.80s Tap "log.set.check" Button
+    t =   111.80s     Wait for com.keeganirish.steadyset to idle
+    t =   111.82s     Find the "log.set.check" Button
+    t =   112.52s     Check for interrupting elements affecting "log.set.check" Button
+    t =   113.40s     Synthesize event
+    t =   113.93s     Wait for com.keeganirish.steadyset to idle
+    t =   114.04s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   115.46s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   117.35s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   117.35s     Wait for com.keeganirish.steadyset to idle
+    t =   117.37s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   117.94s     Check for interrupting elements affecting "SteadySet" Application
+    t =   118.70s     Synthesize event
+    t =   119.16s     Wait for com.keeganirish.steadyset to idle
+    t =   122.51s Checking existence of `Button (First Match)`
+    t =   123.52s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   124.08s Find the Button (Element at index 0)
+    t =   124.89s Tap "log.set.check" Button
+    t =   124.89s     Wait for com.keeganirish.steadyset to idle
+    t =   124.90s     Find the "log.set.check" Button
+    t =   125.53s     Check for interrupting elements affecting "log.set.check" Button
+    t =   126.17s     Synthesize event
+    t =   126.58s     Wait for com.keeganirish.steadyset to idle
+    t =   126.68s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   127.56s Find the Button (Element at index 0)
+    t =   128.28s Tap "log.set.check" Button
+    t =   128.28s     Wait for com.keeganirish.steadyset to idle
+    t =   128.29s     Find the "log.set.check" Button
+    t =   129.10s     Check for interrupting elements affecting "log.set.check" Button
+    t =   129.84s     Synthesize event
+    t =   130.22s     Wait for com.keeganirish.steadyset to idle
+    t =   130.45s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   131.12s Find the Button (Element at index 0)
+    t =   131.88s Tap "log.set.check" Button
+    t =   131.88s     Wait for com.keeganirish.steadyset to idle
+    t =   131.90s     Find the "log.set.check" Button
+    t =   132.50s     Check for interrupting elements affecting "log.set.check" Button
+    t =   133.15s     Synthesize event
+    t =   133.55s     Wait for com.keeganirish.steadyset to idle
+    t =   133.63s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   134.74s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   135.66s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   135.66s     Wait for com.keeganirish.steadyset to idle
+    t =   135.67s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   136.22s     Check for interrupting elements affecting "SteadySet" Application
+    t =   136.68s     Synthesize event
+    t =   137.20s     Wait for com.keeganirish.steadyset to idle
+    t =   140.99s Checking existence of `Button (First Match)`
+    t =   141.58s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   142.18s Find the Button (Element at index 0)
+    t =   142.95s Tap "log.set.check" Button
+    t =   142.95s     Wait for com.keeganirish.steadyset to idle
+    t =   142.97s     Find the "log.set.check" Button
+    t =   143.79s     Check for interrupting elements affecting "log.set.check" Button
+    t =   144.32s     Synthesize event
+    t =   144.72s     Wait for com.keeganirish.steadyset to idle
+    t =   144.80s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   146.10s Find the Button (Element at index 0)
+    t =   147.24s Tap "log.set.check" Button
+    t =   147.24s     Wait for com.keeganirish.steadyset to idle
+    t =   147.25s     Find the "log.set.check" Button
+    t =   147.81s     Check for interrupting elements affecting "log.set.check" Button
+    t =   148.37s     Synthesize event
+    t =   148.91s     Wait for com.keeganirish.steadyset to idle
+    t =   149.00s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   149.87s Find the Button (Element at index 0)
+    t =   150.88s Tap "log.set.check" Button
+    t =   150.88s     Wait for com.keeganirish.steadyset to idle
+    t =   150.90s     Find the "log.set.check" Button
+    t =   151.84s     Check for interrupting elements affecting "log.set.check" Button
+    t =   152.63s     Synthesize event
+    t =   153.12s     Wait for com.keeganirish.steadyset to idle
+    t =   153.43s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   154.46s Find the Button (Element at index 0)
+    t =   155.30s Tap "log.set.check" Button
+    t =   155.30s     Wait for com.keeganirish.steadyset to idle
+    t =   155.32s     Find the "log.set.check" Button
+    t =   155.99s     Check for interrupting elements affecting "log.set.check" Button
+    t =   157.25s     Synthesize event
+    t =   157.91s     Wait for com.keeganirish.steadyset to idle
+    t =   158.06s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   159.42s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   161.29s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   161.29s     Wait for com.keeganirish.steadyset to idle
+    t =   161.30s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   162.02s     Check for interrupting elements affecting "SteadySet" Application
+    t =   162.63s     Synthesize event
+    t =   163.08s     Wait for com.keeganirish.steadyset to idle
+    t =   165.38s Checking existence of `Button (First Match)`
+    t =   166.42s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   167.16s Find the Button (Element at index 0)
+    t =   168.31s Tap "log.set.check" Button
+    t =   168.31s     Wait for com.keeganirish.steadyset to idle
+    t =   168.32s     Find the "log.set.check" Button
+    t =   169.86s     Check for interrupting elements affecting "log.set.check" Button
+    t =   171.65s     Synthesize event
+    t =   172.07s     Wait for com.keeganirish.steadyset to idle
+    t =   172.14s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =   172.83s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =   173.50s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =   173.50s     Wait for com.keeganirish.steadyset to idle
+    t =   173.65s     Find the Target Application 'com.keeganirish.steadyset'
+    t =   174.05s     Check for interrupting elements affecting "SteadySet" Application
+    t =   175.03s     Synthesize event
+    t =   175.63s     Wait for com.keeganirish.steadyset to idle
+    t =   177.26s Checking existence of `Button (First Match)`
+    t =   178.79s Waiting 60.0s for "log.finish" Button to exist
+    t =   179.82s     Checking `Expect predicate `existsNoRetry == 1` for object "log.finish" Button`
+    t =   179.82s         Checking existence of `"log.finish" Button`
+    t =   180.52s Tap "log.finish" Button
+    t =   180.52s     Wait for com.keeganirish.steadyset to idle
+    t =   180.55s     Find the "log.finish" Button
+    t =   181.54s     Check for interrupting elements affecting "log.finish" Button
+    t =   182.20s     Synthesize event
+    t =   182.75s     Wait for com.keeganirish.steadyset to idle
+    t =   188.72s Waiting 60.0s for "Save Workout" Button to exist
+    t =   189.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Save Workout" Button`
+    t =   189.79s         Checking existence of `"Save Workout" Button`
+    t =   190.71s Tap "Save Workout" Button
+    t =   190.71s     Wait for com.keeganirish.steadyset to idle
+    t =   190.72s     Find the "Save Workout" Button
+    t =   191.48s     Check for interrupting elements affecting "Save Workout" Button
+    t =   192.52s     Synthesize event
+    t =   193.18s     Wait for com.keeganirish.steadyset to idle
+    t =   195.50s Waiting 60.0s for "recap.done" Button to exist
+    t =   196.54s     Checking `Expect predicate `existsNoRetry == 1` for object "recap.done" Button`
+    t =   196.54s         Checking existence of `"recap.done" Button`
+    t =   202.23s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_2_workout]' passed (203.138 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-22 19:34:56.894.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.138 (203.151) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-22 19:34:56.895.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.138 (203.153) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 19:34:56.897.
+	 Executed 1 test, with 0 failures (0 unexpected) in 203.138 (203.157) seconds
+2026-12-22 19:36:30.713 xcodebuild[25606:81888] [MT] IDETestOperationsObserverDebug: 324.391 elapsed -- Testing started completed.
+2026-12-22 19:36:30.715 xcodebuild[25606:81888] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 19:36:30.715 xcodebuild[25606:81888] [MT] IDETestOperationsObserverDebug: 324.391 sec, +324.391 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.22_19-31-04-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
