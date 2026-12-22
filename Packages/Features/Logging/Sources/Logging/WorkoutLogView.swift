@@ -24,7 +24,7 @@ public struct WorkoutLogView<Picker: View>: View {
     public var body: some View {
         Group {
             if let recap = model.recap, !model.isActive {
-                WorkoutRecapView(recap: recap) { model.recap = nil }
+                WorkoutRecapView(model: model, recap: recap) { model.recap = nil }
             } else {
                 log
             }

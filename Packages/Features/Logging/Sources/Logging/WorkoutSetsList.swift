@@ -16,6 +16,9 @@ struct WorkoutSetsList: View {
 
     var body: some View {
         List {
+            if !isLive, let endedAt = model.workout?.endedAt {
+                Section { EndTimeRow(model: model, endedAt: endedAt) }
+            }
             ForEach(model.setList.exercises) { group in
                 section(for: group, isFirst: group.id == model.setList.exercises.first?.id)
             }
