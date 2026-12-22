@@ -20,6 +20,18 @@ struct RoutineEditorModelTests {
         #expect(editor.canSave)
     }
 
+    @Test("Only an edit that differs from the stored routine counts as a change")
+    func tracksChanges() {
+        let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
+        #expect(!editor.hasChanges)
+
+        editor.toggle(.monday)
+        #expect(editor.hasChanges)
+
+        editor.toggle(.monday)
+        #expect(!editor.hasChanges)
+    }
+
     @Test("Saving stores the trimmed name and the exercises in order")
     func savesRoutine() async throws {
         let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
