@@ -128,13 +128,14 @@ public struct HistoryView: View {
     }
 
     @ViewBuilder private var undoBanner: some View {
-        if model.recentlyDeleted != nil {
+        if let deleted = model.recentlyDeleted {
             UndoBanner(
                 message: Text("history.deleted", bundle: .module),
                 actionTitle: Text("common.undo", bundle: .module),
                 onUndo: { Task { await model.undoRemove() } },
                 onDismiss: { model.dismissUndo() }
             )
+            .id(deleted.id)  // A second delete gets its own full undo window.
         }
     }
 
