@@ -2,7 +2,7 @@ import XCTest
 
 /// Captures the App Store screenshots from the real app, filled with sample training.
 final class AppStoreScreenshots: XCTestCase {
-    private let timeout: TimeInterval = 15
+    private let timeout: TimeInterval = 60
     private static let seedPath = "/tmp/steadyset-seed.json"
     private static let outputRoot = "/tmp/steadyset-shots"
 

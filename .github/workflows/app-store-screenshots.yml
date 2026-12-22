@@ -1,29 +1,33 @@
-# Captures App Store screenshots and pushes them to claude/app-store-screenshots-output-<runner>.
+# Captures App Store screenshots and pushes them to claude/app-store-screenshots-output-<device>.
 # Lives only on this branch: it needs write access, which main's workflows never get.
 name: App Store screenshots
 
 on:
   push:
-    branches: [claude/app-store-screenshots]
+    branches: [claude/app-store-screenshots-by-device]
 
 permissions:
   contents: write
 
 concurrency:
-  group: app-store-screenshots
+  group: app-store-screenshots-by-device
   cancel-in-progress: true
 
 jobs:
   capture:
-    # Both are free standard runners. Intel ones start when the arm64 pool is out of capacity.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-latest, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
+        include:
+          - { device: large, simulator: "^iPhone [0-9]+ Pro Max$" }
+          - { device: medium, simulator: "^iPhone [0-9]+ Pro$" }
+    # Free standard runner; the arm64 pool is out of capacity.
+    runs-on: macos-26-intel
     timeout-minutes: 90
     env:
-      OUTPUT_BRANCH: claude/app-store-screenshots-output-${{ matrix.runner }}
+      OUTPUT_BRANCH: claude/app-store-screenshots-output-${{ matrix.device }}
+      SIMULATOR: ${{ matrix.simulator }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate Xcode project
@@ -34,16 +38,5 @@ jobs:
           echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec "$XCODE_SPEC"
-      - name: Capture on the large and medium iPhones
+      - name: Capture, pushing the images after each test
         run: bash scripts/screenshots/capture.sh
-      - name: Push the images
-        if: always()
-        run: |
-          mkdir -p /tmp/steadyset-shots
-          cd /tmp/steadyset-shots
-          git init -q -b output
-          git add -A
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q --allow-empty -m "chore: App Store screenshots from ${GITHUB_SHA}"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" \
-            "output:${OUTPUT_BRANCH}"

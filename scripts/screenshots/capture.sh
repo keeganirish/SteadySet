@@ -1,40 +1,47 @@
 #!/usr/bin/env bash
-# Runs the screenshot tests on the newest Pro Max and Pro simulators. Images and logs go to
-# /tmp/steadyset-shots. A failed test doesn't stop the others.
+# Runs the screenshot tests on the newest simulator whose name matches SIMULATOR. Images and
+# logs are pushed to OUTPUT_BRANCH after the build and after each test, so a slow or failed
+# test never costs the earlier ones.
 set -euo pipefail
 source ci.env
 readonly OUT=/tmp/steadyset-shots
 mkdir -p "$OUT"
+git -C "$OUT" init -q -b output
 python3 scripts/screenshots/seed.py /tmp/steadyset-seed.json
-xcrun simctl list devices available > "$OUT/devices.txt"
 
-newest() {
-  xcrun simctl list devices available --json | jq -r --arg name "$1" '
-    .devices | to_entries | map(select(.key | test("SimRuntime\\.iOS-")))
-    | sort_by(.key | capture("iOS-(?<v>[0-9-]+)").v | split("-") | map(tonumber))
-    | map(.value[] | select(.name | test($name))) | last.udid // empty'
+publish() {
+  git -C "$OUT" add -A
+  git -C "$OUT" -c user.name="github-actions[bot]" \
+    -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+    commit -q --allow-empty -m "chore: App Store screenshots, $1"
+  git -C "$OUT" push -q --force \
+    "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "output:${OUTPUT_BRANCH}"
 }
 
-status=0
-xcodebuild build-for-testing -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
-  -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd > "$OUT/build.log" 2>&1 || status=$?
-if (( status != 0 )); then
-  grep -E "error:|BUILD" "$OUT/build.log" | head -40
-  exit "$status"
-fi
-rm "$OUT/build.log"
+udid="$(xcrun simctl list devices available --json | jq -r --arg name "$SIMULATOR" '
+  .devices | to_entries | map(select(.key | test("SimRuntime\\.iOS-")))
+  | sort_by(.key | capture("iOS-(?<v>[0-9-]+)").v | split("-") | map(tonumber))
+  | map(.value[] | select(.name | test($name))) | last.udid // empty')"
+[[ -n "$udid" ]] || { echo "No simulator matches ${SIMULATOR}" >&2; exit 1; }
+xcrun simctl list devices available > "$OUT/devices.txt"
+xcrun simctl boot "$udid" &
 
-for pattern in '^iPhone [0-9]+ Pro Max$' '^iPhone [0-9]+ Pro$'; do
-  udid="$(newest "$pattern")"
-  [[ -n "$udid" ]] || { echo "No simulator matches ${pattern}" >&2; exit 1; }
-  xcrun simctl bootstatus "$udid" -b
-  xcrun simctl ui "$udid" appearance light
-  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
-    --wifiBars 3 --cellularMode active --cellularBars 4
-  xcodebuild test-without-building -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
+status=0
+xcodebuild build-for-testing -project "$XCODE_PROJECT" -scheme Screenshots \
+  -destination "id=$udid" -derivedDataPath build/dd > "$OUT/build.log" 2>&1 || status=$?
+{ date -u; grep -E "error:|BUILD" "$OUT/build.log" | head -40 || true; } > "$OUT/build-summary.txt"
+rm "$OUT/build.log"
+publish "build"
+(( status == 0 )) || exit "$status"
+
+xcrun simctl bootstatus "$udid" -b
+xcrun simctl ui "$udid" appearance light
+xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+  --wifiBars 3 --cellularMode active --cellularBars 4
+for test in test_1_browse test_2_workout test_3_setup test_4_privacy test_5_widgets test_6_liveActivity; do
+  xcodebuild test-without-building -project "$XCODE_PROJECT" -scheme Screenshots \
     -destination "id=$udid" -derivedDataPath build/dd -parallel-testing-enabled NO \
-    -only-testing:SteadySetUITests/AppStoreScreenshots > "$OUT/test-$udid.log" 2>&1 || status=$?
-  xcrun simctl shutdown "$udid"
+    -only-testing:"SteadySetUITests/AppStoreScreenshots/$test" > "$OUT/$test.log" 2>&1 || status=$?
+  publish "$test"
 done
-grep -hE "error:|Test Case.*(passed|failed)" "$OUT"/test-*.log || true
 exit "$status"

@@ -94,3 +94,11 @@ schemes:
         - package: Onboarding/OnboardingViewModelsTests
         - package: Settings/SettingsViewModelsTests
         - package: Snapshot/SnapshotTests
+  # Only the app and its UI tests, so a screenshot run skips building the package tests.
+  Screenshots:
+    build:
+      targets:
+        SteadySet: all
+    test:
+      targets:
+        - SteadySetUITests
