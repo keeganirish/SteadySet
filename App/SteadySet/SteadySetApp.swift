@@ -27,7 +27,9 @@ struct SteadySetApp: App {
         WindowGroup {
             switch launch {
             case .success(let (dependencies, log)):
+                // Outside the gate so setup and the workout cover inherit it, not only the tabs.
                 AppGate(dependencies: dependencies, log: log)
+                    .tint(Palette.accent)
             case .failure:
                 ContentUnavailableView {
                     Label {
