@@ -3,24 +3,28 @@ import Domain
 import SettingsViewModels
 import SwiftUI
 
-/// The setup answers, units, the default rest between sets, backing up or deleting everything
+/// The setup answers, units, the default rest between sets, light or dark appearance, backing up or deleting everything
 /// stored on the device, what happens to that data, and where to get help.
 public struct SettingsView: View {
     @Bindable private var model: SettingsModel
+    @Binding private var appearance: Appearance
     @State private var isConfirmingErase = false
     private let links: SettingsLinks
     private let onEditTraining: () -> Void
     private let onFindPlan: () -> Void
 
-    /// Settings driven by `model`; the app starts over once `model.isErased` is set.
+    /// Settings driven by `model`; the app starts over once `model.isErased` is set, and
+    /// applies and stores `appearance`.
     /// `onEditTraining` and `onFindPlan` open setup again at its questions or its plan.
     public init(
         model: SettingsModel,
+        appearance: Binding<Appearance>,
         links: SettingsLinks,
         onEditTraining: @escaping () -> Void,
         onFindPlan: @escaping () -> Void
     ) {
         self.model = model
+        _appearance = appearance
         self.links = links
         self.onEditTraining = onEditTraining
         self.onFindPlan = onFindPlan
@@ -33,6 +37,7 @@ public struct SettingsView: View {
                 training
                 units
                 rest
+                appearancePicker
                 health
                 BackupSection(model: model)
                 about
@@ -106,6 +111,24 @@ public struct SettingsView: View {
             .accessibilityIdentifier("settings.rest")
         } footer: {
             Text("settings.rest.footer", bundle: .module)
+        }
+    }
+
+    private var appearancePicker: some View {
+        Section {
+            Picker(selection: $appearance) {
+                ForEach(Appearance.allCases, id: \.self) { option in
+                    Text(option.titleKey, bundle: .module)
+                }
+            } label: {
+                Text("settings.appearance", bundle: .module)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("settings.appearance")
+        } header: {
+            Text("settings.appearance", bundle: .module)
+        } footer: {
+            Text("settings.appearance.footer", bundle: .module)
         }
     }
 
