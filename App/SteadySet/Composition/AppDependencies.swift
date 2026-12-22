@@ -163,7 +163,7 @@ extension LoggingDependencies {
         return Self(
             stores: stores,
             revisions: revisions,
-            alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
+            alerts: RestAlertGroup(members: [RestLiveActivity(), NotificationRestAlerts(now: now)]),
             time: (now: now, sleep: { try await Task.sleep(for: $0) }),
             makeID: AppDependencies.makeID,
             preferences: { preferences.current }
