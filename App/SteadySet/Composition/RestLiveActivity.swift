@@ -9,14 +9,10 @@ import OSLog
 struct RestLiveActivity: RestAlerts {
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "rest-activity")
 
-    let now: @Sendable () -> Date
-
-    func schedule(at date: Date) async {
-        let current = Activity<RestActivityAttributes>.activities.first
-        let startedAt = current?.content.state.startedAt ?? now()
-        let state = RestActivityAttributes.ContentState(startedAt: startedAt, endsAt: date)
-        let content = ActivityContent(state: state, staleDate: date)
-        if let current {
+    func schedule(_ rest: DateInterval) async {
+        let state = RestActivityAttributes.ContentState(startedAt: rest.start, endsAt: rest.end)
+        let content = ActivityContent(state: state, staleDate: rest.end)
+        if let current = Activity<RestActivityAttributes>.activities.first {
             await current.update(content)
             return
         }
@@ -47,8 +43,8 @@ struct RestLiveActivity: RestAlerts {
 struct RestAlertGroup: RestAlerts {
     let members: [any RestAlerts]
 
-    func schedule(at date: Date) async {
-        for member in members { await member.schedule(at: date) }
+    func schedule(_ rest: DateInterval) async {
+        for member in members { await member.schedule(rest) }
     }
 
     func cancel() async {
