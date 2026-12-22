@@ -190,8 +190,12 @@ extension SettingsDependencies {
             stores: SettingsStores(
                 profiles: preferences.profiles,
                 eraser: StoreEraser(modelContainer: container),
-                exporter: BackupExporter(stores: backupStores, now: AppDependencies.now),
-                importer: BackupImporter(stores: backupStores)
+                exporter: BackupExporter(
+                    stores: backupStores,
+                    now: AppDependencies.now,
+                    timeZone: .autoupdatingCurrent
+                ),
+                importer: BackupImporter(stores: backupStores, revisions: revisions)
             ),
             revisions: revisions,
             makeID: AppDependencies.makeID,
