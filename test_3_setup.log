@@ -1,0 +1,117 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_3_setup"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+
+2026-12-22 19:37:10.998906+0000 SteadySetUITests-Runner[37291:112482] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 19:37:15.239.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 19:37:15.244.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 19:37:15.249.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_3_setup]' started.
+    t =     0.02s Start Test at 2026-12-22 19:37:15.271
+    t =     0.58s Set Up
+    t =     0.59s Open com.keeganirish.steadyset
+    t =     0.60s     Launch com.keeganirish.steadyset
+2026-12-22 19:37:16.907 xcodebuild[36557:110568] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 19:37:16.908 xcodebuild[36557:110568] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.88s         Setting up automation session
+    t =    18.64s         Wait for com.keeganirish.steadyset to idle
+    t =    21.60s Waiting 60.0s for "onboarding.start" Button to exist
+    t =    22.60s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.start" Button`
+    t =    22.60s         Checking existence of `"onboarding.start" Button`
+    t =    22.78s Tap "onboarding.start" Button
+    t =    22.78s     Wait for com.keeganirish.steadyset to idle
+    t =    22.79s     Find the "onboarding.start" Button
+    t =    22.85s     Check for interrupting elements affecting "onboarding.start" Button
+    t =    22.89s     Synthesize event
+    t =    23.22s     Wait for com.keeganirish.steadyset to idle
+    t =    23.28s Waiting 60.0s for "onboarding.goal.muscle" Button to exist
+    t =    24.28s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.goal.muscle" Button`
+    t =    24.29s         Checking existence of `"onboarding.goal.muscle" Button`
+    t =    24.40s Tap "onboarding.goal.muscle" Button
+    t =    24.40s     Wait for com.keeganirish.steadyset to idle
+    t =    24.41s     Find the "onboarding.goal.muscle" Button
+    t =    24.48s     Check for interrupting elements affecting "onboarding.goal.muscle" Button
+    t =    24.62s     Synthesize event
+    t =    25.06s     Wait for com.keeganirish.steadyset to idle
+    t =    25.21s Waiting 60.0s for "onboarding.experience.experienced" Button to exist
+    t =    26.27s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.experience.experienced" Button`
+    t =    26.27s         Checking existence of `"onboarding.experience.experienced" Button`
+    t =    26.32s Tap "onboarding.experience.experienced" Button
+    t =    26.32s     Wait for com.keeganirish.steadyset to idle
+    t =    26.33s     Find the "onboarding.experience.experienced" Button
+    t =    26.38s     Check for interrupting elements affecting "onboarding.experience.experienced" Button
+    t =    26.44s     Synthesize event
+    t =    26.79s     Wait for com.keeganirish.steadyset to idle
+    t =    26.88s Waiting 60.0s for "onboarding.continue" Button to exist
+    t =    27.93s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    27.93s         Checking existence of `"onboarding.continue" Button`
+    t =    28.00s Tap "onboarding.continue" Button
+    t =    28.00s     Wait for com.keeganirish.steadyset to idle
+    t =    28.01s     Find the "onboarding.continue" Button
+    t =    28.07s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    28.16s     Synthesize event
+    t =    28.51s     Wait for com.keeganirish.steadyset to idle
+    t =    28.53s Waiting 60.0s for "onboarding.equipment.fullGym" Button to exist
+    t =    29.57s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.equipment.fullGym" Button`
+    t =    29.57s         Checking existence of `"onboarding.equipment.fullGym" Button`
+    t =    29.81s Tap "onboarding.equipment.fullGym" Button
+    t =    29.81s     Wait for com.keeganirish.steadyset to idle
+    t =    29.82s     Find the "onboarding.equipment.fullGym" Button
+    t =    29.89s     Check for interrupting elements affecting "onboarding.equipment.fullGym" Button
+    t =    30.01s     Synthesize event
+    t =    30.37s     Wait for com.keeganirish.steadyset to idle
+    t =    30.43s Waiting 60.0s for "onboarding.continue" Button to exist
+    t =    31.47s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    31.47s         Checking existence of `"onboarding.continue" Button`
+    t =    31.66s Tap "onboarding.continue" Button
+    t =    31.66s     Wait for com.keeganirish.steadyset to idle
+    t =    31.66s     Find the "onboarding.continue" Button
+    t =    31.78s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    31.88s     Synthesize event
+    t =    32.22s     Wait for com.keeganirish.steadyset to idle
+    t =    32.28s Waiting 60.0s for "onboarding.units.lb" Button to exist
+    t =    33.33s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.units.lb" Button`
+    t =    33.33s         Checking existence of `"onboarding.units.lb" Button`
+    t =    33.39s Tap "onboarding.units.lb" Button
+    t =    33.39s     Wait for com.keeganirish.steadyset to idle
+    t =    33.40s     Find the "onboarding.units.lb" Button
+    t =    33.46s     Check for interrupting elements affecting "onboarding.units.lb" Button
+    t =    33.53s     Synthesize event
+    t =    33.88s     Wait for com.keeganirish.steadyset to idle
+    t =    34.10s Waiting 60.0s for "onboarding.plan.start" Button to exist
+    t =    35.15s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.plan.start" Button`
+    t =    35.15s         Checking existence of `"onboarding.plan.start" Button`
+    t =    37.23s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_3_setup]' passed (40.364 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-22 19:37:55.635.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.364 (40.387) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-22 19:37:55.637.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.364 (40.393) seconds
+Test Suite 'Selected tests' passed at 2026-12-22 19:37:55.638.
+	 Executed 1 test, with 0 failures (0 unexpected) in 40.364 (40.399) seconds
+2026-12-22 19:37:57.324 xcodebuild[36557:110568] [MT] IDETestOperationsObserverDebug: 54.790 elapsed -- Testing started completed.
+2026-12-22 19:37:57.324 xcodebuild[36557:110568] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 19:37:57.324 xcodebuild[36557:110568] [MT] IDETestOperationsObserverDebug: 54.790 sec, +54.790 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.22_19-37-00-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
