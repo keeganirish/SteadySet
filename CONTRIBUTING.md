@@ -68,3 +68,4 @@ Avoid single large commits such as a 3,000-line `Initial commit`, and vague mess
 ## Releases
 
 Tag `vMAJOR.MINOR.PATCH` on `main` (G-07). `CHANGELOG.md` is grouped by commit type.
+TestFlight builds: [`docs/release/testflight.md`](docs/release/testflight.md).
