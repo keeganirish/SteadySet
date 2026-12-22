@@ -11,6 +11,8 @@ struct RestTimerBar: View {
 
     // Text in the bar shrinks on narrow iPhones and at large text sizes; wrapping makes it unreadable.
     private static let minimumScale = 0.6
+    // Three buttons share one row; above this size their labels no longer fit, even shrunk.
+    private static let largestButtonText = DynamicTypeSize.accessibility2
 
     let timer: RestTimerModel
     let endsAt: Date
@@ -39,6 +41,7 @@ struct RestTimerBar: View {
                 adjustButton(longer: true)
                 skipButton
             }
+            .dynamicTypeSize(...Self.largestButtonText)
             // The buttons take the width they need first; the countdown fits in the rest.
             .layoutPriority(1)
         }
