@@ -13,8 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { app: SteadySet, pages: 5, os: macos-26-intel }
-          - { app: Calendar, pages: 2, os: macos-26-intel }
+          - { app: SteadySet, pages: 5, os: macos-latest }
+          - { app: Calendar, pages: 2, os: macos-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
