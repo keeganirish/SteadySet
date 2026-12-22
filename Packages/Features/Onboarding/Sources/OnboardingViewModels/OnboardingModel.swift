@@ -38,6 +38,8 @@ public final class OnboardingModel {
     public private(set) var isFinished = false
     /// Whether this is a return visit from Settings rather than first launch.
     public private(set) var isRevisiting = false
+    /// Whether to ask what happens to the schedule the person already has before starting the plan.
+    public var asksToReplace = false
     /// The last error, until the screen shows it and clears it.
     public var failure: OnboardingFailure?
 
@@ -139,8 +141,22 @@ public final class OnboardingModel {
         buildPlan()
     }
 
-    /// Saves the plan as routines and the answers to the profile.
-    public func startPlan() async {
+    /// Starts the plan, asking first when other routines are already on the schedule.
+    public func requestStart() async {
+        do {
+            if try await otherScheduledRoutines().isEmpty {
+                await startPlan(replacing: false)
+            } else {
+                asksToReplace = true
+            }
+        } catch {
+            failure = .saveFailed
+        }
+    }
+
+    /// Saves the plan as routines and the answers to the profile. When `replacing`, routines
+    /// already on the schedule lose their days but stay in the list.
+    public func startPlan(replacing: Bool) async {
         guard let training = training(goal: planGoal) else { return }
         do {
             for (planned, id) in zip(plan, routineIDs) {
@@ -153,11 +169,25 @@ public final class OnboardingModel {
                 )
                 try await dependencies.routines.save(routine)
             }
+            if replacing { try await clearOldSchedule() }
         } catch {
             failure = .saveFailed
             return
         }
         await finish(training: training, unit: unit)
+    }
+
+    private func clearOldSchedule() async throws {
+        for var routine in try await otherScheduledRoutines() {
+            routine.weekdays = []
+            routine.revision = await dependencies.revisions.next()
+            try await dependencies.routines.save(routine)
+        }
+    }
+
+    // Leaves out this plan's own routines, which a failed first try may have saved.
+    private func otherScheduledRoutines() async throws -> [Routine] {
+        try await dependencies.routines.routines().filter { !$0.weekdays.isEmpty && !routineIDs.contains($0.id) }
     }
 
     /// Keeps the answers but starts without a plan, for people who write their own.
