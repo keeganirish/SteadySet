@@ -15,7 +15,7 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         let units = app.segmentedControls["settings.units"]
         XCTAssertTrue(units.waitForExistence(timeout: timeout))
         units.buttons["Kilograms"].tap()
@@ -42,7 +42,7 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         let privacy = app.buttons["settings.privacy"]
         XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
         app.swipeUp()
@@ -60,7 +60,7 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         tap("settings.training.findPlan", in: app)
         tap("onboarding.goal.strength", in: app)
         tap("onboarding.experience.experienced", in: app)
@@ -70,7 +70,7 @@ final class SettingsTests: XCTestCase {
         tap("onboarding.units.kg", in: app)
         tap("onboarding.plan.start", in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
     }
 
