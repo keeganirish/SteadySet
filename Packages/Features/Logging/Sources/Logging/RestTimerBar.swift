@@ -9,36 +9,54 @@ struct RestTimerBar: View {
     private static let longerLabelKey: LocalizedStringKey = "rest.longer.label"
     private static let shorterLabelKey: LocalizedStringKey = "rest.shorter.label"
 
-    // The countdown shrinks on narrow iPhones and at large text sizes; wrapping makes it unreadable.
-    private static let countdownMinimumScale = 0.6
+    // Text in the bar shrinks on narrow iPhones and at large text sizes; wrapping makes it unreadable.
+    private static let minimumScale = 0.6
 
     let timer: RestTimerModel
     let endsAt: Date
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Side by side, or the countdown above the buttons at accessibility text sizes.
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.small))
+            : AnyLayout(HStackLayout(spacing: Spacing.small))
+    }
 
     var body: some View {
-        HStack(spacing: Spacing.small) {
+        layout {
             TimelineView(.animation(minimumInterval: 1)) { context in
                 countdown(remaining: max(0, endsAt.timeIntervalSince(context.date)))
             }
-            Spacer(minLength: Spacing.small)
-            adjustButton(longer: false)
-            adjustButton(longer: true)
-            Button {
-                timer.skip()
-            } label: {
-                Text("rest.skip", bundle: .module)
-                    .bold()
-                    .frame(minHeight: Size.minimumTapTarget)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Spacing.small) {
+                adjustButton(longer: false)
+                adjustButton(longer: true)
+                skipButton
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
-            .accessibilityIdentifier("rest.skip")
+            // The buttons take the width they need first; the countdown fits in the rest.
+            .layoutPriority(1)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(Self.minimumScale)
         .padding(.horizontal, Spacing.large)
         .padding(.vertical, Spacing.small)
         .background(.regularMaterial, in: .rect(cornerRadius: Radius.large, style: .continuous))
         .padding(.horizontal, Spacing.large)
         .padding(.bottom, Spacing.small)
+    }
+
+    private var skipButton: some View {
+        Button {
+            timer.skip()
+        } label: {
+            Text("rest.skip", bundle: .module)
+                .bold()
+                .frame(minHeight: Size.minimumTapTarget)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(Palette.accent)
+        .accessibilityIdentifier("rest.skip")
     }
 
     private func countdown(remaining: TimeInterval) -> some View {
@@ -50,8 +68,6 @@ struct RestTimerBar: View {
             Text(Duration.seconds(remaining.rounded(.up)).formatted(.time(pattern: .minuteSecond)))
                 .font(.timer)
                 .foregroundStyle(Palette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(Self.countdownMinimumScale)
                 .contentTransition(.numericText(countsDown: true))
         }
         .accessibilityElement(children: .combine)
