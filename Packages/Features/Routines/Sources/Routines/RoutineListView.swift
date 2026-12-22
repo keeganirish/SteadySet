@@ -69,7 +69,7 @@ public struct RoutineListView: View {
                     Text("routines.new", bundle: .module)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Palette.accent)
+                .tint(Palette.accentFill)
                 emptyWorkoutButton
             }
         } else {
@@ -170,7 +170,7 @@ private struct RoutineRow: View {
                 .frame(minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Palette.accent)
+        .tint(Palette.accentFill)
         .accessibilityLabel(Text("routines.start.label \(name)", bundle: .module))
         .accessibilityIdentifier("routines.start")
     }

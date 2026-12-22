@@ -56,7 +56,7 @@ struct BodyWeightView: View {
             Text("dashboard.weight.log", bundle: .module)
         }
         .buttonStyle(.borderedProminent)
-        .tint(Palette.accent)
+        .tint(Palette.accentFill)
         .disabled(draft == nil)
         .accessibilityIdentifier("weight.log")
     }

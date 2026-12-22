@@ -109,7 +109,7 @@ public struct WorkoutLogView<Picker: View>: View {
                     Text("log.addExercise", bundle: .module)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Palette.accent)
+                .tint(Palette.accentFill)
             }
         }
     }
