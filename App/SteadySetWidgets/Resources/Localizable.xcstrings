@@ -34,6 +34,17 @@
         }
       }
     },
+    "liveActivity.rest.over" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest's Up"
+          }
+        }
+      }
+    },
     "liveActivity.rest.skip" : {
       "extractionState" : "manual",
       "localizations" : {

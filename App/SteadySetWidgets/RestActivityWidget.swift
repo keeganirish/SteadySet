@@ -4,37 +4,44 @@ import SwiftUI
 import WidgetKit
 
 /// The rest countdown on the Lock Screen and in the Dynamic Island, with a Skip button.
+///
+/// The app can't remove the activity while it's suspended, so once the rest is over the system
+/// marks it stale and it says so instead of standing at 0:00.
 struct RestActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
-            RestBanner(state: context.state)
+            RestBanner(state: context.state, isOver: context.isStale)
                 .padding(Spacing.large)
                 .activityBackgroundTint(Palette.surface)
         } dynamicIsland: { context in
-            Self.island(context.state)
+            Self.island(context.state, isOver: context.isStale)
         }
     }
 
-    private static func island(_ state: RestActivityAttributes.ContentState) -> DynamicIsland {
+    private static func island(_ state: RestActivityAttributes.ContentState, isOver: Bool) -> DynamicIsland {
         DynamicIsland {
             DynamicIslandExpandedRegion(.leading) {
                 Label {
-                    Text("liveActivity.rest.title")
+                    RestTitle(isOver: isOver)
                 } icon: {
                     Image(systemName: "timer")
                 }
                 .foregroundStyle(Palette.accent)
             }
             DynamicIslandExpandedRegion(.trailing) {
-                Countdown(state: state).font(.timer)
+                if !isOver { Countdown(state: state).font(.timer) }
             }
             DynamicIslandExpandedRegion(.bottom) {
-                SkipButton()
+                if !isOver { SkipButton() }
             }
         } compactLeading: {
             Image(systemName: "timer").foregroundStyle(Palette.accent)
         } compactTrailing: {
-            Countdown(state: state).frame(maxWidth: Size.compactTimer)
+            if isOver {
+                Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+            } else {
+                Countdown(state: state).frame(maxWidth: Size.compactTimer)
+            }
         } minimal: {
             Image(systemName: "timer").foregroundStyle(Palette.accent)
         }
@@ -43,25 +50,43 @@ struct RestActivityWidget: Widget {
 
 private struct RestBanner: View {
     let state: RestActivityAttributes.ContentState
+    let isOver: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
             HStack(alignment: .firstTextBaseline) {
-                Text("liveActivity.rest.title")
+                RestTitle(isOver: isOver)
                     .font(.headline)
                     .foregroundStyle(Palette.secondaryText)
                 Spacer(minLength: Spacing.small)
-                Countdown(state: state)
-                    .font(.timer)
-                    .foregroundStyle(Palette.primaryText)
+                if !isOver {
+                    Countdown(state: state)
+                        .font(.timer)
+                        .foregroundStyle(Palette.primaryText)
+                }
             }
-            ProgressView(timerInterval: state.startedAt...state.endsAt, countsDown: true) {
-                EmptyView()
-            } currentValueLabel: {
-                EmptyView()
+            if !isOver {
+                ProgressView(timerInterval: state.startedAt...state.endsAt, countsDown: true) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
+                .tint(Palette.accent)
+                SkipButton()
             }
-            .tint(Palette.accent)
-            SkipButton()
+        }
+    }
+}
+
+/// "Rest" while it counts down, then the same words as the notification.
+private struct RestTitle: View {
+    let isOver: Bool
+
+    var body: some View {
+        if isOver {
+            Text("liveActivity.rest.over")
+        } else {
+            Text("liveActivity.rest.title")
         }
     }
 }
