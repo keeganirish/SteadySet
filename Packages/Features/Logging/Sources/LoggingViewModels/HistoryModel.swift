@@ -6,7 +6,7 @@ import Observation
 public struct HistoryEntry: Identifiable, Sendable {
     /// The workout.
     public let workout: Workout
-    /// The routine's name, or `nil` if it was deleted or there was none.
+    /// The routine's name, deleted or not, or `nil` if there was none.
     public let routineName: String?
     /// Exercises in the order done.
     public let exerciseNames: [String]
@@ -65,9 +65,8 @@ public final class HistoryModel {
     public func load() async {
         do {
             let catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
-            let routineNames = Dictionary(
-                try await dependencies.routines.routines().map { ($0.id, $0.name) }
-            ) { first, _ in first }
+            let routines = try await dependencies.routines.routines() + dependencies.routines.deletedRoutines()
+            let routineNames = Dictionary(routines.map { ($0.id, $0.name) }) { first, _ in first }
             var loaded: [HistoryEntry] = []
             for workout in try await dependencies.workouts.finishedWorkouts() {
                 let sets = SetList(try await dependencies.workouts.sets(inWorkout: workout.id))

@@ -110,6 +110,20 @@ struct BackupImporterTests {
         #expect(await target.exercises() == [deleted])
     }
 
+    @Test("A deleted routine restores still deleted, so its past workouts keep their name")
+    func keepsDeletedRoutines() async throws {
+        var deleted = try routine(named: "Push", id: ids.make(), revision: Self.older)
+        deleted.deletedAt = Self.now
+        let source = InMemoryStores()
+        try await source.save(deleted)
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines().isEmpty)
+        #expect(await target.deletedRoutines() == [deleted])
+    }
+
     @Test("A newer stored edit survives restoring an older backup")
     func keepsNewerEdits() async throws {
         let id = ids.make()
