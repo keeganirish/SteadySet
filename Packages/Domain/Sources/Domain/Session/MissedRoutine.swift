@@ -4,10 +4,10 @@ extension Routine {
     /// The routine of the most recent workout day before today, when that day was missed and
     /// nothing has been done since, so it can be offered today instead.
     ///
-    /// Nothing is offered before the person's first workout, or when the missed routine is
-    /// scheduled today anyway.
+    /// Nothing is offered before the person's first workout, when the missed routine is
+    /// scheduled today anyway, or for a day that wasn't a workout day under the schedule then.
     public static func missed(
-        from routines: [Routine],
+        from plan: (routines: [Routine], pastSchedules: [PastSchedule]),
         after workouts: [Workout],
         now: Date,
         calendar: Calendar
@@ -22,7 +22,9 @@ extension Routine {
                 let weekday = Weekday(rawValue: calendar.component(.weekday, from: day))
             else { continue }
             if finished.contains(where: { $0 >= day }) || first >= day { return nil }
-            guard let due = routines.first(where: { $0.weekdays.contains(weekday) }) else { continue }
+            let planned = plan.pastSchedules.weekdays(on: day, calendar: calendar)
+            guard planned?.contains(weekday) != false else { continue }
+            guard let due = plan.routines.first(where: { $0.weekdays.contains(weekday) }) else { continue }
             return due.weekdays.contains(todayWeekday) ? nil : (due, day)
         }
         return nil
