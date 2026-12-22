@@ -1,0 +1,130 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_5_widgets"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+
+2026-12-22 19:44:57.955341+0000 SteadySetUITests-Runner[45231:134527] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 19:45:13.355.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 19:45:13.360.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 19:45:13.363.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_5_widgets]' started.
+    t =     0.01s Start Test at 2026-12-22 19:45:13.378
+    t =     0.43s Set Up
+    t =     0.50s Open com.keeganirish.steadyset
+    t =     0.51s     Launch com.keeganirish.steadyset
+2026-12-22 19:45:26.775 xcodebuild[43119:129276] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 19:45:26.776 xcodebuild[43119:129276] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    44.05s         Setting up automation session
+    t =    48.84s         Wait for com.keeganirish.steadyset to idle
+    t =    54.63s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    55.64s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    55.64s         Checking existence of `"dashboard.next.start" Button`
+    t =    58.94s Pressing Home button
+    t =    62.49s Press Application 'com.apple.springboard'[0.50, 0.72] for 2.0 seconds
+    t =    62.49s     Wait for com.apple.springboard to idle
+    t =    63.62s     Find the Application 'com.apple.springboard'
+    t =    64.42s     Check for interrupting elements affecting " " Application
+    t =    64.63s     Synthesize event
+    t =    64.63s         Find the Application 'com.apple.springboard'
+    t =    64.91s         Find the Application 'com.apple.springboard'
+    t =    65.10s         Find the Application 'com.apple.springboard'
+    t =    67.96s     Wait for com.apple.springboard to idle
+    t =    69.02s Waiting 5.0s for "Edit" Button to exist
+    t =    70.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Edit" Button`
+    t =    70.10s         Checking existence of `"Edit" Button`
+    t =    70.67s Tap "Edit" Button
+    t =    70.67s     Wait for com.apple.springboard to idle
+    t =    70.68s     Find the "Edit" Button
+    t =    72.57s     Check for interrupting elements affecting "Edit" Button
+    t =    73.00s     Synthesize event
+    t =    78.44s     Wait for com.apple.springboard to idle
+    t =    85.90s Waiting 60.0s for "Add Widget" Button to exist
+    t =    86.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Add Widget" Button`
+    t =    86.91s         Checking existence of `"Add Widget" Button`
+    t =    88.42s Tap "Add Widget" Button
+    t =    88.43s     Wait for com.apple.springboard to idle
+    t =    88.48s     Find the "Add Widget" Button
+    t =    90.29s     Check for interrupting elements affecting "Add Widget" Button
+    t =    91.06s     Synthesize event
+    t =    94.22s     Wait for com.apple.springboard to idle
+    t =    95.33s Waiting 60.0s for SearchField (First Match) to exist
+    t =    96.36s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    96.36s         Checking existence of `SearchField (First Match)`
+    t =    96.64s Tap SearchField (First Match)
+    t =    96.64s     Wait for com.apple.springboard to idle
+    t =    96.65s     Find the SearchField (First Match)
+    t =    97.37s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =    97.54s     Synthesize event
+    t =    99.37s     Wait for com.apple.springboard to idle
+    t =   100.49s Type 'SteadySet' into "Search Widgets" SearchField
+    t =   100.49s     Wait for com.apple.springboard to idle
+    t =   101.25s     Find the "Search Widgets" SearchField
+    t =   102.05s     Check for interrupting elements affecting "Search Widgets" SearchField
+    t =   103.07s     Synthesize event
+    t =   103.45s     Wait for com.apple.springboard to idle
+    t =   108.95s Requesting snapshot of accessibility hierarchy for app with pid 1512
+    t =   114.16s Requesting snapshot of accessibility hierarchy for app with pid 1512
+    t =   114.89s Checking existence of `Cell (First Match)`
+    t =   115.41s Tap Cell (First Match)
+    t =   115.41s     Wait for com.apple.springboard to idle
+    t =   115.41s     Find the Cell (First Match)
+    t =   116.10s     Check for interrupting elements affecting "SteadySet" Cell
+    t =   116.87s     Synthesize event
+    t =   118.89s     Wait for com.apple.springboard to idle
+    t =   126.80s Requesting snapshot of accessibility hierarchy for app with pid 1512
+    t =   135.57s Requesting snapshot of accessibility hierarchy for app with pid 1512
+    t =   136.30s Waiting 60.0s for Button (First Match) to exist
+    t =   137.33s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   137.33s         Checking existence of `Button (First Match)`
+    t =   138.29s Tap Button (First Match)
+    t =   138.29s     Wait for com.apple.springboard to idle
+    t =   138.30s     Find the Button (First Match)
+    t =   139.26s     Check for interrupting elements affecting " Add Widget" Button
+    t =   139.70s     Synthesize event
+    t =   145.20s     Wait for com.apple.springboard to idle
+2026-12-22 19:47:41.381335+0000 SteadySetUITests-Runner[45231:138006] [XPCErrors] [C:1] Error received: Connection interrupted.
+    t =   148.06s Unable to monitor event loop
+    t =   150.08s Checking existence of `"Done" Button`
+    t =   151.10s Checking existence of `"Done" Button` (retry 1)
+    t =   152.11s Checking existence of `"Done" Button` (retry 2)
+/Users/runner/work/SteadySet/SteadySet/App/SteadySetUITests/AppStoreScreenshots.swift:193: error: -[SteadySetUITests.AppStoreScreenshots test_5_widgets] : Failed to get matching snapshots: Lost connection to the application (pid 1512). (Underlying Error: Couldn’t communicate with a helper application. Try your operation again. If that fails, quit and relaunch the application and try again. The connection to service created from an endpoint was invalidated: Failed to check-in, peer may have been unloaded: mach_error=10000003.)
+    t =   153.78s Tear Down
+    t =   160.36s     Interface orientation changed to Unknown
+    t =   160.46s     Interface orientation changed to Portrait
+    t =   162.22s     Interface orientation changed to Portrait
+    t =   168.75s Checking for crash reports corresponding to unexpected termination of com.keeganirish.steadyset
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_5_widgets]' failed (188.778 seconds).
+Test Suite 'AppStoreScreenshots' failed at 2026-12-22 19:48:22.154.
+	 Executed 1 test, with 1 failure (0 unexpected) in 188.778 (188.791) seconds
+Test Suite 'SteadySetUITests.xctest' failed at 2026-12-22 19:48:22.156.
+	 Executed 1 test, with 1 failure (0 unexpected) in 188.778 (188.796) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 19:48:22.157.
+	 Executed 1 test, with 1 failure (0 unexpected) in 188.778 (188.802) seconds
+2026-12-22 19:50:24.139 xcodebuild[43119:129276] [MT] IDETestOperationsObserverDebug: 342.906 elapsed -- Testing started completed.
+2026-12-22 19:50:24.141 xcodebuild[43119:129276] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 19:50:24.141 xcodebuild[43119:129276] [MT] IDETestOperationsObserverDebug: 342.906 sec, +342.906 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.22_19-44-26-+0000.xcresult
+
+Failing tests:
+	AppStoreScreenshots.test_5_widgets()
+
+** TEST EXECUTE FAILED **
+
+Testing started
