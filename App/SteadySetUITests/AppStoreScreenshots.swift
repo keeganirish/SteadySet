@@ -30,6 +30,7 @@ final class AppStoreScreenshots: XCTestCase {
         XCTAssertTrue(progress.waitForExistence(timeout: timeout))
         progress.tap()
         XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: timeout))
+        app.buttons["Top Set"].tap()
         try capture("progress")
     }
 
@@ -102,9 +103,10 @@ final class AppStoreScreenshots: XCTestCase {
         }
         tap(app.buttons.matching(identifier: "log.set.check").firstMatch)
         allowIfAsked()
-        pause(2)
+        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        try capture("debug-live-app")
         XCUIDevice.shared.press(.home)
-        pause(3)
+        pause(5)
         try capture("island")
         let lock = NSSelectorFromString("pressLockButton")
         guard XCUIDevice.shared.responds(to: lock) else { return }
@@ -184,7 +186,7 @@ final class AppStoreScreenshots: XCTestCase {
         }
         try capture("debug-widget-\(page)-gallery")
         try record(springboard.debugDescription, as: "debug-widget-\(page)-gallery")
-        let add = springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
+        let add = springboard.buttons.matching(NSPredicate(format: "label ENDSWITH ' Add Widget'")).firstMatch
         tap(add)
         pause(2)
         let done = springboard.buttons["Done"]

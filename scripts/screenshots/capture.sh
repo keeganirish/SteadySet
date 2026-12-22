@@ -36,9 +36,9 @@ publish "build"
 
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl ui "$udid" appearance light
-xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+xcrun simctl status_bar "$udid" override --time 9:41 --batteryState discharging --batteryLevel 100 \
   --wifiBars 3 --cellularMode active --cellularBars 4
-for test in test_1_browse test_2_workout test_3_setup test_4_privacy test_5_widgets test_6_liveActivity; do
+for test in test_1_browse test_2_workout test_3_setup test_4_privacy test_6_liveActivity test_5_widgets; do
   xcodebuild test-without-building -project "$XCODE_PROJECT" -scheme Screenshots \
     -destination "id=$udid" -derivedDataPath build/dd -parallel-testing-enabled NO \
     -only-testing:"SteadySetUITests/AppStoreScreenshots/$test" > "$OUT/$test.log" 2>&1 || status=$?
