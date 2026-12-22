@@ -6,6 +6,8 @@ import Testing
 
 @MainActor
 struct FinishWorkoutTests {
+    private static let hour: TimeInterval = 3_600
+    private static let fiveMinutes: TimeInterval = 300
     private let fixture = LoggingFixture()
 
     private func loggedOneOfTwoSets() async throws -> WorkoutLogModel {
@@ -29,6 +31,69 @@ struct FinishWorkoutTests {
         #expect(await fixture.stores.sets(inWorkout: workoutID).map(\.reps) == [7])
         #expect(await fixture.stores.routines().first?.exercises.first?.targetSets == 2)
         #expect(await fixture.health.recorded.map(\.id) == [workoutID])
+    }
+
+    /// Finishes a one-set workout twelve hours after the set was checked off.
+    private func finishForgotten(_ fixture: LoggingFixture, _ clock: MovableClock) async throws -> WorkoutLogModel {
+        let model = WorkoutLogModel(dependencies: fixture.dependencies)
+        await model.start(try await fixture.routine(sets: 1))
+        await model.toggleCompletion(of: try #require(model.setList.sets.first).id)
+        #expect(model.forgottenSince == nil)
+        clock.advance(by: Self.hour * 12)
+        #expect(model.forgottenSince == LoggingFixture.now)
+        await model.finish(updatingRoutine: false)
+        return model
+    }
+
+    @Test("A workout finished hours after its last set ends five minutes after that set")
+    func forgottenWorkout() async throws {
+        let clock = MovableClock(LoggingFixture.now)
+        let fixture = LoggingFixture(now: { clock.now })
+
+        let model = try await finishForgotten(fixture, clock)
+
+        let end = LoggingFixture.now.addingTimeInterval(Self.fiveMinutes)
+        #expect(await fixture.stores.finishedWorkouts().first?.endedAt == end)
+        #expect(await fixture.health.recorded.first?.endedAt == end)
+        #expect(model.recap?.duration == .seconds(Self.fiveMinutes))
+    }
+
+    @Test("The end time can be corrected from the recap, between the last set and now")
+    func correctsEndTime() async throws {
+        let clock = MovableClock(LoggingFixture.now)
+        let fixture = LoggingFixture(now: { clock.now })
+        let model = try await finishForgotten(fixture, clock)
+        let edit = try #require(await model.editEndTime())
+        #expect(edit.range == LoggingFixture.now...clock.now)
+
+        let corrected = LoggingFixture.now.addingTimeInterval(Self.hour)
+        await model.saveEndTime(corrected, for: edit)
+        #expect(await fixture.stores.finishedWorkouts().first?.endedAt == corrected)
+        #expect(await fixture.health.recorded.last?.endedAt == corrected)
+        #expect(model.recap?.endedAt == corrected)
+
+        await model.saveEndTime(LoggingFixture.now.addingTimeInterval(-Self.hour), for: edit)
+        #expect(await fixture.stores.finishedWorkouts().first?.endedAt == LoggingFixture.now)
+    }
+
+    @Test("Correcting a past workout's end time keeps a note typed meanwhile; a failed save changes nothing")
+    func correctsPastEndTime() async throws {
+        let clock = MovableClock(LoggingFixture.now)
+        let fixture = LoggingFixture(now: { clock.now })
+        _ = try await finishForgotten(fixture, clock)
+        let past = WorkoutLogModel(dependencies: fixture.dependencies)
+        await past.open(try #require(await fixture.stores.finishedWorkouts().first))
+        let edit = try #require(await past.editEndTime())
+
+        await past.updateWorkoutNote(to: "Easy")
+        await past.saveEndTime(clock.now, for: edit)
+        #expect(past.workout?.endedAt == clock.now)
+        #expect(await fixture.stores.finishedWorkouts().first?.note == "Easy")
+
+        await fixture.stores.setFailsWrites(true)
+        await past.saveEndTime(LoggingFixture.now, for: edit)
+        #expect(past.workout?.endedAt == clock.now)
+        #expect(past.failure == .saveFailed)
     }
 
     @Test("Finishing shows a recap of the checked-off sets until it's closed")

@@ -45,6 +45,39 @@
         }
       }
     },
+    "endTime.edit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit End Time"
+          }
+        }
+      }
+    },
+    "endTime.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes when the workout ended"
+          }
+        }
+      }
+    },
+    "endTime.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended"
+          }
+        }
+      }
+    },
     "history.calendar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -350,6 +383,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No sets are checked off yet, so there's nothing to save."
+          }
+        }
+      }
+    },
+    "log.finish.forgottenMessage %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last set was %@, so the workout will end 5 minutes after it. You can change that once it's saved. Sets you didn't check off won't be saved."
           }
         }
       }

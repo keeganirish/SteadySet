@@ -142,7 +142,12 @@ extension View {
         ) {
             finishActions(model: model)
         } message: {
-            if model.hasCompletedSets {
+            if let lastSet = model.forgottenSince {
+                Text(
+                    "log.finish.forgottenMessage \(lastSet, format: .dateTime.weekday(.wide).hour().minute())",
+                    bundle: .module
+                )
+            } else if model.hasCompletedSets {
                 Text("log.finish.message", bundle: .module)
             } else {
                 Text("log.finish.emptyMessage", bundle: .module)
