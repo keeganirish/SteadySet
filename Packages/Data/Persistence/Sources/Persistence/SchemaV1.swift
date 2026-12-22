@@ -13,6 +13,7 @@ enum SchemaV1: VersionedSchema {
         [
             ExerciseEntity.self,
             RoutineEntity.self,
+            PastScheduleEntity.self,
             WorkoutEntity.self,
             WorkoutSetEntity.self,
             BodyMetricEntity.self,
@@ -58,6 +59,19 @@ enum SchemaV1: VersionedSchema {
             self.name = name
             self.exercises = exercises
             self.revision = revision
+        }
+    }
+
+    @Model
+    final class PastScheduleEntity {
+        /// Written once and never changed, so its revision identifies it.
+        @Attribute(.unique) var revision: String
+        /// Same bit layout as `RoutineEntity.weekdays`.
+        var weekdays: Int
+
+        init(revision: String, weekdays: Int) {
+            self.revision = revision
+            self.weekdays = weekdays
         }
     }
 

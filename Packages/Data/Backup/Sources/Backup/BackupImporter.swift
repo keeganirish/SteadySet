@@ -25,6 +25,9 @@ public struct BackupImporter: DataImporter {
         let bodyWeights = try (records.bodyWeights ?? []).map { record throws(DataImportError) in
             try record.domainValue()
         }
+        let pastSchedules = try (records.pastSchedules ?? []).map { record throws(DataImportError) in
+            try record.domainValue()
+        }
         // A file from a phone whose clock ran ahead would otherwise make later edits look
         // older than what they change, and the stores would skip them.
         var restored = [profile?.revision].compactMap(\.self)
@@ -35,6 +38,7 @@ public struct BackupImporter: DataImporter {
             if let profile { try await restore(profile) }
             for exercise in exercises { try await stores.exercises.save(exercise) }
             for routine in routines { try await stores.routines.save(routine) }
+            for schedule in pastSchedules { try await stores.routines.save(schedule) }
             for (workout, sets) in workouts { try await stores.workouts.save(workout, sets: sets) }
             for metric in bodyWeights { try await stores.bodyWeights.save(metric) }
         } catch {
