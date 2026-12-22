@@ -122,6 +122,17 @@
         }
       }
     },
+    "privacy.policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
     "privacy.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -470,6 +481,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default rest %@"
+          }
+        }
+      }
+    },
+    "settings.support" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help and Support"
           }
         }
       }
