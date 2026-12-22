@@ -1,7 +1,7 @@
 import XCTest
 
 final class WidgetProbe: XCTestCase {
-    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    @MainActor private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
     override func setUp() { continueAfterFailure = false }
 

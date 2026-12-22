@@ -1,4 +1,7 @@
 name: widget probe (throwaway)
+concurrency:
+  group: widget-probe
+  cancel-in-progress: true
 on:
   push:
     branches: [claude/v1-widget-probe]
@@ -12,7 +15,6 @@ jobs:
         include:
           - { app: SteadySet, pages: 5, os: macos-26-intel }
           - { app: Calendar, pages: 2, os: macos-26-intel }
-          - { app: SteadySet, pages: 5, os: macos-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -32,7 +34,7 @@ jobs:
             -only-testing:SteadySetUITests/WidgetProbe -resultBundlePath build/ci.xcresult 2>&1 | grep -E "PROBE|error:|Test Case|    t =" || true
       - if: always()
         run: |
-          for f in $(find ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs" -name '*.ips' -newer ci.env 2>/dev/null); do
+          for f in $(find ~/Library/Logs/DiagnosticReports "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Logs" -name '*.ips' -newer ci.env 2>/dev/null | grep -vE 'Spotlight|dock.extra|iconservices'); do
             echo "CRASH|$f"
             python3 - "$f" <<'P'
           import json,sys
