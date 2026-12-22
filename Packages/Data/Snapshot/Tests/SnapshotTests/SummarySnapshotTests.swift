@@ -39,6 +39,7 @@ struct SummarySnapshotTests {
         )
         return SummarySnapshot(
             routines: [routine],
+            pastSchedules: [],
             workouts: [workout],
             active: active,
             now: now ?? self.now,

@@ -36,9 +36,14 @@ struct DailyStreakTests {
         )
     }
 
-    private func streak(_ weekdays: Set<Weekday>, trainedDaysAgo: [Int]) throws -> DailyStreak {
+    private func streak(
+        _ weekdays: Set<Weekday>,
+        trainedDaysAgo: [Int],
+        pastSchedules: [PastSchedule] = []
+    ) throws -> DailyStreak {
         DailyStreak(
             routines: [try routine(on: weekdays)],
+            pastSchedules: pastSchedules,
             workouts: try trainedDaysAgo.map(workout(daysAgo:)),
             active: nil,
             calendar: calendar
@@ -83,6 +88,43 @@ struct DailyStreakTests {
         #expect(streak.count(now: now) == 1)
     }
 
+    private func past(_ weekdays: Set<Weekday>, endedDaysAgo days: Int) throws -> PastSchedule {
+        var clock = HybridLogicalClock(node: Fixture.id(1))
+        let ended = try #require(calendar.date(byAdding: .day, value: -days, to: now))
+        return PastSchedule(weekdays: weekdays, endedAt: ended, revision: clock.tick(now: ended))
+    }
+
+    @Test("Adding workout days keeps the streak earned under the old ones")
+    func keepsStreakWhenAddingDays() throws {
+        let days: Set<Weekday> = [.monday, .tuesday, .wednesday, .saturday]
+
+        // Monday, Wednesday, Friday until today; now Tuesday and Saturday too.
+        let kept = try streak(
+            days,
+            trainedDaysAgo: [5, 2],
+            pastSchedules: [try past([.monday, .wednesday, .friday], endedDaysAgo: 0)]
+        )
+
+        #expect(kept.count(now: now) == 5)
+        #expect(try streak(days, trainedDaysAgo: [5, 2]).count(now: now) == 0)
+    }
+
+    @Test("Each day follows the schedule in effect then, with the new one from the day of the change")
+    func judgesEachDayByItsSchedule() throws {
+        let streak = try streak(
+            Set(Weekday.allCases),
+            trainedDaysAgo: [7],
+            pastSchedules: [try past([.wednesday], endedDaysAgo: 4), try past([.monday], endedDaysAgo: 2)]
+        )
+        let statuses = try (1...6).map { offset in
+            let day = try #require(calendar.date(byAdding: .day, value: -offset, to: now))
+            return streak.status(of: day, now: now)
+        }
+
+        // Tuesday and Monday are daily; Sunday and Saturday want Monday; Friday and Thursday, Wednesday.
+        #expect(statuses == [.missed, .missed, .rest, .rest, .rest, .rest])
+    }
+
     @Test("The week view runs Monday to Sunday with each day's status")
     func weekView() throws {
         let streak = try streak([.monday, .wednesday, .friday], trainedDaysAgo: [2])
@@ -105,6 +147,7 @@ struct DailyStreakTests {
         let last = try #require(workouts.last?.startedAt)
         let streak = DailyStreak(
             routines: [try routine(on: Set(Weekday.allCases))],
+            pastSchedules: [],
             workouts: workouts,
             active: nil,
             calendar: calendar

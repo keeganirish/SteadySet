@@ -59,6 +59,21 @@ extension RoutineEntity {
     }
 }
 
+extension PastScheduleEntity {
+    convenience init(_ schedule: PastSchedule) {
+        self.init(
+            revision: schedule.revision.encoded,
+            weekdays: WeekdayMask.encode(schedule.weekdays),
+            endedAt: schedule.endedAt
+        )
+    }
+
+    func domainValue() throws(PersistenceError) -> PastSchedule {
+        guard let revision = HybridTimestamp(encoded: revision) else { throw .storeFailed }
+        return PastSchedule(weekdays: WeekdayMask.decode(weekdays), endedAt: endedAt, revision: revision)
+    }
+}
+
 /// The JSON shape of a routine's exercises. Frozen with `SchemaV1`: renaming a key here would
 /// make every saved routine unreadable, so changes go through a schema migration.
 private struct StoredRoutineExercise: Codable {

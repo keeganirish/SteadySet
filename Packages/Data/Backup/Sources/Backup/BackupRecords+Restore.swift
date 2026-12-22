@@ -61,6 +61,16 @@ extension RoutineRecord {
     }
 }
 
+extension PastScheduleRecord {
+    func domainValue() throws(DataImportError) -> PastSchedule {
+        PastSchedule(
+            weekdays: try Read.weekdays(weekdays),
+            endedAt: endedAt,
+            revision: try Read.revision(revision)
+        )
+    }
+}
+
 extension RoutineExerciseRecord {
     func domainValue() throws(DataImportError) -> RoutineExercise {
         // Forming a range from inverted bounds traps.

@@ -27,6 +27,10 @@ a `.package(` line is added, and the decisions below need a record regardless.
   updates it instead of duplicating it (D-02).
 - A routine's exercises are one JSON column on the routine, matching how they sync (as one
   record, ADR 0001). Workout sets are their own entity because they sync one by one.
+- When the plan's workout days change, the replaced schedule is kept as its own append-only row,
+  so each past day of the streak is judged by the schedule in effect then. The row is written in
+  the same save as the routine and is identified by that routine's revision.
+  It stores its own end date, because revision times stay ahead once the phone's date was set ahead.
 - No SwiftData relationships. Records refer to each other by ID, as they will on the server, so
   a sync can arrive in any order without dangling or cascading deletes.
 - CloudKit mirroring is explicitly off (`cloudKitDatabase: .none`).

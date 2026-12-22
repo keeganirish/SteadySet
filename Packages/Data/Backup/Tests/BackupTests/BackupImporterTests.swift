@@ -54,10 +54,13 @@ struct BackupImporterTests {
         try await source.save(Workout(id: ids.make(), startedAt: Self.now, revision: revision), sets: [])
         try await source.save(try routine(named: "Pull", id: ids.make(), revision: Self.older))
         try await source.save(try profile(.kilograms, revision: Self.older))
+        let schedule = PastSchedule(weekdays: [.monday, .friday], endedAt: Self.now, revision: revision)
+        try await source.save(schedule)
         let target = InMemoryStores()
 
         try await restore(try await backup(of: source), into: target)
 
+        #expect(await target.pastSchedules() == [schedule])
         #expect(await target.finishedWorkouts() == [finished])
         #expect(await target.unfinishedWorkout() == nil)
         #expect(await target.sets(inWorkout: finished.id) == [set])
