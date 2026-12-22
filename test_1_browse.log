@@ -1,0 +1,86 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=0AA1F280-BBF7-4AF3-B47D-5C7929129639 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_1_browse"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+
+2026-12-22 19:21:49.946530+0000 SteadySetUITests-Runner[13944:50014] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-22 19:22:03.263.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-22 19:22:03.264.
+Test Suite 'AppStoreScreenshots' started at 2026-12-22 19:22:03.264.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' started.
+    t =     0.00s Start Test at 2026-12-22 19:22:03.267
+    t =     0.96s Set Up
+    t =     0.97s Open com.keeganirish.steadyset
+    t =     0.97s     Launch com.keeganirish.steadyset
+2026-12-22 19:22:13.868 xcodebuild[12637:46158] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-22 19:22:13.868 xcodebuild[12637:46158] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    20.75s         Setting up automation session
+    t =    27.40s         Wait for com.keeganirish.steadyset to idle
+    t =    30.38s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    31.41s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    31.41s         Checking existence of `"dashboard.next.start" Button`
+    t =    32.03s         Capturing element debug description
+    t =    32.39s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    32.39s         Checking existence of `"dashboard.next.start" Button`
+    t =    33.33s         Capturing element debug description
+    t =    33.39s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    33.39s         Checking existence of `"dashboard.next.start" Button`
+    t =    37.32s Tap "Routines" Button
+    t =    37.32s     Wait for com.keeganirish.steadyset to idle
+    t =    37.33s     Find the "Routines" Button
+    t =    37.50s     Check for interrupting elements affecting "dumbbell" Button
+    t =    37.64s     Synthesize event
+    t =    38.23s     Wait for com.keeganirish.steadyset to idle
+    t =    44.23s Waiting 60.0s for "Push Day" StaticText to exist
+    t =    45.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    45.27s         Checking existence of `"Push Day" StaticText`
+    t =    47.89s Tap "History" Button
+    t =    47.89s     Wait for com.keeganirish.steadyset to idle
+    t =    47.90s     Find the "History" Button
+    t =    48.09s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    48.29s     Synthesize event
+    t =    48.63s     Wait for com.keeganirish.steadyset to idle
+    t =   108.73s         App event loop idle notification not received, will attempt to continue.
+    t =   108.73s App animations complete notification not received, will attempt to continue.
+    t =   108.73s Waiting 60.0s for "Push Day" StaticText to exist
+    t =   109.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =   109.75s         Checking existence of `"Push Day" StaticText`
+/Users/runner/work/SteadySet/SteadySet/App/SteadySetUITests/AppStoreScreenshots.swift:22: error: -[SteadySetUITests.AppStoreScreenshots test_1_browse] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =  2149.93s         Capturing element debug description
+    t =  2150.61s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' failed (2160.886 seconds).
+Test Suite 'AppStoreScreenshots' failed at 2026-12-22 19:58:04.162.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2160.886 (2160.898) seconds
+Test Suite 'SteadySetUITests.xctest' failed at 2026-12-22 19:58:04.165.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2160.886 (2160.902) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 19:58:04.167.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2160.886 (2160.904) seconds
+2026-12-22 19:58:36.191480+0000 SteadySetUITests-Runner[13944:54116] [Default] Xcode took 28.36 seconds to acknowledge that testing finished.
+2026-12-22 20:01:45.563 xcodebuild[12637:46158] [MT] IDETestOperationsObserverDebug: 2425.135 elapsed -- Testing started completed.
+2026-12-22 20:01:45.564 xcodebuild[12637:46158] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 20:01:45.564 xcodebuild[12637:46158] [MT] IDETestOperationsObserverDebug: 2425.135 sec, +2425.135 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.22_19-21-17-+0000.xcresult
+
+Failing tests:
+	AppStoreScreenshots.test_1_browse()
+
+** TEST EXECUTE FAILED **
+
+Testing started
