@@ -12,6 +12,7 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
     private var storedExercises: [UUID: Exercise] = [:]
     private var storedProfiles: [UUID: UserProfile] = [:]
     private var storedRoutines: [UUID: Routine] = [:]
+    private var storedSchedules: Set<PastSchedule> = []
     private var storedWorkouts: [UUID: Workout] = [:]
     private var storedSets: [UUID: WorkoutSet] = [:]
     private var storedMetrics: [UUID: BodyMetric] = [:]
@@ -32,6 +33,7 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedExercises = [:]
         storedProfiles = [:]
         storedRoutines = [:]
+        storedSchedules = []
         storedWorkouts = [:]
         storedSets = [:]
         storedMetrics = [:]
@@ -76,9 +78,28 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedRoutines.values.filter { $0.deletedAt == nil }.sorted { $0.name < $1.name }
     }
 
-    /// Validates and stores, keeping the newer revision.
+    /// Validates and stores, keeping the newer revision and the schedule it replaced.
     public func save(_ routine: Routine) throws {
+        let before = plannedDays
         try write(routine, into: &storedRoutines)
+        if plannedDays != before, !finishedWorkouts().isEmpty {
+            storedSchedules.insert(PastSchedule(weekdays: before, revision: routine.revision))
+        }
+    }
+
+    private var plannedDays: Set<Weekday> {
+        routines().reduce(into: []) { $0.formUnion($1.weekdays) }
+    }
+
+    /// Schedules the plan had before.
+    public func pastSchedules() -> [PastSchedule] {
+        Array(storedSchedules)
+    }
+
+    /// Stores a schedule from a backup.
+    public func save(_ schedule: PastSchedule) throws {
+        if failsWrites { throw WriteFailure() }
+        storedSchedules.insert(schedule)
     }
 
     /// The latest live workout without an end.

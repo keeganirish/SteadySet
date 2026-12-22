@@ -57,6 +57,7 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
     /// `active` is the workout in progress, if one is.
     public init(
         routines: [Routine],
+        pastSchedules: [PastSchedule],
         workouts: [Workout],
         active: Workout?,
         now: Date,
@@ -69,7 +70,14 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
         let changes = Set(midnights + [graceEnd].compactMap(\.self).filter { $0 > now }).sorted()
         entries = ([now] + changes).map { date in
             Entry(
-                DaySummary(routines: routines, workouts: workouts, active: active, now: date, calendar: calendar),
+                DaySummary(
+                    routines: routines,
+                    pastSchedules: pastSchedules,
+                    workouts: workouts,
+                    active: active,
+                    now: date,
+                    calendar: calendar
+                ),
                 at: date
             )
         }

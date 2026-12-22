@@ -12,6 +12,7 @@ public actor StoreEraser: DataEraser {
                 try modelContext.delete(model: WorkoutSetEntity.self)
                 try modelContext.delete(model: WorkoutEntity.self)
                 try modelContext.delete(model: RoutineEntity.self)
+                try modelContext.delete(model: PastScheduleEntity.self)
                 try modelContext.delete(model: ExerciseEntity.self)
                 try modelContext.delete(model: BodyMetricEntity.self)
                 try modelContext.delete(model: GymProfileEntity.self)

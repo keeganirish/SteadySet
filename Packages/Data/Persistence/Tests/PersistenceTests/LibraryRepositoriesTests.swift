@@ -85,6 +85,36 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.routines().map(\.name) == ["Push A"])
     }
 
+    @Test("Changing workout days keeps the schedule they replace, once there are workouts to judge")
+    func keepsReplacedSchedule() async throws {
+        var push = routine(1, name: "Push")
+        push.weekdays = [.monday]
+        try await routines.save(push)
+        push.weekdays = [.tuesday]
+        push.revision = clock.tick(now: start)
+        try await routines.save(push)
+        #expect(try await routines.pastSchedules().isEmpty)
+
+        let done = Workout(
+            id: StoreFixture.id(50),
+            startedAt: start,
+            endedAt: start,
+            revision: clock.tick(now: start)
+        )
+        try await WorkoutRepository(modelContainer: container).save(done, sets: [])
+        push.name = "Push Day"
+        push.revision = clock.tick(now: start)
+        try await routines.save(push)
+        push.weekdays = [.tuesday, .friday]
+        push.revision = clock.tick(now: start)
+        try await routines.save(push)
+
+        let kept = PastSchedule(weekdays: [.tuesday], revision: push.revision)
+        #expect(try await routines.pastSchedules() == [kept])
+        try await routines.save(kept)
+        #expect(try await routines.pastSchedules() == [kept])
+    }
+
     @Test("The profile is saved once and updated in place")
     func profileUpdatesInPlace() async throws {
         let first = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: clock.tick(now: start))

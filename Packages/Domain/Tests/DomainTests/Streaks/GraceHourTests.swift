@@ -30,7 +30,13 @@ struct GraceHourTests {
 
     private func streak(_ workout: Workout, calendar: Calendar) throws -> DailyStreak {
         let everyDay = try routine(on: Set(Weekday.allCases))
-        return DailyStreak(routines: [everyDay], workouts: [workout], active: nil, calendar: calendar)
+        return DailyStreak(
+            routines: [everyDay],
+            pastSchedules: [],
+            workouts: [workout],
+            active: nil,
+            calendar: calendar
+        )
     }
 
     @Test("Finished by 1:00 AM counts for the day it started; later counts for the day it finished")
@@ -70,6 +76,7 @@ struct GraceHourTests {
         )
         let streak = DailyStreak(
             routines: [try routine(on: [.monday, .wednesday])],
+            pastSchedules: [],
             workouts: [try workout(from: monday, to: monday)],
             active: active,
             calendar: calendar
@@ -112,7 +119,7 @@ struct GraceHourTests {
         ]
 
         let wednesdayOnly = [try routine(on: [.wednesday])]
-        #expect(Routine.missed(from: wednesdayOnly, after: workouts, now: thursday, calendar: calendar) == nil)
+        #expect(Routine.missed(from: (wednesdayOnly, []), after: workouts, now: thursday, calendar: calendar) == nil)
         let both = [try routine(on: [.wednesday, .thursday])]
         let next = Routine.next(from: both, after: workouts, now: thursday, calendar: calendar)
         #expect(next?.day == calendar.startOfDay(for: thursday))
