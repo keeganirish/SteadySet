@@ -80,6 +80,8 @@ struct RoutineRecord: Codable, Equatable {
     var weekdays: [Int]
     var gymProfileID: UUID?
     var exercises: [RoutineExerciseRecord]
+    /// Missing from files written before deleted routines were included.
+    var deletedAt: Date?
     var revision: String
 }
 

@@ -13,7 +13,7 @@ public final class WorkoutLogModel: Identifiable {
     public internal(set) var workout: Workout?
     /// Its live sets, grouped by exercise for display.
     public internal(set) var setList = SetList([])
-    /// The routine it was started from, if it still exists.
+    /// The routine it was started from. For a workout in progress, only if it still exists.
     public internal(set) var routine: Routine?
     /// Names, units and rest for each exercise.
     public internal(set) var catalog = ExerciseCatalog([])
@@ -50,7 +50,9 @@ public final class WorkoutLogModel: Identifiable {
         do {
             let sets = try await dependencies.workouts.sets(inWorkout: finished.id)
             catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
-            routine = try await dependencies.routines.routines().first { $0.id == finished.routineID }
+            // A deleted routine still names its past workouts.
+            let routines = try await dependencies.routines.routines() + dependencies.routines.deletedRoutines()
+            routine = routines.first { $0.id == finished.routineID }
             setList = SetList(sets)
             workout = finished
         } catch {

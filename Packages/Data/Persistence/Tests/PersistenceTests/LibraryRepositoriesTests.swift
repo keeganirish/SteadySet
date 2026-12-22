@@ -72,6 +72,16 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.routines() == [legs, push])
     }
 
+    @Test("A deleted routine leaves the list but can still be read for its name")
+    func deletedRoutineKeepsName() async throws {
+        var push = routine(1, name: "Push")
+        push.deletedAt = start
+        try await routines.save(push)
+
+        #expect(try await routines.routines().isEmpty)
+        #expect(try await routines.deletedRoutines() == [push])
+    }
+
     @Test("An older routine edit never overwrites a newer one")
     func staleRoutineSkipped() async throws {
         let original = routine(1, name: "Push")
