@@ -2,6 +2,7 @@ import DesignSystem
 import LoggingViewModels
 import Onboarding
 import OnboardingViewModels
+import Settings
 import SwiftUI
 
 /// Shows first-launch setup until it's finished or skipped, then the app. Erasing all data in
@@ -13,6 +14,7 @@ struct AppGate: View {
 
     @State private var stage = Stage.loading
     @State private var onboarding: OnboardingModel
+    @AppStorage(AppConfig.appearanceKey) private var appearance = Appearance.system
     private let dependencies: AppDependencies
     private let log: WorkoutLogModel
 
@@ -26,6 +28,7 @@ struct AppGate: View {
     // app arrives while the stage is still loading, before those screens exist.
     var body: some View {
         current
+            .preferredColorScheme(appearance.colorScheme)
             .onOpenURL { url in
                 guard let routineID = WorkoutLink.routineID(in: url) else { return }
                 Task { await dependencies.startWorkout(routineID: routineID, in: log) }
@@ -42,7 +45,7 @@ struct AppGate: View {
             OnboardingView(model: onboarding)
                 .onChange(of: onboarding.isFinished) { Task { await finishSetup() } }
         case .ready:
-            RootView(dependencies: dependencies, log: log) { Task { await startOver() } }
+            RootView(dependencies: dependencies, log: log, appearance: $appearance) { Task { await startOver() } }
         }
     }
 
@@ -50,6 +53,7 @@ struct AppGate: View {
         // The store is empty now: the widgets drop old workouts and features fall back to the standard defaults.
         await dependencies.widgets.publish()
         await dependencies.refreshPreferences(after: "erasing")
+        appearance = .system
         onboarding = OnboardingModel(dependencies: dependencies.onboarding)
         withAnimation(Motion.smooth) { stage = .setup }
     }
