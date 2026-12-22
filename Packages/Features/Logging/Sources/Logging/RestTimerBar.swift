@@ -9,11 +9,14 @@ struct RestTimerBar: View {
     private static let longerLabelKey: LocalizedStringKey = "rest.longer.label"
     private static let shorterLabelKey: LocalizedStringKey = "rest.shorter.label"
 
+    // The countdown shrinks on narrow iPhones and at large text sizes; wrapping makes it unreadable.
+    private static let countdownMinimumScale = 0.6
+
     let timer: RestTimerModel
     let endsAt: Date
 
     var body: some View {
-        HStack(spacing: Spacing.medium) {
+        HStack(spacing: Spacing.small) {
             TimelineView(.animation(minimumInterval: 1)) { context in
                 countdown(remaining: max(0, endsAt.timeIntervalSince(context.date)))
             }
@@ -47,6 +50,8 @@ struct RestTimerBar: View {
             Text(Duration.seconds(remaining.rounded(.up)).formatted(.time(pattern: .minuteSecond)))
                 .font(.timer)
                 .foregroundStyle(Palette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(Self.countdownMinimumScale)
                 .contentTransition(.numericText(countsDown: true))
         }
         .accessibilityElement(children: .combine)
@@ -59,7 +64,7 @@ struct RestTimerBar: View {
         } label: {
             Text(longer ? Self.longerKey : Self.shorterKey, bundle: .module)
                 .font(.setValue)
-                .frame(minWidth: Size.minimumTapTarget, minHeight: Size.minimumTapTarget)
+                .frame(minHeight: Size.minimumTapTarget)
         }
         .buttonStyle(.bordered)
         .tint(Palette.accent)
