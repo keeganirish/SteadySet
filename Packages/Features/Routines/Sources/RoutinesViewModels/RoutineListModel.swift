@@ -47,7 +47,7 @@ public final class RoutineListModel {
         do {
             catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
             week = try await WeekPlan.load(from: dependencies.routines)
-            lastDone = Routine.lastTrained(in: try await dependencies.workouts.finishedWorkouts())
+            lastDone = week.lastTrained(in: try await dependencies.workouts.finishedWorkouts())
         } catch {
             failure = .loadFailed
         }
