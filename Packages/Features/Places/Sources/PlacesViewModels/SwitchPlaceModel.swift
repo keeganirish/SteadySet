@@ -18,11 +18,13 @@ public final class SwitchPlaceModel {
     }
 
     /// The date being switched.
-    let day: Date
+    public let day: Date
     /// The person's places, the default first.
     public private(set) var places: [GymProfile] = []
     /// Exercise names for the review.
-    private(set) var catalog = ExerciseCatalog([])
+    public private(set) var catalog = ExerciseCatalog([])
+    /// Whether the day's workout already has a set or is finished, so its place is settled.
+    public private(set) var isTooLate = false
     /// Versions to review before switching; empty when the place has everything or has versions
     /// already.
     public var versions: [PlaceVersion] = []
@@ -52,7 +54,7 @@ public final class SwitchPlaceModel {
 
     /// Whether there is a change to save and every version has something to do.
     public var canSave: Bool {
-        place != nil && versions.allSatisfy(\.hasExercises)
+        !isTooLate && place != nil && versions.allSatisfy(\.hasExercises)
             && (placeID != currentPlaceID || span != .day)
     }
 
@@ -62,6 +64,7 @@ public final class SwitchPlaceModel {
             week = try await WeekPlan.load(from: dependencies.stores.routines)
             places = try await dependencies.places()
             catalog = try await ExerciseCatalog.load(from: dependencies.stores.exercises)
+            isTooLate = try await hasTrained()
         } catch {
             failure = .loadFailed
         }
@@ -148,5 +151,14 @@ extension SwitchPlaceModel {
             gymProfileID: placeID,
             revision: revision
         )
+    }
+
+    /// Whether the day has a finished workout, or one in progress with a set logged.
+    private func hasTrained() async throws -> Bool {
+        let date = calendar.startOfDay(for: day)
+        let workouts = dependencies.stores.workouts
+        if try await workouts.finishedWorkouts().contains(where: { $0.planDay(in: calendar) == date }) { return true }
+        guard let active = try await workouts.unfinishedWorkout() else { return false }
+        return try await workouts.sets(inWorkout: active.id).contains { $0.completedAt != nil }
     }
 }

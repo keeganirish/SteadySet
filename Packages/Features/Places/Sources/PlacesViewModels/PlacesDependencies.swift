@@ -3,20 +3,23 @@ import Foundation
 
 /// What the place screens need from the app, injected so tests control storage, time and IDs.
 public struct PlacesDependencies: Sendable {
-    /// Where places and the plan are kept.
+    /// Where places, the plan and the workouts that lock a day are kept.
     public struct Stores: Sendable {
         let routines: any RoutineStore
         let exercises: any ExerciseStore
+        let workouts: any WorkoutStore
         let profiles: any ProfileStore
 
         /// Collects the stores.
         public init(
             routines: any RoutineStore,
             exercises: any ExerciseStore,
+            workouts: any WorkoutStore,
             profiles: any ProfileStore
         ) {
             self.routines = routines
             self.exercises = exercises
+            self.workouts = workouts
             self.profiles = profiles
         }
     }

@@ -22,7 +22,7 @@ struct PlacesFixture {
         self.calendar = calendar
         revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
         dependencies = PlacesDependencies(
-            stores: .init(routines: stores, exercises: stores, profiles: stores),
+            stores: .init(routines: stores, exercises: stores, workouts: stores, profiles: stores),
             revisions: revisions,
             time: ({ Self.now }, calendar),
             makeID: { ids.make() },

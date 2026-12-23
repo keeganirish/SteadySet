@@ -121,6 +121,40 @@ struct SwitchPlaceModelTests {
         #expect(try await placeName(daysFromToday: 1) == "Gym")
     }
 
+    @Test("A day can't be switched once its workout has a set or is finished")
+    func tooLate() async throws {
+        let (push, hotel) = try await plan()
+        var workout = Workout(
+            id: fixture.ids.make(),
+            routineID: push.id,
+            startedAt: today,
+            revision: await fixture.revisions.next()
+        )
+        var set = WorkoutSet(
+            id: fixture.ids.make(),
+            workoutID: workout.id,
+            exerciseID: fixture.ids.make(),
+            position: 0,
+            reps: 5,
+            weight: .zero,
+            revision: await fixture.revisions.next()
+        )
+        try await fixture.stores.save(workout, sets: [set])
+        #expect(!(await loadedModel(for: push)).isTooLate)
+
+        set.completedAt = today
+        set.revision = await fixture.revisions.next()
+        try await fixture.stores.save(workout, sets: [set])
+        let model = await loadedModel(for: push)
+        model.choose(hotel.id)
+        #expect(model.isTooLate && !model.canSave)
+
+        workout.end(at: today, in: .gmt)
+        workout.revision = await fixture.revisions.next()
+        try await fixture.stores.save(workout, sets: [])
+        #expect(await loadedModel(for: push).isTooLate)
+    }
+
     @Test("A version with every exercise left out can't be saved, and a failed save changes nothing")
     func refusals() async throws {
         let (push, hotel) = try await plan()
