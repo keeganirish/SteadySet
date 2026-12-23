@@ -52,6 +52,9 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
     public var repRange: ClosedRange<Int>
     /// Planned working weight; `nil` until the person first logs it.
     public var targetWeight: Weight?
+    /// When the person last accepted an increase to ``targetWeight``. Sets done before then are
+    /// out of date, so the next session is planned at the target instead.
+    public var raisedAt: Date?
     /// Overrides the exercise's default rest.
     public var rest: Duration?
     /// How the target weight moves between sessions; `nil` means the person adjusts it by hand.
@@ -64,6 +67,7 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         targetSets: Int,
         repRange: ClosedRange<Int>,
         targetWeight: Weight? = nil,
+        raisedAt: Date? = nil,
         rest: Duration? = nil,
         progression: ProgressionRule? = nil
     ) {
@@ -72,6 +76,7 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         self.targetSets = targetSets
         self.repRange = repRange
         self.targetWeight = targetWeight
+        self.raisedAt = raisedAt
         self.rest = rest
         self.progression = progression
     }

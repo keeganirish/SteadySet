@@ -26,8 +26,9 @@ extension Routine {
     /// The sets a workout started from this routine opens with.
     ///
     /// Each set is prefilled from the matching set last session, or its last set if this one
-    /// is new, so repeating last week takes one tap per set. Exercises never logged before
-    /// start from the routine's targets.
+    /// is new, so repeating last week takes one tap per set. A set done before the person
+    /// accepted an increase takes the raised weight. Exercises never logged before start from
+    /// the routine's targets.
     public func plannedSets(
         workoutID: UUID,
         lastSessions: [UUID: [WorkoutSet]],
@@ -46,12 +47,22 @@ extension Routine {
                         exerciseID: entry.exerciseID,
                         position: planned.count,
                         reps: source?.reps ?? entry.repRange.lowerBound,
-                        weight: source?.weight ?? entry.targetWeight ?? .zero,
+                        weight: source.map(entry.nextWeight) ?? entry.targetWeight ?? .zero,
                         revision: revision
                     )
                 )
             }
         }
         return planned
+    }
+}
+
+extension RoutineExercise {
+    /// The weight to repeat `set` at: its own, or the target when that was raised after the set was done.
+    func nextWeight(after set: WorkoutSet) -> Weight {
+        guard let targetWeight, let raisedAt, let completedAt = set.completedAt, completedAt <= raisedAt else {
+            return set.weight
+        }
+        return max(set.weight, targetWeight)
     }
 }

@@ -21,8 +21,10 @@ extension WorkoutLogModel {
         }
         increases[exerciseID] = nil
         guard var updated = routine else { return }
+        let raisedAt = dependencies.now()
         for index in updated.exercises.indices where updated.exercises[index].exerciseID == exerciseID {
             updated.exercises[index].targetWeight = raised
+            updated.exercises[index].raisedAt = raisedAt
         }
         updated.revision = revision
         routine = updated

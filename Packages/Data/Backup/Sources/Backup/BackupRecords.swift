@@ -99,6 +99,8 @@ struct RoutineExerciseRecord: Codable, Equatable {
     var minReps: Int
     var maxReps: Int
     var targetGrams: Int?
+    /// Missing when no increase was accepted, and from files written before it was kept.
+    var raisedAt: Date?
     var restSeconds: Int?
     var progression: ProgressionRecord?
 }

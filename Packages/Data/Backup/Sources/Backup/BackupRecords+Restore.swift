@@ -84,6 +84,7 @@ extension RoutineExerciseRecord {
             targetSets: targetSets,
             repRange: minReps...maxReps,
             targetWeight: try targetGrams.map { grams throws(DataImportError) in try Read.weight(grams) },
+            raisedAt: raisedAt,
             rest: restSeconds.map { .seconds($0) },
             progression: try progression.map { rule throws(DataImportError) in
                 ProgressionRule(
