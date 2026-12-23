@@ -7,7 +7,7 @@ import Foundation
 public struct WeekPlan: Sendable {
     /// Every live routine in display order, planned or only saved, without versions.
     public let routines: [Routine]
-    /// Every live place by name; empty until the person sets one up.
+    /// Every live place, the default first, then by name; empty until the person adds one.
     public let places: [GymProfile]
     private let planned: [Weekday: PlannedDay]
     private let switched: [CalendarDay: UUID]
@@ -27,7 +27,7 @@ public struct WeekPlan: Sendable {
         let byID = Dictionary(originals.map { ($0.id, $0) }) { first, _ in first }
         let placeIDs = Set(places.map(\.id))
         self.routines = originals
-        self.places = places
+        self.places = places.filter(\.isDefault) + places.filter { !$0.isDefault }
         self.byID = byID
         planned = days.reduce(into: [:]) { planned, day in
             planned[day.weekday] = day.routineID.flatMap { byID[$0] } == nil ? nil : day
@@ -76,6 +76,13 @@ public struct WeekPlan: Sendable {
     public func placeID(on day: Date, calendar: Calendar) -> UUID? {
         switched[CalendarDay(containing: day, in: calendar)]
             ?? Weekday(of: day, calendar: calendar).flatMap { placeID(every: $0) }
+    }
+
+    /// Where the day containing `day` is trained; `nil` until there is a choice of places.
+    public func place(on day: Date, calendar: Calendar) -> GymProfile? {
+        guard places.count > 1 else { return nil }
+        let id = placeID(on: day, calendar: calendar) ?? GymProfile.defaultID
+        return places.first { $0.id == id }
     }
 
     /// The versions of `routineID` in the order of ``places``.
