@@ -113,12 +113,7 @@ extension RoutineExercise {
 extension RoutineExercise: Validatable {
     /// Requires realistic set and rep targets, rest and progression rule.
     public func validate() throws(ValidationError) {
-        try ValidationError.check(Limits.targetSets.contains(targetSets), .targetSets)
-        try ValidationError.check(
-            Limits.targetReps.contains(repRange.lowerBound) && Limits.targetReps.contains(repRange.upperBound),
-            .targetReps
-        )
-        try ValidationError.checkRest(rest)
+        try ValidationError.checkTargets(sets: targetSets, repRange: repRange, rest: rest)
         try progression?.validate()
     }
 }
