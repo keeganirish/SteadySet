@@ -21,6 +21,7 @@ struct OnboardingFixture {
         model = OnboardingModel(
             dependencies: OnboardingDependencies(
                 profiles: stores,
+                exercises: stores,
                 routines: stores,
                 revisions: revisions,
                 makeID: { ids.make() },
