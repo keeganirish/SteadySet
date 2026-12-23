@@ -51,6 +51,12 @@ xcodegen generate                          # creates SteadySet.xcodeproj from pr
 7. Merge with rebase once checks are green and conversations are resolved. The branch is
    deleted automatically. Commits land on `main` unchanged, so each message must stand on its own.
 
+## Licensing of contributions
+
+By opening a pull request you confirm that you wrote the change or have the right to submit it,
+and that you license it under the repository's [MIT License](LICENSE). Name the source and
+license of anything adapted from elsewhere. GPL, AGPL and LGPL code cannot be accepted.
+
 ## Example commit sequence for "log a set"
 
 ```
