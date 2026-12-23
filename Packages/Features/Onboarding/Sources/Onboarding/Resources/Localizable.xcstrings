@@ -12,6 +12,94 @@
         }
       }
     },
+    "onboarding.autofill.change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.change.label %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change %@"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.open %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing saved fits %@."
+          }
+        }
+      }
+    },
+    "onboarding.autofill.reason.athletic %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, matches your athletic goal"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.reason.general %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, matches your fitness goal"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.reason.muscle %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, matches your muscle goal"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.reason.strength %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, matches your strength goal"
+          }
+        }
+      }
+    },
+    "onboarding.autofill.rest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        }
+      }
+    },
     "onboarding.back" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -430,6 +518,28 @@
         }
       }
     },
+    "onboarding.error.load" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved routines couldn't be read. Close this screen and try again."
+          }
+        }
+      }
+    },
+    "onboarding.error.loadTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Load Routines"
+          }
+        }
+      }
+    },
     "onboarding.error.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -628,6 +738,17 @@
         }
       }
     },
+    "onboarding.plan.autofillDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled from your saved routines. Nothing changes until you start it."
+          }
+        }
+      }
+    },
     "onboarding.plan.buildOwn" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -756,6 +877,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your plan"
+          }
+        }
+      }
+    },
+    "onboarding.plan.useRoutines" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use My Routines"
           }
         }
       }
