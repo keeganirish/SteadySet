@@ -51,7 +51,7 @@ the rule in a PR with an ADR. Never silence a rule inline without a stated reaso
 |---|---|---|
 | M-01 | Search before writing. Before adding a type, function or extension, search for an existing one. Domain math (1RM, volume, PR detection, unit conversion, streaks) lives once, in `Domain`. | Review · CI warning: duplicate-code scan (jscpd) |
 | M-02 | Delete what a change replaces, in the same PR. No `OldX`, `XV2`, `legacy` paths, unused parameters "for later", or speculative options. | CI: Periphery dead-code scan |
-| M-03 | One way to do each thing. The canonical pattern for a ViewModel, repository, error, test and view lives in `docs/patterns/`; new code copies the pattern, not a neighbour. | Review |
+| M-03 | One way to do each thing. `docs/patterns/` names the file to copy for a ViewModel, repository, error, test and view; new code follows it, not a neighbour. | Review |
 | M-04 | Each PR leaves touched files no worse; fix a lint warning you walk past. No drive-by refactors of untouched areas (separate PR). | Review |
 | M-05 | Every significant decision gets an ADR in `docs/adr/` (template provided). Every new dependency needs one. | CI: dependency-change check requires an ADR in the same PR |
 
@@ -118,7 +118,7 @@ Threat model and reporting policy: [`SECURITY.md`](SECURITY.md).
 
 | ID | Rule | Guardrail |
 |---|---|---|
-| T-01 | Tests assert behaviour the user cares about, not that a mock returned what it was told to. If deleting the production line doesn't fail a test, the test is worthless. | Review · periodic mutation run (Muter, free) |
+| T-01 | Tests assert behaviour the user cares about, not that a mock returned what it was told to. If deleting the production line doesn't fail a test, the test is worthless. | Review |
 | T-02 | One behaviour per test, named `test_<unit>_<condition>_<expectedResult>` or a Swift Testing `@Test("…")` sentence. Arrange/Act/Assert separated by blank lines. | Review |
 | T-03 | No magic numbers in assertions without a named constant or a comment deriving the expected value. | Review |
 | T-04 | Deterministic: injected clock, calendar, locale, time zone, IDs. No `sleep`, no real network, no shared mutable state between tests. | CI: C-08 rule applies to tests too |
@@ -138,7 +138,7 @@ Threat model and reporting policy: [`SECURITY.md`](SECURITY.md).
 | G-04 | PRs: one purpose, ≤ 400 changed lines (excluding lockfiles, String Catalogs and generated files), filled template, linked issue. | CI: PR-size check · PR template |
 | G-05 | `main` is protected by a ruleset: PR required, all checks green, linear history, no force-push, no deletion, conversations resolved. Merge method: rebase, so the small commits stay visible in history. | GitHub ruleset (`.github/rulesets/main.json`) |
 | G-06 | Never commit: `xcuserdata`, `.DS_Store`, build output, `.env`, real secrets, large binaries. | Hook + CI: forbidden-file check + `.gitignore` |
-| G-07 | Tag releases with SemVer (`v1.2.0`) and keep `CHANGELOG.md` generated from commit types. | Review |
+| G-07 | From the first App Store release, tag releases with SemVer (`v1.2.0`) and keep `CHANGELOG.md` generated from commit types. | Review |
 | G-08 | Issues for all work beyond a one-line fix; labels `type:*`, `area:*`, `priority:*`. | Issue templates |
 
 ## 7. Rules for AI-assisted sessions (AI)
@@ -155,7 +155,7 @@ These apply to Claude and any other coding agent working in this repository. `CL
 | AI-06 | Never weaken a guardrail to get green: no disabling lint rules, skipping tests, lowering coverage, or `// swiftlint:disable` without a reason and reviewer approval. |
 | AI-07 | Commit in small Conventional Commits as you go, not one commit at the end. |
 | AI-08 | Before opening a PR, self-review the diff against the PR checklist and fix what it flags, including narrating comments, placeholder text and unused code (C-15, C-16, M-02). |
-| AI-09 | Run every piece of prose (docs, commit messages, PR descriptions, comments, UI copy) through the humanizer skill before committing it, and check it against section 8. |
+| AI-09 | Check every piece of prose (docs, commit messages, PR descriptions, comments, UI copy) against section 8 before committing it. |
 | AI-10 | Use the apple-design skill when designing or changing UI. |
 
 ## 8. Writing (W)
