@@ -27,6 +27,7 @@ final class CoreLoopTests: XCTestCase {
         check.tap()
         allowNotificationsIfAsked()
         XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        checkSpokenRest(in: app)
         attachScreenshot(of: app, named: "5 Set checked – resting")
 
         app.buttons["rest.skip"].tap()
@@ -44,6 +45,13 @@ final class CoreLoopTests: XCTestCase {
         attachScreenshot(of: app, named: "7 Summary after a workout")
 
         reviewHistory(in: app)
+    }
+
+    /// VoiceOver reads the time left from the countdown's value, since its label replaces the digits.
+    @MainActor
+    private func checkSpokenRest(in app: XCUIApplication) {
+        let value = app.descendants(matching: .any)["Rest remaining"].firstMatch.value as? String ?? ""
+        XCTAssertTrue(value.contains("minute") || value.contains("second"), "Rest countdown value: \(value)")
     }
 
     /// Finds the workout in history, charts its exercise, then starts it again.
