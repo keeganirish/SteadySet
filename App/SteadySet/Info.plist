@@ -30,6 +30,8 @@
 	<string>https://keeganirish.github.io/SteadySet/privacy/</string>
 	<key>SteadySetSafetyURL</key>
 	<string>https://keeganirish.github.io/SteadySet/safety/</string>
+	<key>SteadySetSharedWorkoutURL</key>
+	<string>https://steadyset.github.io/workout/</string>
 	<key>SteadySetSupportURL</key>
 	<string>https://keeganirish.github.io/SteadySet/support/</string>
 </dict>

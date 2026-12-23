@@ -10,8 +10,10 @@ public struct RoutinesDependencies: Sendable {
     let now: @Sendable () -> Date
     let makeID: @Sendable () -> UUID
     let preferences: @Sendable () -> Preferences
+    let shareLink: SharedWorkoutLink
 
-    /// Collects the dependencies. `preferences` gives the person's unit and rest where nothing else sets them.
+    /// Collects the dependencies. `preferences` gives the person's unit and rest where nothing else sets them;
+    /// `shareLink` makes the links that carry routines to a friend.
     public init(
         exercises: any ExerciseStore,
         routines: any RoutineStore,
@@ -19,7 +21,8 @@ public struct RoutinesDependencies: Sendable {
         revisions: RevisionClock,
         now: @escaping @Sendable () -> Date,
         makeID: @escaping @Sendable () -> UUID,
-        preferences: @escaping @Sendable () -> Preferences
+        preferences: @escaping @Sendable () -> Preferences,
+        shareLink: SharedWorkoutLink
     ) {
         self.exercises = exercises
         self.routines = routines
@@ -28,6 +31,7 @@ public struct RoutinesDependencies: Sendable {
         self.now = now
         self.makeID = makeID
         self.preferences = preferences
+        self.shareLink = shareLink
     }
 }
 
