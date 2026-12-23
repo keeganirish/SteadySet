@@ -10,6 +10,7 @@ struct BackupImporterTests {
     private static let now = Date(timeIntervalSince1970: 1_797_672_600)
     private static let older = "000000000000001-000000000-00000000-0000-0000-0000-000000000001"
     private static let newer = "000000000000002-000000000-00000000-0000-0000-0000-000000000001"
+    private static let tokyoOffset = 32_400
     private let ids = SequentialIDs()
 
     private func backup(of stores: InMemoryStores) async throws -> Data {
@@ -36,11 +37,20 @@ struct BackupImporterTests {
         UserProfile(id: ids.make(), weightUnit: unit, revision: try #require(HybridTimestamp(encoded: revision)))
     }
 
+    private func pastSchedule(revision: HybridTimestamp) -> PastSchedule {
+        PastSchedule(
+            weekdays: [.monday, .friday],
+            endedAt: Self.now,
+            revision: revision
+        )
+    }
+
     @Test("A backup restores into an empty install, leaving out a workout still in progress")
     func roundTrip() async throws {
         let revision = try #require(HybridTimestamp(encoded: Self.older))
         let source = InMemoryStores()
-        let finished = Workout(id: ids.make(), startedAt: Self.now, endedAt: Self.now, revision: revision)
+        var finished = Workout(id: ids.make(), startedAt: Self.now, revision: revision)
+        finished.end(at: Self.now, in: try #require(TimeZone(secondsFromGMT: Self.tokyoOffset)))
         let set = WorkoutSet(
             id: ids.make(),
             workoutID: finished.id,
@@ -54,7 +64,7 @@ struct BackupImporterTests {
         try await source.save(Workout(id: ids.make(), startedAt: Self.now, revision: revision), sets: [])
         try await source.save(try routine(named: "Pull", id: ids.make(), revision: Self.older))
         try await source.save(try profile(.kilograms, revision: Self.older))
-        let schedule = PastSchedule(weekdays: [.monday, .friday], endedAt: Self.now, revision: revision)
+        let schedule = pastSchedule(revision: revision)
         try await source.save(schedule)
         let target = InMemoryStores()
 

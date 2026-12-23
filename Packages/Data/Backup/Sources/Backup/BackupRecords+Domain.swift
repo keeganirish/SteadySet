@@ -84,6 +84,7 @@ extension WorkoutRecord {
         gymProfileID = workout.gymProfileID
         startedAt = workout.startedAt
         endedAt = workout.endedAt
+        utcOffsetSeconds = workout.utcOffsetSeconds
         note = workout.note
         self.sets = sets.map(SetRecord.init)
         revision = workout.revision.encoded

@@ -18,6 +18,7 @@ struct WorkoutMappingTests {
             routineID: StoreFixture.exerciseID,
             startedAt: start,
             endedAt: start.addingTimeInterval(3_600),
+            utcOffsetSeconds: -28_800,
             note: "Felt strong",
             revision: try revision()
         )

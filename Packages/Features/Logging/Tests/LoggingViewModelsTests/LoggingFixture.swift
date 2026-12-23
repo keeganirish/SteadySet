@@ -24,6 +24,7 @@ struct LoggingFixture {
     private static let nowSeconds: TimeInterval = 1_797_000_000
     private static let repRange = 5...8
     static let now = Date(timeIntervalSince1970: nowSeconds)
+    static let timeZone = TimeZone(identifier: "Asia/Tokyo") ?? .gmt
 
     let stores = InMemoryStores()
     let ids = SequentialIDs()
@@ -39,7 +40,7 @@ struct LoggingFixture {
             stores: .init(workouts: stores, exercises: stores, routines: stores, health: health),
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: now, persist: { _ in }),
             alerts: alerts,
-            time: (now: now, sleep: { _ in if !restEnds { throw CancellationError() } }),
+            time: .init(now: now, timeZone: Self.timeZone, sleep: { _ in if !restEnds { throw CancellationError() } }),
             makeID: { ids.make() },
             preferences: { .standard }
         )

@@ -33,6 +33,18 @@ struct FinishWorkoutTests {
         #expect(await fixture.health.recorded.map(\.id) == [workoutID])
     }
 
+    @Test("Finishing records the phone's UTC offset, and correcting the end time keeps it")
+    func recordsOffset() async throws {
+        let model = try await loggedOneOfTwoSets()
+        let offset = LoggingFixture.timeZone.secondsFromGMT(for: LoggingFixture.now)
+
+        await model.finish(updatingRoutine: false)
+        #expect(await fixture.stores.finishedWorkouts().first?.utcOffsetSeconds == offset)
+
+        await model.saveEndTime(LoggingFixture.now, for: try #require(await model.editEndTime()))
+        #expect(await fixture.stores.finishedWorkouts().first?.utcOffsetSeconds == offset)
+    }
+
     /// Finishes a one-set workout twelve hours after the set was checked off.
     private func finishForgotten(_ fixture: LoggingFixture, _ clock: MovableClock) async throws -> WorkoutLogModel {
         let model = WorkoutLogModel(dependencies: fixture.dependencies)
