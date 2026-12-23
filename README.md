@@ -3,6 +3,15 @@
 A free, ad-free strength-training tracker for iOS: fast set logging, daily streaks and
 widgets, built offline-first in SwiftUI.
 
+<p>
+  <img src="docs/screenshots/summary.png" width="200" alt="Summary screen with today's workout, an 84-day streak and this week's workout days">
+  <img src="docs/screenshots/workout.png" width="200" alt="Workout screen with logged bench press sets and a running rest timer">
+  <img src="docs/screenshots/progress.png" width="200" alt="Chart of the top bench press set over ten weeks">
+  <img src="docs/screenshots/plan.png" width="200" alt="Recommended full-body plan at the end of setup">
+</p>
+
+Screenshots are from the iOS Simulator with sample training data.
+
 ## Purpose
 
 Most lifting apps put core features behind a subscription or surround the logging screen
