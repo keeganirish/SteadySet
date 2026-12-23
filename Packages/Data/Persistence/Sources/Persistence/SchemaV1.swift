@@ -84,6 +84,7 @@ enum SchemaV1: VersionedSchema {
         var gymProfileID: UUID?
         var startedAt: Date
         var endedAt: Date?
+        var utcOffsetSeconds: Int?
         var note: String?
         var deletedAt: Date?
         var revision: String

@@ -116,6 +116,8 @@ struct WorkoutRecord: Codable, Equatable {
     var gymProfileID: UUID?
     var startedAt: Date
     var endedAt: Date?
+    /// Missing while in progress.
+    var utcOffsetSeconds: Int?
     var note: String?
     var sets: [SetRecord]
     var revision: String

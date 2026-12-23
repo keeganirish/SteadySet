@@ -33,7 +33,8 @@ extension WorkoutLogModel {
         let now = dependencies.now()
         // A clock set back during the workout can't leave one that ends before it starts, which
         // could never be saved.
-        finished.endedAt = max(forgottenSince?.addingTimeInterval(Self.wrapUp) ?? now, finished.startedAt)
+        let end = max(forgottenSince?.addingTimeInterval(Self.wrapUp) ?? now, finished.startedAt)
+        finished.end(at: end, in: dependencies.timeZone)
         finished.revision = revision
         var unchecked = setList.sets.filter { $0.completedAt == nil }
         for index in unchecked.indices {

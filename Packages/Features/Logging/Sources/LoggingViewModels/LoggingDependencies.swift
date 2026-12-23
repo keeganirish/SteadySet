@@ -13,6 +13,24 @@ public protocol RestAlerts: Sendable {
 
 /// What the logging screens need from the app, injected so tests control storage, time and IDs.
 public struct LoggingDependencies: Sendable {
+    /// The device's clock, so tests control what time it is, where, and how long waiting takes.
+    public struct Time: Sendable {
+        let now: @Sendable () -> Date
+        let timeZone: TimeZone
+        let sleep: @Sendable (Duration) async throws -> Void
+
+        /// Collects the clock's parts. `timeZone` should follow the phone as the person travels.
+        public init(
+            now: @escaping @Sendable () -> Date,
+            timeZone: TimeZone,
+            sleep: @escaping @Sendable (Duration) async throws -> Void
+        ) {
+            self.now = now
+            self.timeZone = timeZone
+            self.sleep = sleep
+        }
+    }
+
     /// Where workouts, exercises and routines are kept, and where finished workouts are copied.
     public struct Stores: Sendable {
         let workouts: any WorkoutStore
@@ -41,6 +59,7 @@ public struct LoggingDependencies: Sendable {
     let revisions: RevisionClock
     let alerts: any RestAlerts
     let now: @Sendable () -> Date
+    let timeZone: TimeZone
     let makeID: @Sendable () -> UUID
     let sleep: @Sendable (Duration) async throws -> Void
     let preferences: @Sendable () -> Preferences
@@ -50,7 +69,7 @@ public struct LoggingDependencies: Sendable {
         stores: Stores,
         revisions: RevisionClock,
         alerts: any RestAlerts,
-        time: (now: @Sendable () -> Date, sleep: @Sendable (Duration) async throws -> Void),
+        time: Time,
         makeID: @escaping @Sendable () -> UUID,
         preferences: @escaping @Sendable () -> Preferences
     ) {
@@ -60,7 +79,9 @@ public struct LoggingDependencies: Sendable {
         health = stores.health
         self.revisions = revisions
         self.alerts = alerts
-        (now, sleep) = time
+        now = time.now
+        timeZone = time.timeZone
+        sleep = time.sleep
         self.makeID = makeID
         self.preferences = preferences
     }

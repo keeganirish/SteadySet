@@ -22,6 +22,7 @@ public struct ValidationError: Error, Equatable, Sendable {
         case rpe
         case position
         case endedAt
+        case utcOffset
         case circumference
         case increment
         case increaseAfter
@@ -49,6 +50,9 @@ enum Limits {
     static let targetReps = 1...100
     static let rpe = 1.0...10.0
     static let circumferenceMillimetres = 1...3_000
+    // UTC-12 to UTC+14, the offsets in use.
+    static let utcOffsetSeconds = westernmostOffset...50_400
+    private static let westernmostOffset = -43_200
     static let progressionSessions = 1...10
     static let deloadPercent = 1...50
 }
@@ -65,6 +69,10 @@ extension ValidationError {
 
     static func checkNote(_ note: String?) throws(Self) {
         try check(Limits.noteLength.contains(note?.count ?? 0), .note)
+    }
+
+    static func checkUTCOffset(_ seconds: Int?) throws(Self) {
+        try check(seconds.map(Limits.utcOffsetSeconds.contains) ?? true, .utcOffset)
     }
 
     static func checkRest(_ rest: Duration?) throws(Self) {

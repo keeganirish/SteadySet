@@ -104,6 +104,7 @@ extension WorkoutRecord {
             gymProfileID: gymProfileID,
             startedAt: startedAt,
             endedAt: endedAt,
+            utcOffsetSeconds: utcOffsetSeconds,
             note: note,
             revision: try Read.revision(revision)
         )
