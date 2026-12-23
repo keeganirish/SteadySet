@@ -155,7 +155,7 @@ These apply to Claude and any other coding agent working in this repository. `CL
 | AI-06 | Never weaken a guardrail to get green: no disabling lint rules, skipping tests, lowering coverage, or `// swiftlint:disable` without a reason and reviewer approval. |
 | AI-07 | Commit in small Conventional Commits as you go, not one commit at the end. |
 | AI-08 | Before opening a PR, self-review the diff against the PR checklist and fix what it flags, including narrating comments, placeholder text and unused code (C-15, C-16, M-02). |
-| AI-09 | Check every piece of prose (docs, commit messages, PR descriptions, comments, UI copy) against section 8 before committing it. |
+| AI-09 | Run every piece of prose (docs, commit messages, PR descriptions, comments, UI copy) through the humanizer skill before committing it, and check it against section 8. |
 | AI-10 | Use the apple-design skill when designing or changing UI. |
 
 ## 8. Writing (W)
