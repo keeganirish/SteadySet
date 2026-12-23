@@ -282,7 +282,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routines, workouts, body weight and settings from the backup were added. Anything you changed after making the backup was kept."
+            "value" : "Routines, workouts and body weight from the backup were added, and anything you changed after making it was kept. Settings you already chose on this iPhone stay unless the backup's are newer."
           }
         }
       }
