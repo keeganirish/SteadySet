@@ -45,7 +45,7 @@ Out of scope: social feeds, progress photos, ads and a paid tier.
 | | |
 |---|---|
 | UI | SwiftUI, iOS 17+, Swift 6 with strict concurrency |
-| Local storage | SwiftData with versioned schemas and migration tests |
+| Local storage | SwiftData with a versioned schema |
 | Platform | WidgetKit, ActivityKit, HealthKit, local notifications |
 | Planned sync | Supabase (Postgres + Auth) on the free tier, row-level security on every table |
 | Tooling | SwiftLint, `swift format`, Periphery, gitleaks, GitHub Actions |
@@ -91,6 +91,27 @@ it is enforced (CI, a git hook or review). Main points:
 
 [`docs/ai-pitfalls.md`](docs/ai-pitfalls.md) explains the failure modes these rules guard
 against. Security reports: see [`SECURITY.md`](SECURITY.md).
+
+## How this was built
+
+I directed SteadySet and set its standards. Claude wrote the code.
+
+My part:
+
+- Set the priorities: security and maintainability.
+- Gave Claude the values to follow and the pitfalls to look for, and set some of the rules.
+- Decided what Claude could settle alone and what it had to bring to me.
+- Made the product decisions, such as replacing the weekly target with a daily streak
+  ([#48](https://github.com/keeganirish/SteadySet/pull/48),
+  [#50](https://github.com/keeganirish/SteadySet/pull/50)) and setting the weight-increase rule
+  ([#47](https://github.com/keeganirish/SteadySet/pull/47)).
+- Set up the workflow in which every change is checked automatically.
+
+Claude's part:
+
+- Wrote the Swift code.
+- Refined some of my rules into the full standard in [`ENGINEERING.md`](ENGINEERING.md).
+- Fixed the bugs that the pre-release check found, such as lost notes and overwritten sets.
 
 ## Contributing
 
