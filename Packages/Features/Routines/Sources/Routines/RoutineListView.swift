@@ -181,20 +181,12 @@ public struct RoutineListView: View {
     @ViewBuilder private var undoBanner: some View {
         if let change = model.undoable {
             UndoBanner(
-                message: message(for: change),
+                message: change.message(in: calendar),
                 actionTitle: Text("common.undo", bundle: .module),
                 onUndo: { Task { await model.undo() } },
                 onDismiss: { model.dismissUndo() }
             )
             .id(change)  // A second change gets its own full undo window.
-        }
-    }
-
-    private func message(for change: RoutineListModel.UndoableChange) -> Text {
-        switch change {
-        case .deleted: Text("routines.deleted", bundle: .module)
-        case .autofilled: Text("week.autofilled", bundle: .module)
-        case .planned(let weekday, _): Text("week.changed \(weekday.name(in: calendar))", bundle: .module)
         }
     }
 }
