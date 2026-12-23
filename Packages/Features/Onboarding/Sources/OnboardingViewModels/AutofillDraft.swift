@@ -38,10 +38,14 @@ public struct AutofillDraft: Sendable {
 
     /// The week Autofill proposes for `profile` from `routines`.
     init(routines: [Routine], for profile: TrainingProfile, catalog: ExerciseCatalog) {
-        var equipment = profile.tier.equipment
-        if profile.hasPullUpBar { equipment.insert(.pullUpBar) }
         let byID = Dictionary(routines.map { ($0.id, $0) }) { first, _ in first }
-        days = WeekAutofill.week(from: routines, for: profile, equipment: equipment, catalog: catalog).map { filled in
+        let filledDays = WeekAutofill.week(
+            from: routines,
+            for: profile,
+            equipment: profile.equipment,
+            catalog: catalog
+        )
+        days = filledDays.map { filled in
             let match = filled.match.flatMap { match in
                 byID[match.routineID].map { Choice.matched($0, fitsGoal: match.fitsGoal) }
             }
