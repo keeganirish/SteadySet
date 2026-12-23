@@ -14,7 +14,7 @@ examples), the ADRs in `docs/adr/` that touch your area.
 - Search for an existing type/function before creating one. Delete what you replace.
 - No `!`/`try!`/`as!`, no `print`, no empty `catch`, no `Date()`/`Calendar.current` in logic, no literal colours/sizes/URLs/strings.
 - Comments explain why, never what. No placeholder text ("for simplicity", "in a real app").
-- Writing (docs, commits, PRs, comments, UI copy): professional, direct, concise, informational, no emojis (ENGINEERING.md section 8). Run prose through the humanizer skill; use the apple-design skill for UI work.
+- Writing (docs, commits, PRs, comments, UI copy): professional, direct, concise, informational, no emojis (ENGINEERING.md section 8). Use the apple-design skill for UI work.
 - HealthKit only in `Data/Health`; Supabase only in `Data/Sync`; no `@Query`/`ModelContext` in features.
 - Every Supabase table: RLS enabled + forced, policies on `auth.uid()`, SQL test.
 - Verify APIs against current docs and the iOS 17 target. Never invent APIs or packages.
