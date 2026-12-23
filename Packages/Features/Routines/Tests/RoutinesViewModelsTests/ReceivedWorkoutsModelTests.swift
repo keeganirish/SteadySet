@@ -125,8 +125,18 @@ struct ReceivedWorkoutsModelTests {
 
         let again = try await opened([try push(on: [.monday])])
 
+        #expect(again.ownsAll)
         await again.save()
         #expect(await fixture.stores.routines().count == 1)
+    }
+
+    @Test("Equipment the person didn't choose in setup is pointed out")
+    func missingEquipment() async throws {
+        let model = try await opened([try push(on: [])], in: RoutinesFixture(equipment: [.dumbbell, .bench]))
+        #expect(model.missingEquipment == [.barbell])
+
+        let unanswered = try await opened([try push(on: [])], in: RoutinesFixture())
+        #expect(unanswered.missingEquipment.isEmpty)
     }
 
     @Test("A damaged link says so and offers nothing to save")
@@ -158,9 +168,12 @@ struct ReceivedWorkoutsModelTests {
         #expect(try await WeekPlan.load(from: fixture.stores)[.monday]?.name == "Push Day")
     }
 
-    private func opened(_ routines: [SharedRoutine]) async throws -> ReceivedWorkoutsModel {
+    private func opened(
+        _ routines: [SharedRoutine],
+        in phone: RoutinesFixture? = nil
+    ) async throws -> ReceivedWorkoutsModel {
         let link = try RoutinesFixture.shareLink.url(for: SharedWorkouts(routines: routines))
-        let model = ReceivedWorkoutsModel(link: link, dependencies: fixture.dependencies)
+        let model = ReceivedWorkoutsModel(link: link, dependencies: (phone ?? fixture).dependencies)
         await model.load()
         return model
     }

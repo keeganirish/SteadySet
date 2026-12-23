@@ -2,7 +2,7 @@ import Domain
 import Foundation
 
 /// My Week as it would be with a friend's workouts in it, for the person to adjust before saving.
-struct WeekArrangement: Hashable, Sendable {
+public struct WeekArrangement: Hashable, Sendable {
     /// The other way to settle a week with a different number of workouts.
     enum Alternative: Hashable, Sendable {
         /// Keeps this many workout days and saves the friend's remaining workouts without a day.
