@@ -11,6 +11,7 @@ import RoutinesViewModels
 import SettingsViewModels
 import Snapshot
 import SwiftData
+import WidgetKit
 
 /// The composition root: the one place that creates stores, clocks and IDs and hands them to
 /// features, so everything below it is injected and testable (C-08).
@@ -219,7 +220,8 @@ extension WidgetSnapshots {
             unit: { preferences.current.unit },
             file: isEnabled ? container.map(SnapshotFile.init(directory:)) : nil,
             calendar: .autoupdatingCurrent,
-            now: AppDependencies.now
+            now: AppDependencies.now,
+            reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() }
         )
     }
 }
