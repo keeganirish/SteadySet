@@ -540,6 +540,17 @@
         }
       }
     },
+    "settings.places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places and Equipment"
+          }
+        }
+      }
+    },
     "settings.rest.footer" : {
       "extractionState" : "manual",
       "localizations" : {

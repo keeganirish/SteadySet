@@ -6,6 +6,8 @@ import Logging
 import LoggingViewModels
 import Onboarding
 import OnboardingViewModels
+import Places
+import PlacesViewModels
 import Routines
 import RoutinesViewModels
 import Settings
@@ -21,6 +23,7 @@ struct RootView: View {
     @State private var settings: SettingsModel
     // Setup opened again from Settings, while its sheet is up.
     @State private var revisit: OnboardingModel?
+    @State private var isShowingPlaces = false
     @Binding private var appearance: Appearance
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
@@ -59,7 +62,8 @@ struct RootView: View {
                 appearance: $appearance,
                 links: AppConfig.settingsLinks,
                 onEditTraining: { revisitSetup(at: .goal) },
-                onFindPlan: { revisitSetup(at: .plan) }
+                onFindPlan: { revisitSetup(at: .plan) },
+                onOpenPlaces: { isShowingPlaces = true }
             )
             .tab("tab.settings", icon: "gearshape")
         }
@@ -77,6 +81,11 @@ struct RootView: View {
                 OnboardingView(model: revisit) { self.revisit = nil }
                     .onChange(of: revisit.isFinished) { Task { await finishRevisit() } }
             }
+        }
+        .sheet(isPresented: $isShowingPlaces) {
+            Task { await refresh(after: .placesClosed) }
+        } content: {
+            PlacesView(dependencies: dependencies.places)
         }
         .onChange(of: settings.isErased) { onErase() }
         .onChange(of: settings.isRestored) { _, isRestored in

@@ -7,6 +7,7 @@ enum AppChange: String, CaseIterable {
     case workoutScreenClosed
     case backupRestored
     case setupRevisited
+    case placesClosed
 
     /// A part of the app that keeps what it read until told to read again.
     enum Part: CaseIterable {
@@ -32,6 +33,8 @@ enum AppChange: String, CaseIterable {
         // The tab underneath doesn't reappear when the cover closes, so it would keep old
         // targets, and an end time corrected in the recap can move the workout to another day.
         case .workoutScreenClosed: [.routines, .history, .summary, .widgets]
+        // A deleted place takes its versions of routines with it.
+        case .placesClosed: [.summary, .routines, .widgets]
         // Either can add routines and change the unit. Preferences come first because body weight
         // and the widgets convert to the unit held there.
         case .backupRestored, .setupRevisited:
