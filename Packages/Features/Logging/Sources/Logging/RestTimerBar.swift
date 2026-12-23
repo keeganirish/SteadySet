@@ -70,16 +70,19 @@ struct RestTimerBar: View {
     private func countdown(remaining: TimeInterval) -> some View {
         let total = timer.total / .seconds(1)
         let progress = total > 0 ? remaining / total : 0
+        let left = Duration.seconds(remaining.rounded(.up))
         return HStack(spacing: Spacing.small) {
             ProgressRing(progress: progress)
                 .frame(width: Size.minimumTapTarget, height: Size.minimumTapTarget)
-            Text(Duration.seconds(remaining.rounded(.up)).formatted(.time(pattern: .minuteSecond)))
+            Text(left.formatted(.time(pattern: .minuteSecond)))
                 .font(.timer)
                 .foregroundStyle(Palette.primaryText)
                 .contentTransition(.numericText(countsDown: true))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("rest.label", bundle: .module))
+        .accessibilityValue(Text(left, format: .units(allowed: [.minutes, .seconds], width: .wide)))
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     private func adjustButton(longer: Bool) -> some View {
