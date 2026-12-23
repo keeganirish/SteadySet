@@ -63,6 +63,23 @@ struct RoutineEditorModelTests {
         #expect(await fixture.stores.routines().map(\.name) == ["Push A"])
     }
 
+    @Test("A chosen category is saved, and automatic clears it")
+    func choosesCategory() async throws {
+        let creator = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
+        creator.name = "Push"
+        creator.add(try fixture.bench)
+        creator.category = .fullBody
+        #expect(await creator.save())
+        let saved = try #require(await fixture.stores.routines().first)
+        #expect(saved.category == .fullBody)
+
+        let editor = RoutineEditorModel(editing: saved, dependencies: fixture.dependencies)
+        editor.category = nil
+        #expect(editor.hasChanges)
+        #expect(await editor.save())
+        #expect(await fixture.stores.routines().first?.category == nil)
+    }
+
     @Test("Editing keeps what the editor doesn't show, such as the category and place")
     func editKeepsOtherFields() async throws {
         var stored = Routine(

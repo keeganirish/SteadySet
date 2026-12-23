@@ -19,6 +19,7 @@ struct RoutineEditorView: View {
                     .accessibilityIdentifier("routineEditor.name")
                 }
                 exercises
+                categoryPicker
             }
             .tint(Palette.accent)
             .navigationTitle(title)
@@ -55,6 +56,22 @@ struct RoutineEditorView: View {
             .accessibilityIdentifier("routineEditor.addExercise")
         } header: {
             Text("routineEditor.exercises", bundle: .module)
+        }
+    }
+
+    private var categoryPicker: some View {
+        Section {
+            Picker(selection: $model.category) {
+                Text("routineEditor.category.automatic", bundle: .module).tag(RoutineCategory?.none)
+                ForEach(RoutineCategory.allCases, id: \.self) { category in
+                    Text(category.titleKey, bundle: .module).tag(RoutineCategory?.some(category))
+                }
+            } label: {
+                Text("routineEditor.category", bundle: .module)
+            }
+            .accessibilityIdentifier("routineEditor.category")
+        } footer: {
+            Text("routineEditor.category.footer", bundle: .module)
         }
     }
 
