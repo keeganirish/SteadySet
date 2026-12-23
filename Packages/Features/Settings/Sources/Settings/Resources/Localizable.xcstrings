@@ -155,6 +155,28 @@
         }
       }
     },
+    "privacy.sharing.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is shared until you send a link. The link itself holds the routines you chose: names, days, exercises, sets, reps and rest times. Anyone with the link can read it. Weights, notes and history are never in it."
+          }
+        }
+      }
+    },
+    "privacy.sharing.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing Routines"
+          }
+        }
+      }
+    },
     "privacy.title" : {
       "extractionState" : "manual",
       "localizations" : {
