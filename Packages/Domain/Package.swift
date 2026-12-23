@@ -11,6 +11,6 @@ let package = Package(
     targets: [
         .target(name: "Domain"),
         .target(name: "DomainTestDoubles", dependencies: ["Domain"]),
-        .testTarget(name: "DomainTests", dependencies: ["Domain"]),
+        .testTarget(name: "DomainTests", dependencies: ["Domain", "DomainTestDoubles"]),
     ]
 )
