@@ -2,16 +2,23 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// The seven days of My Week, each a button that opens its choices.
+/// The seven days of My Week, each a button that opens its choices, with where it is trained once
+/// there is more than one place.
 struct MyWeekSection: View {
     let week: WeekPlan
+    /// The date the row for a weekday stands for.
+    let date: (Weekday) -> Date
     let onChange: (Weekday) -> Void
+    let onSwitchPlace: (Routine, Date) -> Void
     @Environment(\.calendar) private var calendar
 
     var body: some View {
         Section {
             ForEach(Weekday.ordered(in: calendar)) { weekday in
-                row(for: weekday)
+                VStack(alignment: .leading, spacing: Spacing.xSmall) {
+                    row(for: weekday)
+                    placeButton(for: weekday)
+                }
             }
         } header: {
             Text("week.title", bundle: .module)
@@ -42,6 +49,29 @@ struct MyWeekSection: View {
         .buttonStyle(.plain)
         .accessibilityHint(Text("week.day.hint", bundle: .module))
         .accessibilityIdentifier("week.day.\(weekday.rawValue)")
+    }
+
+    @ViewBuilder private func placeButton(for weekday: Weekday) -> some View {
+        let date = date(weekday)
+        if let routine = week[weekday], let place = week.place(on: date, calendar: calendar) {
+            Button {
+                onSwitchPlace(routine, date)
+            } label: {
+                Label {
+                    Text(verbatim: place.name)
+                } icon: {
+                    Image(systemName: "mappin.and.ellipse")
+                }
+                .font(.subheadline)
+                .frame(minHeight: Size.minimumTapTarget)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.accent)
+            .accessibilityLabel(Text("week.place \(weekday.name(in: calendar)) \(place.name)", bundle: .module))
+            .accessibilityHint(Text("week.place.hint", bundle: .module))
+            .accessibilityIdentifier("week.place.\(weekday.rawValue)")
+        }
     }
 
     @ViewBuilder private func routineName(_ routine: Routine?) -> some View {

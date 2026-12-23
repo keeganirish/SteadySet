@@ -25,7 +25,7 @@ public final class RoutineListModel {
     /// The last error, until the screen shows it and clears it.
     public var failure: RoutinesFailure?
 
-    private let dependencies: RoutinesDependencies
+    let dependencies: RoutinesDependencies
 
     /// A list backed by `dependencies`.
     public init(dependencies: RoutinesDependencies) {
@@ -100,7 +100,12 @@ public final class RoutineListModel {
     }
 
     private func store(_ routineID: UUID?, on weekday: Weekday) async -> Bool {
-        let day = PlannedDay(weekday: weekday, routineID: routineID, revision: await dependencies.revisions.next())
+        let day = PlannedDay(
+            weekday: weekday,
+            routineID: routineID,
+            gymProfileID: week.placeID(every: weekday),
+            revision: await dependencies.revisions.next()
+        )
         do {
             try await dependencies.routines.save([], days: [day])
         } catch {

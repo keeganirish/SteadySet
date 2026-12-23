@@ -11,4 +11,17 @@ struct WeekdayTests {
                 == [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
         )
     }
+
+    @Test(
+        "The next Wednesday is today on a Wednesday, else within the week",
+        arguments: [(Weekday.wednesday, 0), (.tuesday, 6)]
+    )
+    func nextDate(weekday: Weekday, daysAway: Int) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let wednesday = Date(timeIntervalSince1970: 1_797_422_400)  // 2026-12-16 12:00 UTC
+        let expected = calendar.date(byAdding: .day, value: daysAway, to: calendar.startOfDay(for: wednesday))
+
+        #expect(weekday.date(onOrAfter: wednesday, calendar: calendar) == expected)
+    }
 }

@@ -818,6 +818,28 @@
         }
       }
     },
+    "week.place %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "week.place.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches this day to another place"
+          }
+        }
+      }
+    },
     "week.rest" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -8,14 +8,22 @@ public struct RoutineListView: View {
     @Bindable private var model: RoutineListModel
     @State private var editor: RoutineEditorModel?
     @State private var changingDay: Weekday?
+    /// The last change to a day, and the version it leaves to review, if any.
+    @State private var planning: Task<(routine: Routine, day: Date)?, Never>?
     @Environment(\.calendar) private var calendar
     private let onStart: (Routine?) -> Void
+    private let onSwitchPlace: (Routine, Date) -> Void
 
     /// A list driven by `model`; `onStart` begins a workout from the chosen routine, or an
-    /// empty one when given `nil`.
-    public init(model: RoutineListModel, onStart: @escaping (Routine?) -> Void) {
+    /// empty one when given `nil`. `onSwitchPlace` offers another place for a routine on a date.
+    public init(
+        model: RoutineListModel,
+        onStart: @escaping (Routine?) -> Void,
+        onSwitchPlace: @escaping (Routine, Date) -> Void
+    ) {
         self.model = model
         self.onStart = onStart
+        self.onSwitchPlace = onSwitchPlace
     }
 
     /// The list, or an invitation to create the first routine.
@@ -31,7 +39,7 @@ public struct RoutineListView: View {
                 .sheet(item: $editor, onDismiss: reload) { editor in
                     RoutineEditorView(model: editor)
                 }
-                .sheet(item: $changingDay) { dayPicker(for: $0) }
+                .sheet(item: $changingDay, onDismiss: reviewVersion) { dayPicker(for: $0) }
                 .failureAlert($model.failure)
                 .task { await model.load() }
         }
@@ -43,7 +51,18 @@ public struct RoutineListView: View {
             choices: model.choices(for: weekday),
             current: model.week[weekday]?.id
         ) { routineID in
-            Task { await model.plan(routineID, on: weekday) }
+            planning = Task {
+                await model.plan(routineID, on: weekday)
+                return model.missingVersion(on: weekday, calendar: calendar)
+            }
+        }
+    }
+
+    /// Runs once the picker is gone, because two sheets can't be up at once.
+    private func reviewVersion() {
+        Task {
+            if let missing = await planning?.value { onSwitchPlace(missing.routine, missing.day) }
+            planning = nil
         }
     }
 
@@ -89,7 +108,7 @@ public struct RoutineListView: View {
         } else {
             List {
                 if !model.isSearching {
-                    MyWeekSection(week: model.week) { changingDay = $0 }
+                    myWeek
                     Section {
                         emptyWorkoutButton
                     }
@@ -111,6 +130,15 @@ public struct RoutineListView: View {
         }
     }
 
+    private var myWeek: some View {
+        MyWeekSection(
+            week: model.week,
+            date: { model.date(of: $0, calendar: calendar) },
+            onChange: { changingDay = $0 },
+            onSwitchPlace: onSwitchPlace
+        )
+    }
+
     private func row(for routine: Routine) -> some View {
         RoutineRow(
             name: routine.name,
@@ -118,7 +146,7 @@ public struct RoutineListView: View {
             lastDone: model.lastDone[routine.id],
             exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
             onEdit: { editor = model.makeEditor(for: routine) },
-            onStart: { onStart(routine) }
+            onStart: { onStart(model.versionForToday(of: routine, calendar: calendar)) }
         )
         .swipeActions {
             Button(role: .destructive) {

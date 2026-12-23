@@ -52,10 +52,10 @@ public final class SwitchPlaceModel {
         return datesInWeek.count > 1 ? [.day, .restOfWeek, .everyWeek] : [.day, .everyWeek]
     }
 
-    /// Whether there is a change to save and every version has something to do.
+    /// Whether there is a switch or version to save and every version has something to do.
     public var canSave: Bool {
         !isTooLate && place != nil && versions.allSatisfy(\.hasExercises)
-            && (placeID != currentPlaceID || span != .day)
+            && (placeID != currentPlaceID || span != .day || !versions.isEmpty)
     }
 
     /// Reads the plan, places and exercises, keeping what was already chosen.
