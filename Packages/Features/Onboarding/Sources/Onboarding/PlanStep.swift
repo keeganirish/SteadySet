@@ -78,7 +78,7 @@ private struct PlannedRoutineCard: View {
     }
 }
 
-private struct ExerciseLine: View {
+struct ExerciseLine: View {
     private static let names = Dictionary(uniqueKeysWithValues: ExerciseLibrary.exercises.map { ($0.id, $0.name) })
     let exercise: RoutineExercise
 

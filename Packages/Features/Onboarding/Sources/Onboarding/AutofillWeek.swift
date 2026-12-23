@@ -12,6 +12,8 @@ struct AutofillWeek: View {
         ForEach(draft.days) { day in
             AutofillDayCard(day: day, goal: model.planGoal, routines: draft.routines) { choice in
                 withAnimation(Motion.smooth) { model.choose(choice, on: day.weekday) }
+            } onSuggest: {
+                withAnimation(Motion.smooth) { model.suggestWorkout(on: day.weekday) }
             }
         }
     }
@@ -22,6 +24,7 @@ private struct AutofillDayCard: View {
     let goal: TrainingGoal?
     let routines: [Routine]
     let onChoose: (AutofillDraft.Choice) -> Void
+    let onSuggest: () -> Void
     @Environment(\.calendar) private var calendar
 
     var body: some View {
@@ -47,8 +50,15 @@ private struct AutofillDayCard: View {
             detail(reason(fitsGoal: fitsGoal))
         case .picked(let routine):
             title(Text(verbatim: routine.name))
+        case .suggested(let planned, _):
+            title(Text(verbatim: planned.day.localizedName))
+            detail(Text("onboarding.autofill.suggested", bundle: .module))
+            ForEach(planned.exercises) { ExerciseLine(exercise: $0) }
         case .open:
             title(Text("onboarding.autofill.open \(weekdayName)", bundle: .module))
+            suggestButton
+                .buttonStyle(.bordered)
+                .tint(Palette.accent)
         case .rest:
             title(Text("onboarding.autofill.rest", bundle: .module))
         }
@@ -87,6 +97,7 @@ private struct AutofillDayCard: View {
                 }
             }
             Divider()
+            suggestButton
             Button {
                 onChoose(.rest)
             } label: {
@@ -99,6 +110,12 @@ private struct AutofillDayCard: View {
         }
         .tint(Palette.accent)
         .accessibilityLabel(Text("onboarding.autofill.change.label \(weekdayName)", bundle: .module))
+    }
+
+    private var suggestButton: some View {
+        Button(action: onSuggest) {
+            Text("onboarding.autofill.suggest", bundle: .module)
+        }
     }
 
     private var weekdayName: String {
