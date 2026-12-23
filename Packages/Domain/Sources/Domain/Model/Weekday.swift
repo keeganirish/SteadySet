@@ -8,4 +8,9 @@ public enum Weekday: Int, CaseIterable, Hashable, Sendable {
     case thursday
     case friday
     case saturday
+
+    /// The day after; Sunday follows Saturday.
+    var next: Self {
+        Self(rawValue: rawValue + 1) ?? .sunday
+    }
 }
