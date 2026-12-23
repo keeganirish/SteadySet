@@ -12,6 +12,28 @@
         }
       }
     },
+    "privacy.age.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some places, such as California and Texas, require apps to ask iOS for an age range. SteadySet asks only there and does not use, keep or send the answer."
+          }
+        }
+      }
+    },
+    "privacy.age.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age Range"
+          }
+        }
+      }
+    },
     "privacy.backup.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -40,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts, routines, exercises, body weight and settings are stored only on this iPhone. SteadySet has no account and sends nothing to a server."
+            "value" : "Workouts, routines, exercises, body weight and settings are stored on this iPhone. SteadySet has no account and sends nothing to a server. A backup of your whole iPhone, such as iCloud Backup, can include them."
           }
         }
       }
