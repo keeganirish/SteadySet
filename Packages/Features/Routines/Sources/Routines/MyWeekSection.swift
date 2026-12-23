@@ -10,6 +10,7 @@ struct MyWeekSection: View {
     let date: (Weekday) -> Date
     let onChange: (Weekday) -> Void
     let onSwitchPlace: (Routine, Date) -> Void
+    let onAutofill: () -> Void
     @Environment(\.calendar) private var calendar
 
     var body: some View {
@@ -20,6 +21,13 @@ struct MyWeekSection: View {
                     placeButton(for: weekday)
                 }
             }
+            Button(action: onAutofill) {
+                Text("week.autofill", bundle: .module)
+                    .frame(minHeight: Size.minimumTapTarget)
+            }
+            .tint(Palette.accent)
+            .accessibilityHint(Text("week.autofill.hint", bundle: .module))
+            .accessibilityIdentifier("week.autofill")
         } header: {
             Text("week.title", bundle: .module)
         } footer: {

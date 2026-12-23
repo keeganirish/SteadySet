@@ -76,7 +76,7 @@ final class SettingsTests: XCTestCase {
     }
 
     @MainActor
-    func test_findPlan_usingMyRoutines_fillsTheWeekFromThem() {
+    func test_autofill_fillsMyWeekFromSavedRoutines() {
         let app = XCUIApplication()
         app.launchArguments = ["--in-memory-store"]
         app.launch()
@@ -86,14 +86,14 @@ final class SettingsTests: XCTestCase {
         answerQuestions(in: app)
         tap("onboarding.plan.start", in: app)
 
-        tap("settings.training.findPlan", in: app)
-        let useRoutines = app.switches["onboarding.plan.useRoutines"].firstMatch
-        XCTAssertTrue(useRoutines.waitForExistence(timeout: timeout))
-        // The switch's own control is at its trailing edge; a tap on the label does nothing.
-        useRoutines.switches.firstMatch.tap()
-
+        openTab("Routines", in: app)
+        tap("week.autofill", in: app)
         XCTAssertTrue(app.staticTexts["Full Body A, matches your strength goal"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Autofill")
+        tap("onboarding.plan.start", in: app)
+
+        XCTAssertTrue(app.staticTexts["My Week filled"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Autofill undo")
     }
 
     /// Every setup question: strength, experienced, the suggested days, dumbbells, kilograms.
