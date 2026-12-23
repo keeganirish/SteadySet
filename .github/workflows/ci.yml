@@ -20,7 +20,9 @@ permissions:
 
 env:
   SWIFTLINT_VERSION: "0.65.1"
+  SWIFTLINT_SHA256: "caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d"
   GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
 
 jobs:
   # Job-level `if` can't call hashFiles(), so this job decides which gates apply.
@@ -99,7 +101,7 @@ jobs:
       - name: Duplicate code report (M-01, non-blocking)
         if: hashFiles('**/*.swift') != ''
         continue-on-error: true
-        run: npx --yes jscpd@4 --min-lines 8 --format swift --reporters console --exitCode 1 App Packages
+        run: npx --yes jscpd@4.3.0 --min-lines 8 --format swift --reporters console --exitCode 1 App Packages
 
   secrets:
     name: secrets
@@ -112,6 +114,7 @@ jobs:
         run: |
           curl -sSfL -o gitleaks.tar.gz \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --no-banner --redact --exit-code 1 .
 
@@ -130,6 +133,7 @@ jobs:
           apt-get update -qq && apt-get install -y -qq curl unzip > /dev/null
           curl -sSfL -o swiftlint.zip \
             "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
+          echo "${SWIFTLINT_SHA256}  swiftlint.zip" | sha256sum -c -
           unzip -q swiftlint.zip swiftlint -d /usr/local/bin
           swiftlint lint --quiet --reporter github-actions-logging
 
