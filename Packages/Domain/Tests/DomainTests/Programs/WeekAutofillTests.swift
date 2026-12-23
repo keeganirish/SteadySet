@@ -17,10 +17,14 @@ struct WeekAutofillTests {
     }
 
     /// A routine of 3 sets each of the built-in exercises `names`; its ID ends in `number`.
-    private static func routine(_ number: UInt8, _ names: [String]) throws -> Routine {
+    private static func routine(
+        _ number: UInt8,
+        _ names: [String],
+        reps: ClosedRange<Int> = 8...10
+    ) throws -> Routine {
         let exercises = try names.map { name in
             let exercise = try #require(catalog.all.first { $0.name == name }, "\(name)")
-            return RoutineExercise(id: exercise.id, exerciseID: exercise.id, targetSets: 3, repRange: 8...10)
+            return RoutineExercise(id: exercise.id, exerciseID: exercise.id, targetSets: 3, repRange: reps)
         }
         return Routine(
             id: Fixture.id(number),
@@ -33,10 +37,11 @@ struct WeekAutofillTests {
     private static func week(
         _ routines: [Routine],
         on weekdays: Set<Weekday>,
+        goal: TrainingGoal = .muscle,
         equipment: Set<Equipment> = gym
     ) -> [AutofilledDay] {
         let profile = TrainingProfile(
-            goal: .muscle,
+            goal: goal,
             experience: .new,
             weekdays: weekdays,
             tier: .fullGym,
@@ -46,7 +51,7 @@ struct WeekAutofillTests {
     }
 
     private static func chosen(_ week: [AutofilledDay]) -> [UUID?] {
-        week.map { $0.routineID }
+        week.map { $0.match?.routineID }
     }
 
     @Test("Push, pull and legs routines fill three days in split order")
@@ -94,7 +99,7 @@ struct WeekAutofillTests {
 
         let week = Self.week(routines, on: Self.mondayWednesdayFriday)
 
-        #expect(week.first { $0.day == .legs }?.routineID == nil)
+        #expect(week.first { $0.day == .legs }?.match == nil)
         #expect(Self.chosen(week).compactMap(\.self) == [Fixture.id(1), Fixture.id(2)])
     }
 
@@ -103,7 +108,7 @@ struct WeekAutofillTests {
         let week = Self.week([], on: Self.mondayWednesdayFriday)
 
         #expect(week.map(\.day) == [.fullBodyA, .fullBodyB, .fullBodyC])
-        #expect(week.allSatisfy { $0.routineID == nil })
+        #expect(week.allSatisfy { $0.match == nil })
     }
 
     @Test("Routines needing missing equipment are left out, and bodyweight never counts as missing")
@@ -114,6 +119,41 @@ struct WeekAutofillTests {
         let week = Self.week([barbell, bodyweight], on: [.monday], equipment: [.dumbbell])
 
         #expect(Self.chosen(week) == [Fixture.id(2)])
+    }
+
+    @Test("Between routines for the same muscles, the one with the goal's reps wins")
+    func goalBreaksTies() throws {
+        let heavy = try Self.routine(1, Lifts.fullBody, reps: 3...5)
+        let light = try Self.routine(2, Lifts.fullBody, reps: 12...15)
+
+        let strength = Self.week([light, heavy], on: [.monday], goal: .strength)
+        let muscle = Self.week([heavy, light], on: [.monday], goal: .muscle)
+
+        #expect(strength.first?.match?.routineID == heavy.id)
+        #expect(strength.first?.match?.fitsGoal == true)
+        #expect(muscle.first?.match?.routineID == light.id)
+        #expect(muscle.first?.match?.fitsGoal == true)
+    }
+
+    @Test("A routine far from the goal's reps can fill a day but isn't said to fit the goal")
+    func reportsPoorGoalFit() throws {
+        let light = try Self.routine(1, Lifts.fullBody, reps: 15...20)
+
+        let week = Self.week([light], on: [.monday], goal: .strength)
+
+        #expect(week.first?.match?.routineID == light.id)
+        #expect(week.first?.match?.fitsGoal == false)
+    }
+
+    @Test("The same muscles stay off back-to-back days, including Saturday into Sunday")
+    func spreadsMuscles() throws {
+        let upper = try Self.routine(1, Lifts.upper)
+        let legs = try Self.routine(2, Lifts.legs)
+
+        let week = Self.week([upper, legs], on: [.sunday, .wednesday, .saturday])
+
+        // The split's own order, upper, lower, upper, would put upper on Saturday and Sunday.
+        #expect(Self.chosen(week) == [upper.id, upper.id, legs.id])
     }
 
     @Test("Every day count gets one entry per training day, in calendar order")
@@ -148,7 +188,7 @@ struct WeekAutofillTests {
 
             let week = WeekAutofill.week(from: saved, for: profile, equipment: tier.equipment, catalog: Self.catalog)
 
-            #expect(week.filter { $0.routineID == nil }.map(\.day) == [], "\(count) days")
+            #expect(week.filter { $0.match == nil }.map(\.day) == [], "\(count) days")
         }
     }
 }
