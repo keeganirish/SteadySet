@@ -150,26 +150,18 @@ jobs:
       - name: Generate Xcode project (ADR 0003)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: bash scripts/generate-project.sh
-      # The recording and the UI tests' screenshots are uploaded below, so the app can be
-      # reviewed on every PR without a Mac.
-      - name: Build and test while recording the Simulator, warnings as errors (C-05, T-*)
+      # The UI tests' screenshots are uploaded below, so the app can be reviewed on every PR
+      # without a Mac.
+      - name: Build and test, warnings as errors (C-05, T-*)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: |
-          set -o pipefail
           udid="$(bash scripts/simulator-udid.sh)"
           xcrun simctl bootstatus "$udid" -b
-          mkdir -p build/preview
-          xcrun simctl io "$udid" recordVideo --codec=h264 --force build/preview/ui-tests.mp4 &
-          recorder=$!
-          status=0
           xcodebuild test \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
             -destination "id=$udid" \
             -enableCodeCoverage YES -resultBundlePath build/ci.xcresult \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES || status=$?
-          kill -INT "$recorder"
-          wait "$recorder" || echo "::warning::Simulator recording ended with an error."
-          exit "$status"
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
       - name: Export UI test screenshots
         if: always() && needs.detect.outputs.has-xcode-project == 'true'
         run: |
@@ -178,7 +170,7 @@ jobs:
           fi
           {
             echo "### App preview"
-            echo "Screenshots and a Simulator recording are in the **preview** artifact of this run."
+            echo "Screenshots are in the **preview** artifact of this run."
             echo
             find build/preview -type f ! -name manifest.json -exec basename {} \; | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
