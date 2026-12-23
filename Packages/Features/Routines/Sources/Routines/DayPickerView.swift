@@ -3,8 +3,10 @@ import Domain
 import SwiftUI
 
 /// The routines one day of My Week can have, by category, with rest last. One tap chooses.
+/// A friend's workouts, when there are any, come first.
 struct DayPickerView: View {
     let dayName: String
+    var received: [Routine] = []
     let choices: [(category: RoutineCategory, routines: [Routine])]
     let current: UUID?
     let onPick: (UUID?) -> Void
@@ -30,20 +32,27 @@ struct DayPickerView: View {
 
     private var list: some View {
         List {
+            if !received.isEmpty {
+                section("received.title", routines: received)
+            }
             ForEach(choices, id: \.category) { group in
-                Section {
-                    ForEach(group.routines) { routine in
-                        row(Text(verbatim: routine.name), picks: routine.id)
-                            .accessibilityIdentifier("dayPicker.routine")
-                    }
-                } header: {
-                    Text(group.category.titleKey, bundle: .module)
-                }
+                section(group.category.titleKey, routines: group.routines)
             }
             Section {
                 row(Text("week.rest", bundle: .module), picks: nil)
                     .accessibilityIdentifier("dayPicker.rest")
             }
+        }
+    }
+
+    private func section(_ title: LocalizedStringKey, routines: [Routine]) -> some View {
+        Section {
+            ForEach(routines) { routine in
+                row(Text(verbatim: routine.name), picks: routine.id)
+                    .accessibilityIdentifier("dayPicker.routine")
+            }
+        } header: {
+            Text(title, bundle: .module)
         }
     }
 

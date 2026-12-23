@@ -4,7 +4,7 @@ import Foundation
 /// My Week as it would be with a friend's workouts in it, for the person to adjust before saving.
 public struct WeekArrangement: Hashable, Sendable {
     /// The other way to settle a week with a different number of workouts.
-    enum Alternative: Hashable, Sendable {
+    public enum Alternative: Hashable, Sendable {
         /// Keeps this many workout days and saves the friend's remaining workouts without a day.
         case keepDayCount(Int)
         /// Keeps the current workouts on the days the friend's don't fill.
@@ -12,11 +12,11 @@ public struct WeekArrangement: Hashable, Sendable {
     }
 
     /// The routine each day would have; days left out are rest.
-    private(set) var days: [Weekday: UUID]
+    public private(set) var days: [Weekday: UUID]
     /// The other way to fill the week, if there is one.
-    let alternative: Alternative?
+    public let alternative: Alternative?
     /// Whether the week is filled the other way. Changing it starts over from that suggestion.
-    var usesAlternative = false {
+    public var usesAlternative = false {
         didSet { days = usesAlternative ? alternativeDays : suggestedDays }
     }
 
@@ -56,16 +56,16 @@ public struct WeekArrangement: Hashable, Sendable {
     }
 
     /// Whether saving would change My Week.
-    var hasChanges: Bool { days != current }
+    public var hasChanges: Bool { days != current }
 
     /// Workout days each week, now and after saving.
-    var dayCounts: (before: Int, after: Int) { (current.count, days.count) }
+    public var dayCounts: (before: Int, after: Int) { (current.count, days.count) }
 
     /// Whether `weekday` would hold something else than now.
-    func changes(_ weekday: Weekday) -> Bool { days[weekday] != current[weekday] }
+    public func changes(_ weekday: Weekday) -> Bool { days[weekday] != current[weekday] }
 
     /// Gives `weekday` another routine, or rest when `nil`.
-    mutating func set(_ routineID: UUID?, on weekday: Weekday) {
+    public mutating func set(_ routineID: UUID?, on weekday: Weekday) {
         days[weekday] = routineID
     }
 }

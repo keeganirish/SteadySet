@@ -31,6 +31,29 @@ final class ReceivedWorkoutsTests: XCTestCase {
         attachScreenshot(of: app, named: "Shared workouts saved")
     }
 
+    @MainActor
+    func test_sharedLink_addedToMyWeek_plansTheFriendsDay() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--in-memory-store"]
+        app.launch()
+        // Opening a link starts the app again, so setup comes after it.
+        app.open(try sharedLink())
+        skipSetup(in: app)
+
+        let add = app.buttons["received.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: timeout))
+        add.tap()
+        let save = app.buttons["arrange.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Shared workouts in My Week")
+        save.tap()
+
+        let monday = app.buttons["week.day.2"]
+        XCTAssertTrue(monday.waitForExistence(timeout: timeout))
+        XCTAssertTrue(monday.label.contains("Push Day"))
+        attachScreenshot(of: app, named: "My Week with shared workouts")
+    }
+
     private func sharedLink() throws -> URL {
         var link = URLComponents()
         (link.scheme, link.host, link.path) = ("https", "steadyset.github.io", "/workout/")

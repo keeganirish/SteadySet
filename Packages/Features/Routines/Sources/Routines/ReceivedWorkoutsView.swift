@@ -6,7 +6,9 @@ import SwiftUI
 /// Workouts from a friend's link, with what saving them would add. Opening it changes nothing.
 public struct ReceivedWorkoutsView: View {
     @Bindable private var model: ReceivedWorkoutsModel
+    @State private var suggestion: WeekArrangement?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let safetyPage: URL
     private let onSaved: (ReplacedWeek) -> Void
 
@@ -25,6 +27,7 @@ public struct ReceivedWorkoutsView: View {
                 .background(Palette.background)
                 .navigationTitle(Text("received.title", bundle: .module))
                 .toolbar { closeButton }
+                .navigationDestination(item: $suggestion) { ArrangeWeekView(model: model, suggestion: $0) }
         }
         .tint(Palette.accent)
         .failureAlert($model.failure)
@@ -60,8 +63,17 @@ public struct ReceivedWorkoutsView: View {
                 )
             }
         } else if let workouts = model.workouts {
-            list(of: workouts)
-                .safeAreaInset(edge: .bottom) { actions }
+            // Pinned buttons at the largest text sizes would cover most of the list.
+            if typeSize.isAccessibilitySize {
+                list(of: workouts)
+            } else {
+                list(of: workouts)
+                    .safeAreaInset(edge: .bottom) {
+                        actions
+                            .padding(Spacing.large)
+                            .background(.bar)
+                    }
+            }
         } else {
             ProgressView()
         }
@@ -80,12 +92,15 @@ public struct ReceivedWorkoutsView: View {
             ForEach(workouts.routines, id: \.routine.id) { received in
                 ReceivedRoutineSection(received: received, catalog: model.catalog)
             }
+            if typeSize.isAccessibilitySize {
+                actions
+            }
         }
         .scrollContentBackground(.hidden)
     }
 
     private var actions: some View {
-        Group {
+        VStack(spacing: Spacing.small) {
             if model.ownsAll {
                 Text("received.ownsAll", bundle: .module)
                     .foregroundStyle(Palette.primaryText)
@@ -101,9 +116,35 @@ public struct ReceivedWorkoutsView: View {
                 .tint(Palette.accentFill)
                 .accessibilityIdentifier("received.save")
             }
+            // Side by side while both titles fit.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.small) { placementButtons }
+                VStack(spacing: Spacing.small) { placementButtons }
+            }
         }
-        .padding(Spacing.large)
-        .background(.bar)
+    }
+
+    private var placementButtons: some View {
+        ForEach(model.placements, id: \.self) { placement in
+            Button {
+                suggestion = model.arrangement(for: placement)
+            } label: {
+                Text(placement.titleKey, bundle: .module)
+                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("received.\(placement)")
+        }
+    }
+}
+
+extension ReceivedWorkoutsModel.Placement {
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .add: "received.add"
+        case .replace: "received.replace"
+        case .startWeek: "received.startWeek"
+        }
     }
 }
 

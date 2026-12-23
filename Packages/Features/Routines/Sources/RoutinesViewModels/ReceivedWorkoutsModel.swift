@@ -8,7 +8,7 @@ import Observation
 @Observable
 public final class ReceivedWorkoutsModel: Identifiable {
     /// A way to put the workouts on My Week.
-    enum Placement: Hashable, Sendable {
+    public enum Placement: Hashable, Sendable {
         /// Onto chosen days, keeping the others.
         case add
         /// In place of the whole week.
@@ -22,7 +22,7 @@ public final class ReceivedWorkoutsModel: Identifiable {
     /// The workouts as they would be saved, once ``load()`` has matched them with what's stored.
     public private(set) var workouts: ReceivedWorkouts?
     /// My Week and the person's own routines.
-    private(set) var week = WeekPlan(routines: [], days: [])
+    public private(set) var week = WeekPlan(routines: [], days: [])
     /// Every exercise, with the ones the link adds.
     public private(set) var catalog = ExerciseCatalog([])
     /// What saving replaced, so the app can offer to undo it. Set once everything is saved.
@@ -67,7 +67,7 @@ public final class ReceivedWorkoutsModel: Identifiable {
     public var ownsAll: Bool { workouts?.routines.contains(where: \.isNew) == false }
 
     /// The ways to put the workouts on My Week.
-    var placements: [Placement] {
+    public var placements: [Placement] {
         let received = workouts?.routines ?? []
         let sessions = received.reduce(0) { $0 + $1.weekdays.count }
         let isWeek = max(sessions, received.count) > 1
@@ -84,7 +84,7 @@ public final class ReceivedWorkoutsModel: Identifiable {
     }
 
     /// A suggested week with the workouts in it, for the person to adjust and pass to ``save(_:)``.
-    func arrangement(for placement: Placement) -> WeekArrangement {
+    public func arrangement(for placement: Placement) -> WeekArrangement {
         let received = workouts?.routines ?? []
         // An empty week has nothing to match, so even one workout starts on the friend's day.
         guard placement == .add, !week.workoutDays.isEmpty else {
@@ -94,8 +94,17 @@ public final class ReceivedWorkoutsModel: Identifiable {
     }
 
     /// The friend's or the person's own routine with `id`; `nil` for rest.
-    func routine(_ id: UUID?) -> Routine? {
+    public func routine(_ id: UUID?) -> Routine? {
         workouts?.routines.first { $0.routine.id == id }?.routine ?? week.routines.first { $0.id == id }
+    }
+
+    /// The person's own routines to choose from for `weekday`, starting with the kind it has now.
+    /// The friend's are left out, because the screen lists them first.
+    public func ownChoices(for weekday: Weekday) -> [(category: RoutineCategory, routines: [Routine])] {
+        let received = Set(workouts?.routines.map(\.routine.id) ?? [])
+        return week.groups(in: catalog, startingWith: week[weekday]?.resolvedCategory(in: catalog))
+            .map { ($0.category, $0.routines.filter { !received.contains($0.id) }) }
+            .filter { !$0.routines.isEmpty }
     }
 
     /// Saves the workouts, and My Week as in `arrangement` if there is one, all at once or not at all.
