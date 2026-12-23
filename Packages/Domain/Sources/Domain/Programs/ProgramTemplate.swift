@@ -3,6 +3,22 @@ enum Slot: CaseIterable, Sendable {
     case squat, hinge, singleLeg, horizontalPush, verticalPush, horizontalPull, verticalPull
     case hamstring, biceps, triceps, calves, core
     case jump, broadJump, swing
+
+    /// The muscle the movement mainly trains.
+    var muscle: MuscleGroup {
+        switch self {
+        case .squat, .singleLeg: .quadriceps
+        case .hinge, .hamstring: .hamstrings
+        case .horizontalPush: .chest
+        case .verticalPush: .shoulders
+        case .horizontalPull, .verticalPull: .back
+        case .biceps: .biceps
+        case .triceps: .triceps
+        case .calves: .calves
+        case .core: .core
+        case .jump, .broadJump, .swing: .fullBody
+        }
+    }
 }
 
 /// Main lifts get the goal's heavier reps and longer rest; accessories the lighter ones.
@@ -95,5 +111,28 @@ public enum ProgramDay: String, CaseIterable, Sendable {
     /// The split for `days` training days; more than six days reuse the six-day split.
     static func split(days: Int) -> [Self] {
         splits[min(max(days, 1), splits.count) - 1]
+    }
+
+    /// Other splits by number of training days, which saved routines may fit better. Each is a
+    /// rotation repeated over the week. Full body stops at four days, since it trains everything
+    /// each time.
+    private static let alternatives: [[[Self]]] = [
+        [],
+        [[.fullBody], [.upper, .lower]],
+        [[.fullBodyA, .fullBodyB], [.fullBody], [.upper, .lower], [.push, .pull, .legs]],
+        [
+            [.fullBodyA, .fullBodyB], [.fullBody], [.upper, .lower],
+            [.push, .pull, .legs, .fullBody], [.push, .pull, .legs],
+        ],
+        [[.upper, .lower], [.push, .pull, .legs]],
+        [[.upper, .lower], [.push, .pull, .legs]],
+    ]
+
+    /// Every split that suits `days` training days, one entry per day, the preset plan's first.
+    static func splits(days: Int) -> [[Self]] {
+        let others = alternatives[min(max(days, 1), alternatives.count) - 1]
+        return ([split(days: days)] + others).map { rotation in
+            (0..<days).map { rotation[$0 % rotation.count] }
+        }
     }
 }
