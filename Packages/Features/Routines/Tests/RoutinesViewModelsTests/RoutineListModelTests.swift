@@ -28,6 +28,47 @@ struct RoutineListModelTests {
         #expect(list.catalog[try fixture.bench.id] != nil)
     }
 
+    @Test("Search finds a routine by its name or an exercise in it, ignoring case")
+    func search() async throws {
+        _ = try await savedRoutine("Monday")
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        #expect(!list.isSearching)
+
+        for query in [" monday ", try fixture.bench.name.uppercased()] {
+            list.query = query
+            #expect(list.isSearching)
+            #expect(list.results.flatMap(\.routines).map(\.name) == ["Monday"])
+        }
+
+        list.query = "swimming"
+        #expect(list.results.isEmpty)
+    }
+
+    @Test("Each routine shows when it was last finished; one never done shows nothing")
+    func lastDone() async throws {
+        let (push, legs) = (try await savedRoutine("Push"), try await savedRoutine("Legs"))
+        let earlier = try #require(
+            Calendar(identifier: .gregorian).date(byAdding: .day, value: -2, to: RoutinesFixture.now)
+        )
+        for end in [RoutinesFixture.now, earlier] {
+            var workout = Workout(
+                id: fixture.ids.make(),
+                routineID: push.id,
+                startedAt: end,
+                revision: await fixture.dependencies.revisions.next()
+            )
+            workout.end(at: end, in: .gmt)
+            try await fixture.stores.save(workout, sets: [])
+        }
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+
+        await list.load()
+
+        #expect(list.lastDone[push.id] == RoutinesFixture.now)
+        #expect(list.lastDone[legs.id] == nil)
+    }
+
     @Test("Deleting hides the routine and undo brings it back")
     func deleteAndUndo() async throws {
         let routine = try await savedRoutine("Push")

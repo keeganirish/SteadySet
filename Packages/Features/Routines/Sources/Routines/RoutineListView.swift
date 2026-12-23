@@ -24,23 +24,26 @@ public struct RoutineListView: View {
             content
                 .background(Palette.background)
                 .navigationTitle(Text("routines.title", bundle: .module))
+                .searchable(text: $model.query, prompt: Text("routines.search", bundle: .module))
                 .toolbar { toolbar }
                 .safeAreaInset(edge: .bottom) { undoBanner }
                 .animation(Motion.smooth, value: model.undoable)
                 .sheet(item: $editor, onDismiss: reload) { editor in
                     RoutineEditorView(model: editor)
                 }
-                .sheet(item: $changingDay) { weekday in
-                    DayPickerView(
-                        dayName: weekday.name(in: calendar),
-                        choices: model.choices(for: weekday),
-                        current: model.week[weekday]?.id
-                    ) { routineID in
-                        Task { await model.plan(routineID, on: weekday) }
-                    }
-                }
+                .sheet(item: $changingDay) { dayPicker(for: $0) }
                 .failureAlert($model.failure)
                 .task { await model.load() }
+        }
+    }
+
+    private func dayPicker(for weekday: Weekday) -> some View {
+        DayPickerView(
+            dayName: weekday.name(in: calendar),
+            choices: model.choices(for: weekday),
+            current: model.week[weekday]?.id
+        ) { routineID in
+            Task { await model.plan(routineID, on: weekday) }
         }
     }
 
@@ -85,11 +88,13 @@ public struct RoutineListView: View {
             }
         } else {
             List {
-                MyWeekSection(week: model.week) { changingDay = $0 }
-                Section {
-                    emptyWorkoutButton
+                if !model.isSearching {
+                    MyWeekSection(week: model.week) { changingDay = $0 }
+                    Section {
+                        emptyWorkoutButton
+                    }
                 }
-                ForEach(model.week.groups(in: model.catalog), id: \.category) { group in
+                ForEach(model.results, id: \.category) { group in
                     Section {
                         ForEach(group.routines) { row(for: $0) }
                     } header: {
@@ -98,6 +103,11 @@ public struct RoutineListView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .overlay {
+                if model.isSearching && model.results.isEmpty {
+                    ContentUnavailableView.search(text: model.query)
+                }
+            }
         }
     }
 
@@ -105,6 +115,7 @@ public struct RoutineListView: View {
         RoutineRow(
             name: routine.name,
             days: model.week.weekdays(of: routine.id),
+            lastDone: model.lastDone[routine.id],
             exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
             onEdit: { editor = model.makeEditor(for: routine) },
             onStart: { onStart(routine) }
@@ -156,6 +167,7 @@ public struct RoutineListView: View {
 private struct RoutineRow: View {
     let name: String
     let days: Set<Weekday>
+    let lastDone: Date?
     let exerciseNames: [String]
     let onEdit: () -> Void
     let onStart: () -> Void
@@ -192,12 +204,21 @@ private struct RoutineRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
                     .lineLimit(Self.summaryLineLimit)
+                lastDoneLine
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("routines.edit.hint", bundle: .module))
+    }
+
+    @ViewBuilder private var lastDoneLine: some View {
+        if let lastDone {
+            Text("routines.lastDone \(lastDone.formatted(date: .abbreviated, time: .omitted))", bundle: .module)
+                .font(.footnote)
+                .foregroundStyle(Palette.secondaryText)
+        }
     }
 
     private var startButton: some View {
