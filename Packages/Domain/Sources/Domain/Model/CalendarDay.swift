@@ -7,6 +7,11 @@ public struct CalendarDay: Hashable, Sendable {
 
     private static let style = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
 
+    /// The date containing `date` where `calendar` is; the text is Gregorian whatever its calendar.
+    public init(containing date: Date, in calendar: Calendar) {
+        encoded = date.formatted(Date.ISO8601FormatStyle(timeZone: calendar.timeZone).year().month().day())
+    }
+
     /// Reads a date written by ``encoded``; `nil` for any other text.
     public init?(encoded: String) {
         // Any failure to parse means the text isn't a date. Formatting it again rejects text the

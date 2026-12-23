@@ -23,39 +23,31 @@ extension Routine {
         calendar: Calendar
     ) -> NextRoutine? {
         guard !week.workoutDays.isEmpty else {
-            return leastRecentlyTrained(week.routines, after: workouts).map { NextRoutine(routine: $0, day: nil) }
+            let placeID = week.placeID(on: now, calendar: calendar)
+            return leastRecentlyTrained(in: week, after: workouts)
+                .map { NextRoutine(routine: week.version(of: $0, at: placeID), day: nil) }
         }
         let today = calendar.startOfDay(for: now)
         let doneToday = Set(
-            workouts.filter { $0.planDay(in: calendar) == today }.compactMap(\.routineID)
+            workouts.filter { $0.planDay(in: calendar) == today }.compactMap(\.routineID).map(week.originalID)
         )
         let daysToCheck = Weekday.allCases.count + 1
         for offset in 0..<daysToCheck {
             guard
                 let day = calendar.date(byAdding: .day, value: offset, to: today),
                 let due = week.routine(on: day, calendar: calendar),
-                offset > 0 || !doneToday.contains(due.id)
+                offset > 0 || !doneToday.contains(week.originalID(due.id))
             else { continue }
             return NextRoutine(routine: due, day: day)
         }
         return nil
     }
 
-    /// When each routine was last finished, by routine; one never trained has no entry.
-    public static func lastTrained(in workouts: [Workout]) -> [UUID: Date] {
-        var lastTrained: [UUID: Date] = [:]
-        for workout in workouts {
-            guard let routineID = workout.routineID, let endedAt = workout.endedAt else { continue }
-            lastTrained[routineID] = max(lastTrained[routineID] ?? endedAt, endedAt)
-        }
-        return lastTrained
-    }
-
     /// One never trained, else the one trained longest ago, so a rotation carries on after a
     /// missed day.
-    static func leastRecentlyTrained(_ routines: [Routine], after workouts: [Workout]) -> Routine? {
-        let lastTrained = lastTrained(in: workouts)
-        return routines.min { first, second in
+    static func leastRecentlyTrained(in week: WeekPlan, after workouts: [Workout]) -> Routine? {
+        let lastTrained = week.lastTrained(in: workouts)
+        return week.routines.min { first, second in
             switch (lastTrained[first.id], lastTrained[second.id]) {
             case (nil, .some): true
             case (.some(let first), .some(let second)): first < second
