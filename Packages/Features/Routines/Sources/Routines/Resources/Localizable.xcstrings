@@ -408,6 +408,39 @@
         }
       }
     },
+    "routineEditor.category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        }
+      }
+    },
+    "routineEditor.category.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "routineEditor.category.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic picks the category from the muscles the exercises train."
+          }
+        }
+      }
+    },
     "routineEditor.editTitle" : {
       "extractionState" : "manual",
       "localizations" : {
