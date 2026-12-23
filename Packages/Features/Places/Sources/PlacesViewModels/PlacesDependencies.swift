@@ -3,25 +3,42 @@ import Foundation
 
 /// What the place screens need from the app, injected so tests control storage, time and IDs.
 public struct PlacesDependencies: Sendable {
-    let routines: any RoutineStore
-    let profiles: any ProfileStore
+    /// Where places and the plan are kept.
+    public struct Stores: Sendable {
+        let routines: any RoutineStore
+        let exercises: any ExerciseStore
+        let profiles: any ProfileStore
+
+        /// Collects the stores.
+        public init(
+            routines: any RoutineStore,
+            exercises: any ExerciseStore,
+            profiles: any ProfileStore
+        ) {
+            self.routines = routines
+            self.exercises = exercises
+            self.profiles = profiles
+        }
+    }
+
+    let stores: Stores
     let revisions: RevisionClock
-    let now: @Sendable () -> Date
+    let time: (now: @Sendable () -> Date, calendar: Calendar)
     let makeID: @Sendable () -> UUID
     /// What the default place is called, in the person's language, until they rename it.
     let defaultName: @Sendable (TrainingProfile?) -> String
 
     /// Collects the dependencies.
     public init(
-        stores: (routines: any RoutineStore, profiles: any ProfileStore),
+        stores: Stores,
         revisions: RevisionClock,
-        now: @escaping @Sendable () -> Date,
+        time: (now: @Sendable () -> Date, calendar: Calendar),
         makeID: @escaping @Sendable () -> UUID,
         defaultName: @escaping @Sendable (TrainingProfile?) -> String
     ) {
-        (routines, profiles) = stores
+        self.stores = stores
         self.revisions = revisions
-        self.now = now
+        self.time = time
         self.makeID = makeID
         self.defaultName = defaultName
     }
