@@ -23,8 +23,9 @@ extension Routine {
             if finished.contains(where: { $0 >= day }) || first >= day { return nil }
             let planned = plan.pastSchedules.weekdays(on: day, calendar: calendar)
             guard planned?.contains(weekday) != false else { continue }
-            guard let due = plan.week.routine(on: day, calendar: calendar) else { continue }
-            return plan.week.routine(on: now, calendar: calendar)?.id == due.id ? nil : (due, day)
+            guard let due = plan.week.original(on: day, calendar: calendar) else { continue }
+            if plan.week.original(on: now, calendar: calendar)?.id == due.id { return nil }
+            return (plan.week.version(of: due, at: plan.week.placeID(on: now, calendar: calendar)), day)
         }
         return nil
     }
