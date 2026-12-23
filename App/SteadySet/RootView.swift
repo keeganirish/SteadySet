@@ -14,6 +14,11 @@ import SwiftUI
 
 /// Summary, Routines, History and Settings as tabs, with the workout in progress covering them.
 struct RootView: View {
+    private enum Screen {
+        case summary, routines, history, settings
+    }
+
+    @State private var screen = Screen.summary
     @State private var summary: DashboardModel
     @State private var bodyWeight: BodyWeightModel
     @State private var routines: RoutineListModel
@@ -45,15 +50,18 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView {
+        TabView(selection: $screen) {
             DashboardView(model: summary, bodyWeight: bodyWeight) { start($0) }
                 .tab("tab.summary", icon: "circle.circle")
-            RoutineListView(model: routines, onStart: start)
+                .tag(Screen.summary)
+            RoutineListView(model: routines, onStart: start) { revisitSetup(at: .plan, usingRoutines: true) }
                 .tab("tab.routines", icon: "dumbbell")
+                .tag(Screen.routines)
             HistoryView(model: history) { past in
                 Task { await log.start(repeating: past) }
             }
             .tab("tab.history", icon: "clock.arrow.circlepath")
+            .tag(Screen.history)
             SettingsView(
                 model: settings,
                 appearance: $appearance,
@@ -62,6 +70,7 @@ struct RootView: View {
                 onFindPlan: { revisitSetup(at: .plan) }
             )
             .tab("tab.settings", icon: "gearshape")
+            .tag(Screen.settings)
         }
         .fullScreenCover(isPresented: .constant(isCovered)) {
             WorkoutLogView(model: log) { onPick in
@@ -124,15 +133,20 @@ struct RootView: View {
         }
     }
 
-    private func revisitSetup(at step: OnboardingModel.Step) {
+    private func revisitSetup(at step: OnboardingModel.Step, usingRoutines: Bool = false) {
         let model = OnboardingModel(dependencies: dependencies.onboarding)
-        model.revisit(settings.training, unit: settings.unit, at: step)
+        model.revisit(settings.training, unit: settings.unit, at: step, usingRoutines: usingRoutines)
         revisit = model
     }
 
     private func finishRevisit() async {
+        let replacedWeek = revisit?.replacedWeek
         revisit = nil
         await refresh(after: .setupRevisited)
+        guard let replacedWeek else { return }
+        // The new week and its Undo are on this tab, wherever Find a Plan was opened from.
+        screen = .routines
+        routines.offerUndo(of: replacedWeek)
     }
 
     private func start(_ routine: Routine?) {

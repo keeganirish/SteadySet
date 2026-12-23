@@ -10,12 +10,18 @@ public struct RoutineListView: View {
     @State private var changingDay: Weekday?
     @Environment(\.calendar) private var calendar
     private let onStart: (Routine?) -> Void
+    private let onAutofill: () -> Void
 
     /// A list driven by `model`; `onStart` begins a workout from the chosen routine, or an
-    /// empty one when given `nil`.
-    public init(model: RoutineListModel, onStart: @escaping (Routine?) -> Void) {
+    /// empty one when given `nil`, and `onAutofill` opens a week filled from saved routines.
+    public init(
+        model: RoutineListModel,
+        onStart: @escaping (Routine?) -> Void,
+        onAutofill: @escaping () -> Void
+    ) {
         self.model = model
         self.onStart = onStart
+        self.onAutofill = onAutofill
     }
 
     /// The list, or an invitation to create the first routine.
@@ -85,7 +91,7 @@ public struct RoutineListView: View {
             }
         } else {
             List {
-                MyWeekSection(week: model.week) { changingDay = $0 }
+                MyWeekSection(week: model.week, onChange: { changingDay = $0 }, onAutofill: onAutofill)
                 Section {
                     emptyWorkoutButton
                 }
@@ -148,6 +154,7 @@ public struct RoutineListView: View {
     private func message(for change: RoutineListModel.UndoableChange) -> Text {
         switch change {
         case .deleted: Text("routines.deleted", bundle: .module)
+        case .autofilled: Text("week.autofilled", bundle: .module)
         case .planned(let weekday, _): Text("week.changed \(weekday.name(in: calendar))", bundle: .module)
         }
     }

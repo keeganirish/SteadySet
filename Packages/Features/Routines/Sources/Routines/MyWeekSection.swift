@@ -6,6 +6,7 @@ import SwiftUI
 struct MyWeekSection: View {
     let week: WeekPlan
     let onChange: (Weekday) -> Void
+    let onAutofill: () -> Void
     @Environment(\.calendar) private var calendar
 
     var body: some View {
@@ -13,6 +14,13 @@ struct MyWeekSection: View {
             ForEach(Weekday.ordered(in: calendar)) { weekday in
                 row(for: weekday)
             }
+            Button(action: onAutofill) {
+                Text("week.autofill", bundle: .module)
+                    .frame(minHeight: Size.minimumTapTarget)
+            }
+            .tint(Palette.accent)
+            .accessibilityHint(Text("week.autofill.hint", bundle: .module))
+            .accessibilityIdentifier("week.autofill")
         } header: {
             Text("week.title", bundle: .module)
         } footer: {

@@ -730,6 +730,39 @@
         }
       }
     },
+    "week.autofill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autofill My Week"
+          }
+        }
+      }
+    },
+    "week.autofill.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggests a week from your saved routines"
+          }
+        }
+      }
+    },
+    "week.autofilled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Week filled"
+          }
+        }
+      }
+    },
     "week.changed %@" : {
       "extractionState" : "manual",
       "localizations" : {

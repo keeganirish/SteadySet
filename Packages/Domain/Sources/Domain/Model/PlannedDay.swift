@@ -28,6 +28,20 @@ extension PlannedDay {
     }
 }
 
+/// What My Week held before all of it was replaced, enough to put it back.
+public struct ReplacedWeek: Hashable, Sendable {
+    /// The routine each day had; days left out were rest days.
+    public let routineIDs: [Weekday: UUID]
+    /// Routines saved with the new week, which undo deletes.
+    public let added: [Routine]
+
+    /// Remembers `days` as they were before `added` was saved with a new week.
+    public init(days: [PlannedDay], added: [Routine]) {
+        routineIDs = days.reduce(into: [:]) { $0[$1.weekday] = $1.routineID }
+        self.added = added
+    }
+}
+
 extension PlannedDay: Validatable {
     /// Every value is possible; an unknown routine reads as rest.
     public func validate() {}

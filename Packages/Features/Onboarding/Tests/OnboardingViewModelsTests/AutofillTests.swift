@@ -133,4 +133,20 @@ struct AutofillTests {
 
         #expect(!model.canStart)
     }
+
+    @Test("Opened from My Week, saved routines are on, and starting doesn't ask first")
+    func opensUsingRoutines() async throws {
+        try await revisit()
+        let training = try #require(await fixture.stores.profile()?.training)
+        let before = ReplacedWeek(days: await fixture.stores.plannedDays(), added: [])
+
+        model.revisit(training, unit: .pounds, at: .plan, usingRoutines: true)
+        await model.loadRoutines()
+        #expect(model.autofill != nil)
+        await model.requestStart()
+
+        #expect(!model.asksToReplace)
+        #expect(model.isFinished)
+        #expect(model.replacedWeek == before)
+    }
 }
