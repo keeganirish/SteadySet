@@ -61,7 +61,7 @@ struct AppDependencies {
             ),
             onboarding: .live(
                 profiles: preferences.profiles,
-                routines: routines,
+                stores: (exercises, routines),
                 revisions: revisions,
                 makeID: makeID
             ),
@@ -124,13 +124,14 @@ extension OnboardingDependencies {
     /// Setup saves to the app's stores and names preset routines in the person's language.
     static func live(
         profiles: any ProfileStore,
-        routines: any RoutineStore,
+        stores: (exercises: any ExerciseStore, routines: any RoutineStore),
         revisions: RevisionClock,
         makeID: @escaping @Sendable () -> UUID
     ) -> Self {
         Self(
             profiles: profiles,
-            routines: routines,
+            exercises: stores.exercises,
+            routines: stores.routines,
             revisions: revisions,
             makeID: makeID,
             dayName: { $0.localizedName }
