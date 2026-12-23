@@ -47,7 +47,7 @@ public final class DashboardModel {
         let calendar = dependencies.calendar
         do {
             workouts = try await dependencies.workouts.finishedWorkouts()
-            plan = WeekPlan(routines: try await dependencies.routines.routines())
+            plan = try await WeekPlan.load(from: dependencies.routines)
             pastSchedules = try await dependencies.routines.pastSchedules()
             active = try await dependencies.workouts.unfinishedWorkout()
             muscleSets = try await setsPerMuscle(in: workouts, weekOf: now)
