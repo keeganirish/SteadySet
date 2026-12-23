@@ -9,14 +9,42 @@ struct PlanStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.large) {
-            StepTitle(title: "onboarding.plan.title", detail: model.planGoal?.effortCue ?? "onboarding.plan.detail")
-            ForEach(model.plan, id: \.day) { routine in
-                PlannedRoutineCard(routine: routine)
+            StepTitle(title: "onboarding.plan.title", detail: detail)
+            if model.canUseRoutines {
+                Toggle(isOn: usesRoutines) {
+                    Text("onboarding.plan.useRoutines", bundle: .module)
+                }
+                .tint(Palette.accentFill)
+                .accessibilityIdentifier("onboarding.plan.useRoutines")
             }
-            Text("onboarding.plan.firstSession", bundle: .module)
-                .font(.footnote)
-                .foregroundStyle(Palette.secondaryText)
+            if let draft = model.autofill {
+                AutofillWeek(model: model, draft: draft)
+            } else {
+                presetPlan
+            }
         }
+        .task { await model.loadRoutines() }
+    }
+
+    private var detail: LocalizedStringKey {
+        if model.autofill != nil { return "onboarding.plan.autofillDetail" }
+        return model.planGoal?.effortCue ?? "onboarding.plan.detail"
+    }
+
+    private var usesRoutines: Binding<Bool> {
+        Binding(
+            get: { model.autofill != nil },
+            set: { isOn in withAnimation(Motion.smooth) { model.useRoutines(isOn) } }
+        )
+    }
+
+    @ViewBuilder private var presetPlan: some View {
+        ForEach(model.plan, id: \.day) { routine in
+            PlannedRoutineCard(routine: routine)
+        }
+        Text("onboarding.plan.firstSession", bundle: .module)
+            .font(.footnote)
+            .foregroundStyle(Palette.secondaryText)
     }
 }
 
@@ -114,6 +142,7 @@ struct PlanActions: View {
         }
         .buttonStyle(.borderedProminent)
         .tint(Palette.accentFill)
+        .disabled(!model.canStart)
         .accessibilityIdentifier("onboarding.plan.start")
         .confirmationDialog(
             Text("onboarding.plan.replace.title", bundle: .module),
