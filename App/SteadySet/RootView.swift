@@ -24,6 +24,7 @@ struct RootView: View {
     // Setup opened again from Settings, while its sheet is up.
     @State private var revisit: OnboardingModel?
     @State private var isShowingPlaces = false
+    @State private var switching: PlaceSwitch?
     @Binding private var appearance: Appearance
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
@@ -49,8 +50,7 @@ struct RootView: View {
 
     var body: some View {
         TabView {
-            DashboardView(model: summary, bodyWeight: bodyWeight) { start($0) }
-                .tab("tab.summary", icon: "circle.circle")
+            summaryTab
             RoutineListView(model: routines, onStart: start)
                 .tab("tab.routines", icon: "dumbbell")
             HistoryView(model: history) { past in
@@ -82,11 +82,11 @@ struct RootView: View {
                     .onChange(of: revisit.isFinished) { Task { await finishRevisit() } }
             }
         }
-        .sheet(isPresented: $isShowingPlaces) {
-            Task { await refresh(after: .placesClosed) }
-        } content: {
-            PlacesView(dependencies: dependencies.places)
-        }
+        .modifier(
+            PlaceSheets(isShowingPlaces: $isShowingPlaces, switching: $switching, dependencies: dependencies.places) {
+                await refresh(after: .placesClosed)
+            }
+        )
         .onChange(of: settings.isErased) { onErase() }
         .onChange(of: settings.isRestored) { _, isRestored in
             if isRestored { Task { await refresh(after: .backupRestored) } }
@@ -105,6 +105,16 @@ struct RootView: View {
             default: break
             }
         }
+    }
+
+    private var summaryTab: some View {
+        DashboardView(
+            model: summary,
+            bodyWeight: bodyWeight,
+            onStart: { start($0) },
+            onSwitchPlace: { switching = PlaceSwitch(routine: $0, day: $1) }
+        )
+        .tab("tab.summary", icon: "circle.circle")
     }
 
     /// Whether the workout or its recap is over the tabs.
@@ -146,6 +156,36 @@ struct RootView: View {
 
     private func start(_ routine: Routine?) {
         Task { await log.start(routine) }
+    }
+}
+
+/// A routine and the date to move to another place.
+private struct PlaceSwitch: Identifiable {
+    let routine: Routine
+    let day: Date
+
+    var id: Date { day }
+}
+
+/// The list of places, and the form that moves one day to another place.
+private struct PlaceSheets: ViewModifier {
+    @Binding var isShowingPlaces: Bool
+    @Binding var switching: PlaceSwitch?
+    let dependencies: PlacesDependencies
+    let onChange: @MainActor () async -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $isShowingPlaces) {
+                Task { await onChange() }
+            } content: {
+                PlacesView(dependencies: dependencies)
+            }
+            .sheet(item: $switching) { change in
+                SwitchPlaceView(change.routine, on: change.day, dependencies: dependencies) { _ in
+                    Task { await onChange() }
+                }
+            }
     }
 }
 

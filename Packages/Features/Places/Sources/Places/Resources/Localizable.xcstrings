@@ -363,6 +363,127 @@
           }
         }
       }
+    },
+    "switchPlace.empty %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doesn't have the equipment for any exercise in this workout. Choose at least one to continue."
+          }
+        }
+      }
+    },
+    "switchPlace.leaveOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave Out"
+          }
+        }
+      }
+    },
+    "switchPlace.review %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doesn't have the equipment for these exercises. The suggestions train the same muscles; change any that don't suit you. This version is saved for next time."
+          }
+        }
+      }
+    },
+    "switchPlace.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        }
+      }
+    },
+    "switchPlace.span" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies To"
+          }
+        }
+      }
+    },
+    "switchPlace.span.always %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %@"
+          }
+        }
+      }
+    },
+    "switchPlace.span.day %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ only"
+          }
+        }
+      }
+    },
+    "switchPlace.span.week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest of this week"
+          }
+        }
+      }
+    },
+    "switchPlace.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Place"
+          }
+        }
+      }
+    },
+    "switchPlace.tooLate.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This day's place can't change once a set is logged."
+          }
+        }
+      }
+    },
+    "switchPlace.tooLate.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout Already Started"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -6,7 +6,9 @@ import SwiftUI
 struct NextRoutineCard: View {
     let next: NextRoutine?
     let daysUntil: Int?
+    let place: GymProfile?
     let onStart: (Routine) -> Void
+    let onSwitchPlace: (Routine) -> Void
 
     var body: some View {
         Card {
@@ -16,6 +18,7 @@ struct NextRoutineCard: View {
                     .foregroundStyle(Palette.secondaryText)
                 if let next {
                     suggestion(next.routine)
+                    if let place { placeButton(place, for: next.routine) }
                 } else {
                     Text("dashboard.next.empty", bundle: .module)
                         .foregroundStyle(Palette.primaryText)
@@ -32,6 +35,24 @@ struct NextRoutineCard: View {
         case (_, let day?): Text(day, format: .dateTime.weekday(.wide))
         case (_, nil): Text("dashboard.next.title", bundle: .module)
         }
+    }
+
+    private func placeButton(_ place: GymProfile, for routine: Routine) -> some View {
+        Button {
+            onSwitchPlace(routine)
+        } label: {
+            Label {
+                Text(verbatim: place.name)
+            } icon: {
+                Image(systemName: "mappin.and.ellipse")
+            }
+            .font(.subheadline)
+            .frame(minHeight: Size.minimumTapTarget)
+            .contentShape(.rect)
+        }
+        .tint(Palette.accent)
+        .accessibilityHint(Text("dashboard.next.place.hint", bundle: .module))
+        .accessibilityIdentifier("dashboard.next.place")
     }
 
     private func suggestion(_ routine: Routine) -> some View {

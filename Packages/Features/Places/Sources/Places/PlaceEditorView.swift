@@ -10,9 +10,12 @@ struct PlaceEditorView: View {
     @State private var isConfirmingDelete = false
     @Environment(\.dismiss) private var dismiss
     private let original: PlaceDraft
+    private let onSaved: (GymProfile) -> Void
 
-    init(model: PlacesModel, draft: PlaceDraft) {
+    /// A form for `draft`; `onSaved` gets the stored place.
+    init(model: PlacesModel, draft: PlaceDraft, onSaved: @escaping (GymProfile) -> Void = { _ in }) {
         self.model = model
+        self.onSaved = onSaved
         original = draft
         _draft = State(initialValue: draft)
     }
@@ -93,7 +96,11 @@ struct PlaceEditorView: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button {
-                finish { await model.save(draft) }
+                finish {
+                    guard await model.save(draft) else { return false }
+                    if let place { onSaved(place) }
+                    return true
+                }
             } label: {
                 Text("common.save", bundle: .module)
             }

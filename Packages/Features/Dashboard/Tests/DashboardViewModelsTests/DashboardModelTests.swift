@@ -35,6 +35,21 @@ struct DashboardModelTests {
         #expect(model.week.map(\.status) == [.trained, .rest, .due, .rest, .planned, .rest, .rest])
     }
 
+    @Test("The next routine shows its place once there is a choice of places")
+    func nextPlace() async throws {
+        let fixture = try DashboardFixture()
+        _ = try await fixture.saveRoutine("Push", on: [.wednesday])
+        let model = DashboardModel(dependencies: fixture.dependencies)
+        await model.load()
+        #expect(model.nextPlace == nil)
+
+        try await fixture.switchTodayToHotel()
+        await model.load()
+
+        #expect(model.nextPlace?.place.name == "Hotel")
+        #expect(model.nextPlace?.day == fixture.calendar.startOfDay(for: DashboardFixture.now))
+    }
+
     @Test("A missed day is offered until dismissed, and stays dismissed on reload")
     func missedOffer() async throws {
         let fixture = try DashboardFixture()
