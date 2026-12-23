@@ -9,6 +9,8 @@ import Observation
 public final class DashboardModel {
     /// The routine to do next and the day it's due; `nil` until the person has a routine.
     public private(set) var next: NextRoutine?
+    /// Where and on what date the next routine is trained; `nil` until there is a choice of places.
+    public private(set) var nextPlace: (place: GymProfile, day: Date)?
     /// Days in a row of done workout days and rest days.
     public private(set) var streak = 0
     /// Each day of this week and what it came to, in the order the person's week starts.
@@ -64,10 +66,19 @@ public final class DashboardModel {
             calendar: calendar
         )
         next = summary.next
+        nextPlace = Self.place(of: summary.next?.day ?? now, in: plan, calendar: calendar)
         streak = summary.streak
         week = summary.week
         weekProgress = summary.weekProgress
         missed = summary.missed?.day == dependencies.dismissedMissedDay.read() ? nil : summary.missed
+    }
+
+    private static func place(
+        of day: Date,
+        in plan: WeekPlan,
+        calendar: Calendar
+    ) -> (place: GymProfile, day: Date)? {
+        plan.place(on: day, calendar: calendar).map { ($0, day) }
     }
 
     private func setsPerMuscle(in workouts: [Workout], weekOf now: Date) async throws -> [MuscleSets] {
