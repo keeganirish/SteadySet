@@ -11,14 +11,11 @@ struct ProfileMappingTests {
         try #require(HybridTimestamp(encoded: StoreFixture.revision))
     }
 
-    @Test(
-        "Body weight and circumferences survive a round trip",
-        arguments: [BodyMeasurement.bodyWeight(Weight.maximum), .circumference(.waist, millimetres: 812)]
-    )
-    func bodyMetricRoundTrips(measurement: BodyMeasurement) throws {
+    @Test("A body weight survives a round trip")
+    func bodyMetricRoundTrips() throws {
         let metric = BodyMetric(
             id: StoreFixture.id(20),
-            measurement: measurement,
+            weight: .maximum,
             measuredAt: measuredAt,
             revision: try revision()
         )

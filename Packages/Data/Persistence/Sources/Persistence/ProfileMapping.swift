@@ -2,35 +2,22 @@ import Domain
 import Foundation
 
 extension BodyMetricEntity {
-    static let bodyWeightKind = "bodyWeight"
-
     convenience init(_ metric: BodyMetric) {
-        self.init(id: metric.id, kind: "", value: 0, measuredAt: metric.measuredAt, revision: "")
+        self.init(id: metric.id, grams: 0, measuredAt: metric.measuredAt, revision: "")
         update(from: metric)
     }
 
     func update(from metric: BodyMetric) {
-        switch metric.measurement {
-        case .bodyWeight(let weight):
-            kind = Self.bodyWeightKind
-            value = weight.grams
-        case .circumference(let site, let millimetres):
-            kind = site.rawValue
-            value = millimetres
-        }
+        grams = metric.weight.grams
         measuredAt = metric.measuredAt
         deletedAt = metric.deletedAt
         revision = metric.revision.encoded
     }
 
     func domainValue() throws(PersistenceError) -> BodyMetric {
-        let measurement: BodyMeasurement =
-            kind == Self.bodyWeightKind
-            ? .bodyWeight(try Column.weight(value, record: id))
-            : .circumference(try Column.decode(kind, as: BodySite.self, record: id), millimetres: value)
-        return BodyMetric(
+        BodyMetric(
             id: id,
-            measurement: measurement,
+            weight: try Column.weight(grams, record: id),
             measuredAt: measuredAt,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)

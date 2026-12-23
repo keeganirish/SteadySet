@@ -136,7 +136,7 @@ extension BodyWeightRecord {
     func domainValue() throws(DataImportError) -> BodyMetric {
         let metric = BodyMetric(
             id: id,
-            measurement: .bodyWeight(try Read.weight(grams)),
+            weight: try Read.weight(grams),
             measuredAt: measuredAt,
             revision: try Read.revision(revision)
         )

@@ -84,7 +84,7 @@ struct BackupImporterTests {
         let source = InMemoryStores()
         let weight = BodyMetric(
             id: ids.make(),
-            measurement: .bodyWeight(try #require(Weight(grams: 81_250))),
+            weight: try #require(Weight(grams: 81_250)),
             measuredAt: Self.now,
             revision: try #require(HybridTimestamp(encoded: Self.older))
         )

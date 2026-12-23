@@ -31,7 +31,7 @@ struct BodyWeightModelTests {
         await log.add(179.5)
 
         let logged = try [180, 179.5].map { try #require(Weight($0, .pounds)) }
-        #expect(Set(log.entries.map(\.metric.measurement)) == Set(logged.map(BodyMeasurement.bodyWeight)))
+        #expect(Set(log.entries.map(\.metric.weight)) == Set(logged))
         #expect(Set(log.entries.map(\.value)) == Set(logged.map { $0.value(in: .pounds) }))
         #expect(log.entries.allSatisfy { $0.date == DashboardFixture.now })
         let first = try #require(log.entries.first)

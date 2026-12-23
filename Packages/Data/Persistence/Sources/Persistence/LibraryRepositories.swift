@@ -111,9 +111,8 @@ public actor RoutineRepository: ModelActor, RoutineStore {
 public actor BodyMetricRepository: BodyMetricStore {
     /// Live body weight entries, newest first.
     public func bodyWeights() throws(PersistenceError) -> [BodyMetric] {
-        let bodyWeight = BodyMetricEntity.bodyWeightKind
         let descriptor = FetchDescriptor<BodyMetricEntity>(
-            predicate: #Predicate { $0.deletedAt == nil && $0.kind == bodyWeight },
+            predicate: #Predicate { $0.deletedAt == nil },
             sortBy: [SortDescriptor(\.measuredAt, order: .reverse)]
         )
         return try modelContext.fetchMapped(descriptor).map { metric throws(PersistenceError) in

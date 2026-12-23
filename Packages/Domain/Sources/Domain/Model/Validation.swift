@@ -23,7 +23,6 @@ public struct ValidationError: Error, Equatable, Sendable {
         case position
         case endedAt
         case utcOffset
-        case circumference
         case increment
         case increaseAfter
         case deloadAfter
@@ -49,7 +48,6 @@ enum Limits {
     static let targetSets = 1...20
     static let targetReps = 1...100
     static let rpe = 1.0...10.0
-    static let circumferenceMillimetres = 1...3_000
     // UTC-12 to UTC+14, the offsets in use.
     static let utcOffsetSeconds = westernmostOffset...50_400
     private static let westernmostOffset = -43_200

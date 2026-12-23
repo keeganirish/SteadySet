@@ -34,7 +34,7 @@ public struct BackupExporter: DataExporter {
             exercises: try await stores.exercises.exercises().map(ExerciseRecord.init),
             routines: try await allRoutines().map(RoutineRecord.init),
             workouts: workoutRecords,
-            bodyWeights: try await stores.bodyWeights.bodyWeights().compactMap(BodyWeightRecord.init),
+            bodyWeights: try await stores.bodyWeights.bodyWeights().map(BodyWeightRecord.init),
             pastSchedules: try await stores.routines.pastSchedules().map(PastScheduleRecord.init)
         )
         return try BackupRecords.encoder.encode(records)

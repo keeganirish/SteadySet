@@ -107,11 +107,9 @@ extension SetRecord {
 }
 
 extension BodyWeightRecord {
-    /// `nil` for a measurement other than body weight.
-    init?(_ metric: BodyMetric) {
-        guard case .bodyWeight(let weight) = metric.measurement else { return nil }
+    init(_ metric: BodyMetric) {
         id = metric.id
-        grams = weight.grams
+        grams = metric.weight.grams
         measuredAt = metric.measuredAt
         revision = metric.revision.encoded
     }
