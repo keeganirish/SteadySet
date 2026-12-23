@@ -117,7 +117,6 @@ private struct ShareLinkBar: View {
             case nil: Text("share.error.empty", bundle: .module)
             }
         }
-        .foregroundStyle(Palette.primaryText)
         .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
         .padding(Spacing.large)
         .background(.bar)
