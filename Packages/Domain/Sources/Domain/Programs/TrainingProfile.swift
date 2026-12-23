@@ -62,7 +62,7 @@ public struct TrainingProfile: Hashable, Sendable {
 
 extension TrainingProfile {
     /// Everything the person said they have.
-    var equipment: Set<Equipment> {
+    public var equipment: Set<Equipment> {
         hasPullUpBar ? tier.equipment.union([.pullUpBar]) : tier.equipment
     }
 }
