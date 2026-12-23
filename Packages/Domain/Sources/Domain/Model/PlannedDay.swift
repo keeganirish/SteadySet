@@ -27,3 +27,28 @@ extension PlannedDay {
         Weekday.allCases.map { Self(weekday: $0, routineID: routines[$0], revision: revision) }
     }
 }
+
+extension PlannedDay: Validatable {
+    /// Every value is possible; an unknown routine reads as rest.
+    public func validate() {}
+}
+
+/// One date trained at another place than usual, such as a hotel gym on a trip.
+public struct SwitchedDay: Identifiable, Hashable, Sendable, Revisioned {
+    /// The date it applies to; there is at most one record for each.
+    public let day: CalendarDay
+    /// The ``GymProfile`` trained at that day; `nil` once switched back.
+    public var gymProfileID: UUID?
+    /// When this version was written; see ``Revisioned``.
+    public var revision: HybridTimestamp
+
+    /// The date, which identifies the record.
+    public var id: CalendarDay { day }
+
+    /// Moves `day` to `gymProfileID`.
+    public init(day: CalendarDay, gymProfileID: UUID?, revision: HybridTimestamp) {
+        self.day = day
+        self.gymProfileID = gymProfileID
+        self.revision = revision
+    }
+}

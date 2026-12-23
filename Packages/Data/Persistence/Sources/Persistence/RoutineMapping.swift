@@ -41,7 +41,9 @@ extension RoutineEntity {
         name = routine.name
         exercises = try StoredRoutineExercise.encode(routine.exercises)
         weekdays = WeekdayMask.encode(routine.weekdays)
+        category = routine.category?.rawValue
         gymProfileID = routine.gymProfileID
+        versionOf = routine.versionOf
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
     }
@@ -52,7 +54,9 @@ extension RoutineEntity {
             name: name,
             exercises: try StoredRoutineExercise.decode(exercises, routine: id),
             weekdays: WeekdayMask.decode(weekdays),
+            category: try Column.decodeIfPresent(category, as: RoutineCategory.self, record: id),
             gymProfileID: gymProfileID,
+            versionOf: versionOf,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)
         )

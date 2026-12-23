@@ -2,6 +2,8 @@ import SwiftData
 
 typealias ExerciseEntity = SchemaV1.ExerciseEntity
 typealias RoutineEntity = SchemaV1.RoutineEntity
+typealias PlannedDayEntity = SchemaV1.PlannedDayEntity
+typealias SwitchedDayEntity = SchemaV1.SwitchedDayEntity
 typealias PastScheduleEntity = SchemaV1.PastScheduleEntity
 typealias WorkoutEntity = SchemaV1.WorkoutEntity
 typealias WorkoutSetEntity = SchemaV1.WorkoutSetEntity

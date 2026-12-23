@@ -13,6 +13,8 @@ enum SchemaV1: VersionedSchema {
         [
             ExerciseEntity.self,
             RoutineEntity.self,
+            PlannedDayEntity.self,
+            SwitchedDayEntity.self,
             PastScheduleEntity.self,
             WorkoutEntity.self,
             WorkoutSetEntity.self,
@@ -50,7 +52,9 @@ enum SchemaV1: VersionedSchema {
         var exercises: Data
         /// One bit per weekday, bit 0 for Sunday, so a schedule is a single column on the server too.
         var weekdays: Int = 0
+        var category: String?
         var gymProfileID: UUID?
+        var versionOf: UUID?
         var deletedAt: Date?
         var revision: String
 
@@ -58,6 +62,32 @@ enum SchemaV1: VersionedSchema {
             self.id = id
             self.name = name
             self.exercises = exercises
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class PlannedDayEntity {
+        /// Numbered as `Weekday` numbers them, 1 for Sunday.
+        @Attribute(.unique) var weekday: Int
+        var routineID: UUID?
+        var revision: String
+
+        init(weekday: Int, revision: String) {
+            self.weekday = weekday
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class SwitchedDayEntity {
+        /// `CalendarDay` text, such as "2026-12-23".
+        @Attribute(.unique) var day: String
+        var gymProfileID: UUID?
+        var revision: String
+
+        init(day: String, revision: String) {
+            self.day = day
             self.revision = revision
         }
     }
