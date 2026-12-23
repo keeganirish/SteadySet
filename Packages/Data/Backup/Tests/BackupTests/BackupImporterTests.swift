@@ -41,6 +41,7 @@ struct BackupImporterTests {
         PastSchedule(
             weekdays: [.monday, .friday],
             endedAt: Self.now,
+            utcOffsetSeconds: Self.tokyoOffset,
             revision: revision
         )
     }

@@ -91,7 +91,7 @@ struct DailyStreakTests {
     private func past(_ weekdays: Set<Weekday>, endedDaysAgo days: Int) throws -> PastSchedule {
         var clock = HybridLogicalClock(node: Fixture.id(1))
         let ended = try #require(calendar.date(byAdding: .day, value: -days, to: now))
-        return PastSchedule(weekdays: weekdays, endedAt: ended, revision: clock.tick(now: ended))
+        return PastSchedule(weekdays: weekdays, endedAt: ended, utcOffsetSeconds: 0, revision: clock.tick(now: ended))
     }
 
     @Test("Adding workout days keeps the streak earned under the old ones")

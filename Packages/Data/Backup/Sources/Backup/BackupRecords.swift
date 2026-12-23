@@ -88,6 +88,7 @@ struct RoutineRecord: Codable, Equatable {
 struct PastScheduleRecord: Codable, Equatable {
     var weekdays: [Int]
     var endedAt: Date
+    var utcOffsetSeconds: Int
     var revision: String
 }
 

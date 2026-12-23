@@ -40,11 +40,12 @@ struct ZoneChangeTests {
     private func streak(
         _ workouts: [Workout],
         on weekdays: Set<Weekday>,
+        pastSchedules: [PastSchedule] = [],
         calendar: Calendar
     ) throws -> DailyStreak {
         DailyStreak(
             routines: [try routine(on: weekdays)],
-            pastSchedules: [],
+            pastSchedules: pastSchedules,
             workouts: workouts,
             active: nil,
             calendar: calendar
@@ -88,6 +89,23 @@ struct ZoneChangeTests {
 
         #expect(kept.status(of: monday, now: monday) == .trained)
         #expect(moved.status(of: monday, now: monday) == .due)
+    }
+
+    @Test("A changed plan starts on the day it was changed, wherever the phone is now")
+    func planChangeAfterFlight() throws {
+        let changed = try losAngeles.at(2026, 12, 16, hour: Self.evening)
+        let before = PastSchedule(
+            weekdays: [.monday, .wednesday],
+            endedAt: changed,
+            utcOffsetSeconds: losAngeles.timeZone.secondsFromGMT(for: changed),
+            revision: try Fixture.timestamp()
+        )
+        let streak = try streak(try evenings([14]), on: [.monday], pastSchedules: [before], calendar: tokyo)
+
+        // Wednesday belongs to the new plan, which rests that day.
+        let thursday = try tokyo.at(2026, 12, 17)
+        #expect(streak.status(of: try tokyo.at(2026, 12, 16), now: thursday) == .rest)
+        #expect(streak.count(now: thursday) == 4)
     }
 
     @Test("A workout done before the flight isn't offered as missed after it")

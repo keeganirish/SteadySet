@@ -41,7 +41,7 @@ struct AppDependencies {
         let (workouts, exercises, routines) = (
             WorkoutRepository(modelContainer: container),
             ExerciseRepository(modelContainer: container),
-            RoutineRepository(modelContainer: container, now: now)
+            RoutineRepository(modelContainer: container, now: now, timeZone: .autoupdatingCurrent)
         )
         let preferences = ProfilePreferences(profiles: ProfileRepository(modelContainer: container))
         let revisions = StoredRevisions(defaults: defaults).clock()
@@ -183,7 +183,11 @@ extension SettingsDependencies {
         let backupStores = BackupStores(
             profiles: preferences.profiles,
             exercises: ExerciseRepository(modelContainer: container),
-            routines: RoutineRepository(modelContainer: container, now: AppDependencies.now),
+            routines: RoutineRepository(
+                modelContainer: container,
+                now: AppDependencies.now,
+                timeZone: .autoupdatingCurrent
+            ),
             logged: (WorkoutRepository(modelContainer: container), BodyMetricRepository(modelContainer: container))
         )
         return Self(

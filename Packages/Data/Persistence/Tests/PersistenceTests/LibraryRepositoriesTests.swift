@@ -11,7 +11,10 @@ final class LibraryRepositoriesTests {
     // reaches the store through it.
     private let container: ModelContainer
     private var exercises: ExerciseRepository { ExerciseRepository(modelContainer: container) }
-    private var routines: RoutineRepository { RoutineRepository(modelContainer: container, now: { [start] in start }) }
+    private let tokyo = TimeZone(secondsFromGMT: 32_400) ?? .gmt
+    private var routines: RoutineRepository {
+        RoutineRepository(modelContainer: container, now: { [start] in start }, timeZone: tokyo)
+    }
     private var profiles: any ProfileStore { ProfileRepository(modelContainer: container) }
     private var clock = HybridLogicalClock(node: StoreFixture.id(99))
 
@@ -120,7 +123,12 @@ final class LibraryRepositoriesTests {
         push.revision = clock.tick(now: start.addingTimeInterval(31_536_000))
         try await routines.save(push)
 
-        let kept = PastSchedule(weekdays: [.tuesday], endedAt: start, revision: push.revision)
+        let kept = PastSchedule(
+            weekdays: [.tuesday],
+            endedAt: start,
+            utcOffsetSeconds: tokyo.secondsFromGMT(),
+            revision: push.revision
+        )
         #expect(try await routines.pastSchedules() == [kept])
         try await routines.save(kept)
         #expect(try await routines.pastSchedules() == [kept])

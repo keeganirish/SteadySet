@@ -69,11 +69,13 @@ enum SchemaV1: VersionedSchema {
         /// Same bit layout as `RoutineEntity.weekdays`.
         var weekdays: Int
         var endedAt: Date
+        var utcOffsetSeconds: Int
 
-        init(revision: String, weekdays: Int, endedAt: Date) {
+        init(revision: String, weekdays: Int, endedAt: Date, utcOffsetSeconds: Int) {
             self.revision = revision
             self.weekdays = weekdays
             self.endedAt = endedAt
+            self.utcOffsetSeconds = utcOffsetSeconds
         }
     }
 
