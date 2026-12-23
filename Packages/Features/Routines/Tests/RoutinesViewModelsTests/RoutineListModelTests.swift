@@ -172,4 +172,24 @@ struct RoutineListModelTests {
         #expect(list.failure == .saveFailed)
         #expect(list.undoable == nil)
     }
+
+    @Test("Undoing a filled week restores every day and deletes the routines it added")
+    func undoAutofill() async throws {
+        let push = try await savedRoutine("Push")
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await list.plan(push.id, on: .monday)
+        let before = await fixture.stores.plannedDays()
+        let added = try await savedRoutine("Suggested")
+        await list.plan(added.id, on: .monday)
+        await list.plan(added.id, on: .friday)
+
+        list.offerUndo(of: ReplacedWeek(days: before, added: [added]))
+        await list.undo()
+
+        #expect(list.week[.monday]?.id == push.id)
+        #expect(list.week.workoutDays == [.monday])
+        #expect(list.week.routines.map(\.id) == [push.id])
+        #expect(list.undoable == nil)
+    }
 }

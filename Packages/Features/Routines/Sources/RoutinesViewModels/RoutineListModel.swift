@@ -10,6 +10,7 @@ public final class RoutineListModel {
     public enum UndoableChange: Hashable, Sendable {
         case deleted(Routine)
         case planned(Weekday, previous: UUID?)
+        case autofilled(ReplacedWeek)
     }
 
     /// My Week and every live routine by name.
@@ -79,6 +80,11 @@ public final class RoutineListModel {
         await load()
     }
 
+    /// Offers to undo a week filled on another screen.
+    public func offerUndo(of replaced: ReplacedWeek) {
+        undoable = .autofilled(replaced)
+    }
+
     /// Reverses the last change.
     public func undo() async {
         switch undoable {
@@ -88,6 +94,8 @@ public final class RoutineListModel {
             await load()
         case .planned(let weekday, let previous):
             guard await store(previous, on: weekday) else { return }
+        case .autofilled(let replaced):
+            guard await restore(replaced) else { return }
         case nil:
             return
         }
@@ -97,6 +105,25 @@ public final class RoutineListModel {
     /// Stops offering undo, as when the person moves on.
     public func dismissUndo() {
         undoable = nil
+    }
+
+    private func restore(_ replaced: ReplacedWeek) async -> Bool {
+        let revision = await dependencies.revisions.next()
+        let deleted = replaced.added.map { routine in
+            var routine = routine
+            routine.deletedAt = dependencies.now()
+            routine.revision = revision
+            return routine
+        }
+        do {
+            let days = PlannedDay.week(replaced.routineIDs, revision: revision)
+            try await dependencies.routines.save(deleted, days: days)
+        } catch {
+            failure = .saveFailed
+            return false
+        }
+        await load()
+        return true
     }
 
     private func store(_ routineID: UUID?, on weekday: Weekday) async -> Bool {
