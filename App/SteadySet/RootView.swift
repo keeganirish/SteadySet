@@ -62,7 +62,7 @@ struct RootView: View {
         }
         .task {
             await log.restore()
-            await dependencies.widgets.publish()
+            await refresh(after: .launched)
         }
         .sheet(isPresented: Binding(get: { revisit != nil }, set: { if !$0 { revisit = nil } })) {
             if let revisit {
@@ -72,22 +72,22 @@ struct RootView: View {
         }
         .onChange(of: settings.isErased) { onErase() }
         .onChange(of: settings.isRestored) { _, isRestored in
-            if isRestored { Task { await reloadAll(after: "restoring a backup") } }
+            if isRestored { Task { await refresh(after: .backupRestored) } }
         }
         .onChange(of: log.isActive) {
-            // Starting, finishing or discarding a workout changes the streak and what's due next.
-            Task {
-                await summary.load()
-                await dependencies.widgets.publish()
-            }
+            Task { await refresh(after: .workoutStartedOrEnded) }
         }
         .onChange(of: isCovered) { _, isCovered in
-            // The tab underneath doesn't reappear when the cover closes, so it would keep old
-            // targets, and an end time corrected in the recap can move the workout to another day.
-            if !isCovered { Task { await reloadAfterWorkout() } }
+            if !isCovered { Task { await refresh(after: .workoutScreenClosed) } }
         }
         .failureAlert(launchFailure)
-        .onChange(of: scenePhase) { _, phase in refresh(for: phase) }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active: Task { await refresh(after: .cameForward) }
+            case .background: Task { await refresh(after: .leftApp) }
+            default: break
+            }
+        }
     }
 
     /// Whether the workout or its recap is over the tabs.
@@ -98,25 +98,22 @@ struct RootView: View {
         Binding(get: { isCovered ? nil : log.failure }, set: { log.failure = $0 })
     }
 
-    private func refresh(for phase: ScenePhase) {
-        switch phase {
-        // The day may have changed since the summary was worked out.
-        case .active: Task { await summary.load() }
-        // Routine edits reach the widgets when the person leaves the app.
-        case .background: Task { await dependencies.widgets.publish() }
-        default: break
+    private func refresh(after change: AppChange) async {
+        for part in change.outdatedParts {
+            await reload(part, after: change)
         }
     }
 
-    private func reloadAfterWorkout() async {
-        await reloadLists()
-        await summary.load()
-        await dependencies.widgets.publish()
-    }
-
-    private func reloadLists() async {
-        await routines.load()
-        await history.load()
+    private func reload(_ part: AppChange.Part, after change: AppChange) async {
+        switch part {
+        case .settings: await settings.load()
+        case .summary: await summary.load()
+        case .bodyWeight: await bodyWeight.load()
+        case .routines: await routines.load()
+        case .history: await history.load()
+        case .widgets: await dependencies.widgets.publish()
+        case .preferences: await dependencies.refreshPreferences(after: change.rawValue)
+        }
     }
 
     private func revisitSetup(at step: OnboardingModel.Step) {
@@ -127,17 +124,7 @@ struct RootView: View {
 
     private func finishRevisit() async {
         revisit = nil
-        // A new plan adds routines and may change the unit, so every screen reads again.
-        await reloadAll(after: "revisiting setup")
-    }
-
-    private func reloadAll(after moment: String) async {
-        await settings.load()
-        await summary.load()
-        await bodyWeight.load()
-        await reloadLists()
-        await dependencies.widgets.publish()
-        await dependencies.refreshPreferences(after: moment)
+        await refresh(after: .setupRevisited)
     }
 
     private func start(_ routine: Routine?) {

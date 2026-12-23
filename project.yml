@@ -66,6 +66,21 @@ targets:
     dependencies:
       - package: DesignSystem
       - package: Snapshot
+  # Compiles the app files it tests, so it runs without launching the app and its real store.
+  SteadySetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: App/SteadySetTests
+      - path: App/SteadySet/AppChange.swift
+      - path: App/SteadySet/Composition/WidgetSnapshots.swift
+    configFiles:
+      Debug: App/Config/SteadySetTests.xcconfig
+      Release: App/Config/SteadySetTests.xcconfig
+    dependencies:
+      - package: Domain
+        products: [Domain, DomainTestDoubles]
+      - package: Snapshot
   SteadySetUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -87,6 +102,7 @@ schemes:
       # The package unit tests run here too, on the iOS Simulator, so the coverage gate on this
       # result reflects them rather than only what the UI tests happen to touch.
       targets:
+        - SteadySetTests
         - SteadySetUITests
         - package: Domain/DomainTests
         - package: DesignSystem/DesignSystemTests
