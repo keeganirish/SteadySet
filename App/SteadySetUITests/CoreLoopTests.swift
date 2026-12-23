@@ -218,13 +218,6 @@ final class CoreLoopTests: XCTestCase {
         app.buttons["routineEditor.save"].tap()
     }
 
-    /// The workout screen slides away after saving; a tab tapped during that animation is lost.
-    @MainActor
-    private func waitUntilGone(_ element: XCUIElement) {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
-    }
-
     /// The first rest asks for notification permission; the alert belongs to SpringBoard.
     @MainActor
     private func allowNotificationsIfAsked() {

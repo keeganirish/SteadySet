@@ -36,7 +36,13 @@ extension XCTestCase {
         XCTAssertTrue(skip.waitForExistence(timeout: timeout))
         skip.tap()
         // Tab bar queries can match the app's screen twice while setup is fading out.
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: skip)
+        waitUntilGone(skip)
+    }
+
+    /// Waits for a screen to slide away; a tap during that animation is lost.
+    @MainActor
+    func waitUntilGone(_ element: XCUIElement) {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
     }
 
