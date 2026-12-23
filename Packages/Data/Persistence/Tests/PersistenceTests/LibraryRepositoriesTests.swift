@@ -98,6 +98,25 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.routines().map(\.name) == ["Push A"])
     }
 
+    private func planned(_ weekday: Weekday, _ routine: Routine?, at date: Date? = nil) -> PlannedDay {
+        PlannedDay(weekday: weekday, routineID: routine?.id, revision: clock.tick(now: date ?? start))
+    }
+
+    @Test("An older change to a day never overwrites a newer one, and an invalid routine saves no day")
+    func daysResolveAndRollBack() async throws {
+        let push = routine(1, name: "Push")
+        let older = planned(.monday, nil)
+        let newer = planned(.monday, push)
+        try await routines.save([push], days: [newer])
+        try await routines.save([], days: [older])
+        #expect(try await routines.plannedDays() == [newer])
+
+        await #expect(throws: PersistenceError.invalid(ValidationError(field: .name))) {
+            try await self.routines.save([self.routine(20, name: " ")], days: [self.planned(.tuesday, push)])
+        }
+        #expect(try await routines.plannedDays() == [newer])
+    }
+
     @Test("Changing workout days keeps the schedule they replace, once there are workouts to judge")
     func keepsReplacedSchedule() async throws {
         var push = routine(1, name: "Push")

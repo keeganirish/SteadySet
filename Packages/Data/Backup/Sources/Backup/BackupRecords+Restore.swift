@@ -54,11 +54,20 @@ extension RoutineRecord {
             name: name,
             exercises: try exercises.map { item throws(DataImportError) in try item.domainValue() },
             weekdays: try Read.weekdays(weekdays),
+            category: try category.map { name throws(DataImportError) in try Read.value(name) },
             gymProfileID: gymProfileID,
+            versionOf: versionOf,
             deletedAt: deletedAt,
             revision: try Read.revision(revision)
         )
         return try Read.valid(routine)
+    }
+}
+
+extension PlannedDayRecord {
+    func domainValue() throws(DataImportError) -> PlannedDay {
+        guard let weekday = Weekday(rawValue: weekday) else { throw .unreadable }
+        return PlannedDay(weekday: weekday, routineID: routineID, revision: try Read.revision(revision))
     }
 }
 
