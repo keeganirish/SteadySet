@@ -145,7 +145,8 @@ public struct RoutineListView: View {
             days: model.week.weekdays(of: routine.id),
             lastDone: model.lastDone[routine.id],
             exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
-            onEdit: { editor = model.makeEditor(for: routine) },
+            variants: model.week.variants(of: routine),
+            onEdit: { editor = model.makeEditor(for: $0 ?? routine) },
             onStart: { onStart(model.versionForToday(of: routine, calendar: calendar)) }
         )
         .swipeActions {
@@ -197,7 +198,9 @@ private struct RoutineRow: View {
     let days: Set<Weekday>
     let lastDone: Date?
     let exerciseNames: [String]
-    let onEdit: () -> Void
+    let variants: [(place: GymProfile, routine: Routine)]
+    /// Opens the editor for the version picked, or for the routine when it has none.
+    let onEdit: (Routine?) -> Void
     let onStart: () -> Void
 
     private static let summaryLineLimit = 2
@@ -217,28 +220,65 @@ private struct RoutineRow: View {
             .formatted(.list(type: .and, width: .narrow))
     }
 
-    private var editButton: some View {
-        Button(action: onEdit) {
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
-                Text(verbatim: name)
-                    .font(.headline)
-                    .foregroundStyle(Palette.primaryText)
-                if !days.isEmpty {
-                    Text(verbatim: dayNames)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Palette.accent)
-                }
-                Text(verbatim: exerciseNames.formatted(.list(type: .and)))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .lineLimit(Self.summaryLineLimit)
-                lastDoneLine
+    /// Opens the routine, or offers the places when each has a version of its own.
+    @ViewBuilder private var editButton: some View {
+        if variants.isEmpty {
+            Button {
+                onEdit(nil)
+            } label: {
+                summary
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("routines.edit.hint", bundle: .module))
+        } else {
+            Menu {
+                ForEach(variants, id: \.place.id) { variant in
+                    Button {
+                        onEdit(variant.routine)
+                    } label: {
+                        Text("routines.edit.variant \(variant.place.name)", bundle: .module)
+                    }
+                }
+            } label: {
+                summary
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("routines.edit.variants.hint", bundle: .module))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("routines.edit.hint", bundle: .module))
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            Text(verbatim: name)
+                .font(.headline)
+                .foregroundStyle(Palette.primaryText)
+            if !days.isEmpty {
+                Text(verbatim: dayNames)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Palette.accent)
+            }
+            Text(verbatim: exerciseNames.formatted(.list(type: .and)))
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(Self.summaryLineLimit)
+            placesLine
+            lastDoneLine
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+    }
+
+    @ViewBuilder private var placesLine: some View {
+        if !variants.isEmpty {
+            Label {
+                Text(verbatim: variants.map(\.place.name).formatted(.list(type: .and, width: .narrow)))
+            } icon: {
+                Image(systemName: "mappin.and.ellipse")
+            }
+            .font(.footnote)
+            .foregroundStyle(Palette.secondaryText)
+        }
     }
 
     @ViewBuilder private var lastDoneLine: some View {

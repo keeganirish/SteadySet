@@ -90,6 +90,14 @@ public struct WeekPlan: Sendable {
         places.compactMap { versions[routineID]?[$0.id] }
     }
 
+    /// The routine and its versions, each with its place, the default first; empty when it has none.
+    public func variants(of routine: Routine) -> [(place: GymProfile, routine: Routine)] {
+        guard versions[routine.id]?.isEmpty == false else { return [] }
+        return places.compactMap { place in
+            place.isDefault ? (place, routine) : versions[routine.id]?[place.id].map { (place, $0) }
+        }
+    }
+
     /// `routine` as it is trained at `placeID`: its version for that place, else itself.
     public func version(of routine: Routine, at placeID: UUID?) -> Routine {
         placeID.flatMap { versions[routine.id]?[$0] } ?? routine

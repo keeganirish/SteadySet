@@ -21,10 +21,13 @@ public final class RoutineEditorModel: Identifiable {
     private static let defaultRepRange = 8...12
 
     private let original: Routine?
+    /// The routine's versions for other places, which share its name.
+    private let versions: [Routine]
     private let dependencies: RoutinesDependencies
 
-    init(editing routine: Routine?, dependencies: RoutinesDependencies) {
+    init(editing routine: Routine?, versions: [Routine] = [], dependencies: RoutinesDependencies) {
         original = routine
+        self.versions = versions
         name = routine?.name ?? ""
         category = routine?.category
         entries = routine?.exercises ?? []
@@ -33,6 +36,10 @@ public final class RoutineEditorModel: Identifiable {
 
     /// Whether this creates a routine rather than changing one.
     public var isNew: Bool { original == nil }
+
+    /// Whether this is a version for another place, which takes its name and category from the
+    /// routine it belongs to.
+    public var isVersion: Bool { original?.versionOf != nil }
 
     /// Whether anything differs from the stored routine, so a stray swipe can't throw it away.
     public var hasChanges: Bool {
@@ -133,11 +140,21 @@ public final class RoutineEditorModel: Identifiable {
         routine.exercises = entries
         routine.revision = revision
         do {
-            try await dependencies.routines.save(routine)
+            try await dependencies.routines.save([routine] + renamedVersions(revision: revision), days: [])
             return true
         } catch {
             failure = .saveFailed
             return false
+        }
+    }
+
+    private func renamedVersions(revision: HybridTimestamp) -> [Routine] {
+        guard trimmedName != original?.name else { return [] }
+        return versions.map { version in
+            var version = version
+            version.name = trimmedName
+            version.revision = revision
+            return version
         }
     }
 }

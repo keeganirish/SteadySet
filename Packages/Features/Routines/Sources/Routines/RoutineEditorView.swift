@@ -12,14 +12,9 @@ struct RoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField(text: $model.name, prompt: Text("routineEditor.name.prompt", bundle: .module)) {
-                        Text("routineEditor.name", bundle: .module)
-                    }
-                    .accessibilityIdentifier("routineEditor.name")
-                }
+                if !model.isVersion { name }
                 exercises
-                categoryPicker
+                if !model.isVersion { categoryPicker }
             }
             .tint(Palette.accent)
             .navigationTitle(title)
@@ -34,7 +29,18 @@ struct RoutineEditorView: View {
     }
 
     private var title: Text {
-        model.isNew ? Text("routineEditor.newTitle", bundle: .module) : Text("routineEditor.editTitle", bundle: .module)
+        if model.isVersion { return Text(verbatim: model.name) }
+        return model.isNew
+            ? Text("routineEditor.newTitle", bundle: .module) : Text("routineEditor.editTitle", bundle: .module)
+    }
+
+    private var name: some View {
+        Section {
+            TextField(text: $model.name, prompt: Text("routineEditor.name.prompt", bundle: .module)) {
+                Text("routineEditor.name", bundle: .module)
+            }
+            .accessibilityIdentifier("routineEditor.name")
+        }
     }
 
     private var exercises: some View {

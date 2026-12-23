@@ -620,6 +620,28 @@
         }
       }
     },
+    "routines.edit.variant %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit for %@"
+          }
+        }
+      }
+    },
+    "routines.edit.variants.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers a version to edit for each place"
+          }
+        }
+      }
+    },
     "routines.empty.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -714,7 +736,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search routines or exercises"
+            "value" : "Search routines, exercises or places"
           }
         }
       }

@@ -18,7 +18,7 @@ public final class RoutineListModel {
     public private(set) var catalog = ExerciseCatalog([])
     /// When each routine was last finished; one never done has no entry.
     public private(set) var lastDone: [UUID: Date] = [:]
-    /// Search text, matched against routine and exercise names.
+    /// Search text, matched against routine, exercise and place names.
     public var query = ""
     /// The last change, while the person can still undo it.
     public private(set) var undoable: UndoableChange?
@@ -55,7 +55,11 @@ public final class RoutineListModel {
 
     /// An editor for `routine`, or for a new routine when `nil`.
     public func makeEditor(for routine: Routine?) -> RoutineEditorModel {
-        RoutineEditorModel(editing: routine, dependencies: dependencies)
+        RoutineEditorModel(
+            editing: routine,
+            versions: routine.map { week.versions(of: $0.id) } ?? [],
+            dependencies: dependencies
+        )
     }
 
     /// Routines to choose from for `weekday`, starting with the kind of workout it has now.

@@ -63,17 +63,25 @@ private enum BodyRegion {
 
 extension WeekPlan {
     /// Every live routine under its category heading, keeping the display order within each.
-    /// `query` keeps the routines with it in their name or an exercise's name. `first` comes
-    /// before the others, so a Push day lists push routines at the top.
+    /// `query` keeps the routines with it in their name, an exercise's name or the name of a place
+    /// they have a version for. `first` comes before the others, so a Push day lists push routines
+    /// at the top.
     public func groups(
         in catalog: ExerciseCatalog,
         matching query: String = "",
         startingWith first: RoutineCategory? = nil
     ) -> [(category: RoutineCategory, routines: [Routine])] {
-        let filed = Dictionary(grouping: routines.filter { $0.matches(query, in: catalog) }) {
+        let filed = Dictionary(grouping: routines.filter { matches($0, query, in: catalog) }) {
             $0.resolvedCategory(in: catalog)
         }
         let order = [first].compactMap(\.self) + RoutineCategory.allCases.filter { $0 != first }
         return order.compactMap { category in filed[category].map { (category, $0) } }
+    }
+
+    private func matches(_ routine: Routine, _ query: String, in catalog: ExerciseCatalog) -> Bool {
+        routine.matches(query, in: catalog)
+            || variants(of: routine).contains { place, version in
+                place.name.localizedStandardContains(query) || version.matches(query, in: catalog)
+            }
     }
 }
