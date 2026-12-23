@@ -24,6 +24,7 @@ final class LaunchTests: XCTestCase {
 extension XCTestCase {
     private static let longestWait: TimeInterval = 30
     private static let longPress: TimeInterval = 2
+    private static let screenChange: TimeInterval = 5
 
     /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
     var timeout: TimeInterval { Self.longestWait }
@@ -43,6 +44,15 @@ extension XCTestCase {
     @MainActor
     func openTab(_ title: String, in app: XCUIApplication) {
         app.tabBars.buttons[title].firstMatch.tap()
+    }
+
+    /// Starts the first routine listed. My Week can fill the screen, and the list only builds rows near it.
+    @MainActor
+    func startFirstRoutine(in app: XCUIApplication) {
+        let start = app.buttons["routines.start"].firstMatch
+        if !start.waitForExistence(timeout: Self.screenChange) { app.swipeUp() }
+        XCTAssertTrue(start.waitForExistence(timeout: timeout))
+        start.tap()
     }
 
     /// Long-presses an element until its menu shows the item. A busy Simulator can lose the first press.
