@@ -19,8 +19,7 @@ public struct BackupImporter: DataImporter {
         let records = try Self.read(data)
         let profile = try records.profile?.domainValue()
         let exercises = try records.exercises.map { record throws(DataImportError) in try record.domainValue() }
-        let routines = try records.routines.map { record throws(DataImportError) in try record.domainValue() }
-        let plannedDays = try records.plannedDays.map { record throws(DataImportError) in try record.domainValue() }
+        let plan = try records.plan()
         let workouts = try records.workouts.filter { $0.endedAt != nil }
             .map { record throws(DataImportError) in try record.domainValue() }
         let bodyWeights = try (records.bodyWeights ?? []).map { record throws(DataImportError) in
@@ -32,14 +31,15 @@ public struct BackupImporter: DataImporter {
         // A file from a phone whose clock ran ahead would otherwise make later edits look
         // older than what they change, and the stores would skip them.
         var restored = [profile?.revision].compactMap(\.self)
-        restored += exercises.map(\.revision) + routines.map(\.revision) + bodyWeights.map(\.revision)
-        restored += plannedDays.map(\.revision)
+        restored += exercises.map(\.revision) + bodyWeights.map(\.revision)
+        restored += plan.routines.map(\.revision) + plan.days.map(\.revision)
+        restored += plan.switchedDays.map(\.revision) + plan.places.map(\.revision)
         restored += workouts.flatMap { [$0.workout.revision] + $0.sets.map(\.revision) }
         if let latest = restored.max() { await revisions.observe(latest) }
         do {
             if let profile { try await restore(profile) }
             for exercise in exercises { try await stores.exercises.save(exercise) }
-            try await stores.routines.save(routines, days: plannedDays)
+            try await stores.routines.save(plan)
             for schedule in pastSchedules { try await stores.routines.save(schedule) }
             for (workout, sets) in workouts { try await stores.workouts.save(workout, sets: sets) }
             for metric in bodyWeights { try await stores.bodyWeights.save(metric) }
