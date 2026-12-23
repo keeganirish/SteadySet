@@ -1,6 +1,6 @@
 # 0005. Give widgets a summary snapshot instead of the database
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 
 ## Context

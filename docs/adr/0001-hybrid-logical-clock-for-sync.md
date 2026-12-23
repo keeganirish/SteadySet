@@ -1,6 +1,6 @@
 # 0001. Order sync conflicts with a hybrid logical clock
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 
 ## Context

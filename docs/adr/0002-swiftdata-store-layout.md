@@ -1,6 +1,6 @@
 # 0002. Store data in a versioned SwiftData schema of plain columns
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 
 ## Context
