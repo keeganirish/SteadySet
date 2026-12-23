@@ -9,7 +9,6 @@ extension ProfileRecord {
         let profile = UserProfile(
             id: id,
             weightUnit: try Read.value(weightUnit),
-            activeGymProfileID: activeGymProfileID,
             defaultRest: defaultRestSeconds.map { .seconds($0) },
             training: try training?.domainValue(),
             hasFinishedOnboarding: hasFinishedOnboarding,

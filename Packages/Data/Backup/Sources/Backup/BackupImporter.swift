@@ -61,7 +61,6 @@ public struct BackupImporter: DataImporter {
             UserProfile(
                 id: current.id,
                 weightUnit: profile.weightUnit,
-                activeGymProfileID: profile.activeGymProfileID,
                 defaultRest: profile.defaultRest,
                 training: profile.training,
                 hasFinishedOnboarding: profile.hasFinishedOnboarding,

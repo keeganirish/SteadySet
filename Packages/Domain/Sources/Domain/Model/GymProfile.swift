@@ -29,3 +29,28 @@ extension GymProfile: Validatable {
         try ValidationError.checkName(name)
     }
 }
+
+extension GymProfile {
+    /// Identifies the default place in every install, like a built-in exercise, so restoring a
+    /// backup or syncing can't leave the person with two of them.
+    public static let defaultID = UUID(
+        uuid: (
+            UInt8(ascii: "S"), UInt8(ascii: "S"), UInt8(ascii: "P"), UInt8(ascii: "L"),
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        )
+    )
+
+    /// Whether this is where the person trains unless a day says otherwise. It can't be deleted.
+    public var isDefault: Bool { id == Self.defaultID }
+
+    /// The default place as the setup answers describe it, or with everything if setup was
+    /// skipped, until the person changes it.
+    public static func standard(named name: String, for training: TrainingProfile?, revision: HybridTimestamp) -> Self {
+        Self(
+            id: defaultID,
+            name: name,
+            equipment: training?.equipment ?? Set(Equipment.allCases),
+            revision: revision
+        )
+    }
+}

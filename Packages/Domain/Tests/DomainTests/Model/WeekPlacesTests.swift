@@ -67,6 +67,25 @@ struct WeekPlacesTests {
         #expect(deleted.placeID(on: thursday, calendar: calendar) == nil)
     }
 
+    @Test("A day names its place once there are two, with the default first")
+    func namesPlace() throws {
+        #expect(try week(switchedTo: hotel.id).place(on: thursday, calendar: calendar) == nil)
+
+        let gym = GymProfile.standard(named: "Main Gym", for: nil, revision: try Fixture.timestamp())
+        let usual = try week(places: [hotel, gym])
+        #expect(usual.places == [gym, hotel] && gym.isDefault && gym.id == GymProfile.defaultID)
+        #expect(usual.place(on: thursday, calendar: calendar) == gym)
+        #expect(try week(switchedTo: hotel.id, places: [hotel, gym]).place(on: thursday, calendar: calendar) == hotel)
+    }
+
+    @Test("A weekday at the hotel can be switched to the default place for one date")
+    func switchesToDefault() throws {
+        let gym = GymProfile.standard(named: "Gym", for: nil, revision: try Fixture.timestamp())
+        let week = try week(everyWeek: hotel.id, switchedTo: gym.id, places: [gym, hotel])
+
+        #expect(week.routine(on: thursday, calendar: calendar)?.id == push.id)
+    }
+
     @Test("A version is not listed as a routine of its own")
     func versionsAreHidden() throws {
         let week = try week()
