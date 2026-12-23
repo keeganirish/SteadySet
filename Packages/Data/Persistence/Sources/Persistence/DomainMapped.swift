@@ -4,12 +4,12 @@ import SwiftData
 
 /// An entity that stores one Domain record, so repositories can save any of them the same way.
 protocol DomainMapped: PersistentModel {
-    associatedtype Value: Identifiable<UUID> & Revisioned & Validatable
+    associatedtype Value: Identifiable & Revisioned & Validatable
 
     init(_ value: Value) throws(PersistenceError)
     func update(from value: Value) throws(PersistenceError)
     func domainValue() throws(PersistenceError) -> Value
-    static func descriptor(id: UUID) -> FetchDescriptor<Self>
+    static func descriptor(id: Value.ID) -> FetchDescriptor<Self>
 }
 
 extension ModelContext {
@@ -92,5 +92,12 @@ extension BodyMetricEntity: DomainMapped {
 extension RoutineEntity: DomainMapped {
     static func descriptor(id: UUID) -> FetchDescriptor<RoutineEntity> {
         FetchDescriptor(predicate: #Predicate { $0.id == id })
+    }
+}
+
+extension PlannedDayEntity: DomainMapped {
+    static func descriptor(id: Weekday) -> FetchDescriptor<PlannedDayEntity> {
+        let weekday = id.rawValue
+        return FetchDescriptor(predicate: #Predicate { $0.weekday == weekday })
     }
 }

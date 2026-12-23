@@ -41,10 +41,20 @@ extension RoutineRecord {
         id = routine.id
         name = routine.name
         weekdays = routine.weekdays.map(\.rawValue).sorted()
+        category = routine.category?.rawValue
         gymProfileID = routine.gymProfileID
+        versionOf = routine.versionOf
         exercises = routine.exercises.map(RoutineExerciseRecord.init)
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
+    }
+}
+
+extension PlannedDayRecord {
+    init(_ day: PlannedDay) {
+        weekday = day.weekday.rawValue
+        routineID = day.routineID
+        revision = day.revision.encoded
     }
 }
 
