@@ -33,8 +33,9 @@ through it. The package depends only on `Domain` and is a local path, not third-
 ## Consequences
 
 Workouts appear in Health and the Fitness app with their duration. When Health has a body
-weight, the workout also carries an active energy estimate of 3.5 MET (2024 Adult Compendium
-of Physical Activities, code 02054) times body weight times hours. The body weight is read
+weight, the workout also carries an active energy estimate: 3.5 MET (2024 Adult Compendium
+of Physical Activities, code 02054) less the 1 MET spent at rest, times body weight times hours.
+Health counts resting energy separately. The body weight is read
 only for this and is never stored or synced. Deleting a workout deletes its Health copy and the
 energy sample, which is filed under its own sync identifier. Saves happen in the app while it is open, since
 HealthKit can refuse writes while the device is locked. The HealthKit client cannot run in
