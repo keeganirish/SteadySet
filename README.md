@@ -14,9 +14,9 @@ Screenshots are from the iOS Simulator with sample training data.
 
 ## Purpose
 
-Most lifting apps put core features behind a subscription or surround the logging screen
-with social feeds and upsells. SteadySet includes every feature lifters use, with nothing
-behind a paywall, and logging a set takes one or two taps.
+Many lifting apps put features behind a subscription or surround the logging screen with
+social feeds and upsells. SteadySet has nothing behind a paywall, and a set done as planned
+takes one tap to log.
 
 ## v1 scope
 
