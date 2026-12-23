@@ -1,9 +1,8 @@
 # SteadySet Engineering Rules
 
 These rules apply to every file in this repository, whether a person or a coding agent
-wrote it. The standard: a senior iOS engineer reviewing any file finds nothing to flag and
-cannot tell which parts were AI-drafted. The reason for each rule is in
-[`docs/ai-pitfalls.md`](docs/ai-pitfalls.md).
+wrote it. The standard: a senior iOS engineer reviewing any file finds nothing to flag. The
+reason for each rule is in [`docs/ai-pitfalls.md`](docs/ai-pitfalls.md).
 
 Guardrail column: CI fails the build; CI warning reports without failing; Hook runs in a
 local git hook; Review is checked by a reviewer against the PR template.
