@@ -13,8 +13,12 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
     public var exercises: [RoutineExercise]
     /// Days of the week it's planned for; empty when it isn't on a schedule.
     public var weekdays: Set<Weekday>
+    /// The heading the person filed it under; `nil` files it by the muscles it trains.
+    public var category: RoutineCategory?
     /// The gym this routine is usually done at, if any.
     public var gymProfileID: UUID?
+    /// The routine this one replaces at `gymProfileID`; `nil` for one that isn't a version.
+    public var versionOf: UUID?
     /// Set when the person deletes it; past workouts keep a link to it.
     public var deletedAt: Date?
     /// When this version was written; see ``Revisioned``.
@@ -26,7 +30,9 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
         name: String,
         exercises: [RoutineExercise],
         weekdays: Set<Weekday> = [],
+        category: RoutineCategory? = nil,
         gymProfileID: UUID? = nil,
+        versionOf: UUID? = nil,
         deletedAt: Date? = nil,
         revision: HybridTimestamp
     ) {
@@ -34,7 +40,9 @@ public struct Routine: Identifiable, Hashable, Sendable, Revisioned {
         self.name = name
         self.exercises = exercises
         self.weekdays = weekdays
+        self.category = category
         self.gymProfileID = gymProfileID
+        self.versionOf = versionOf
         self.deletedAt = deletedAt
         self.revision = revision
     }
