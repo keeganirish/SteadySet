@@ -1,0 +1,40 @@
+/// Something that leaves the tabs or widgets out of date.
+enum AppChange: String {
+    case launched
+    case cameForward
+    case leftApp
+    case workoutStartedOrEnded
+    case workoutScreenClosed
+    case backupRestored
+    case setupRevisited
+
+    /// A part of the app that keeps what it read until told to read again.
+    enum Part: CaseIterable {
+        case settings
+        case summary
+        case bodyWeight
+        case routines
+        case history
+        case widgets
+        case preferences
+    }
+
+    /// The parts to read again, in order.
+    var outdatedParts: [Part] {
+        switch self {
+        case .launched: [.widgets]
+        // The day may have changed since the summary was worked out.
+        case .cameForward: [.summary]
+        // Routine edits reach the widgets when the person leaves the app.
+        case .leftApp: [.widgets]
+        // The streak and what's due next change.
+        case .workoutStartedOrEnded: [.summary, .widgets]
+        // The tab underneath doesn't reappear when the cover closes, so it would keep old
+        // targets, and an end time corrected in the recap can move the workout to another day.
+        case .workoutScreenClosed: [.routines, .history, .summary, .widgets]
+        // Either can add routines and change the unit.
+        case .backupRestored, .setupRevisited:
+            [.settings, .summary, .bodyWeight, .routines, .history, .widgets, .preferences]
+        }
+    }
+}
