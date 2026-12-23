@@ -5,8 +5,8 @@ import Foundation
 /// The workouts sit after `#`, which browsers don't send to the server, so whoever hosts the
 /// page never receives them.
 public struct SharedWorkoutLink: Sendable {
-    /// Longest packed part made or accepted, in characters.
-    public static let maximumLength = 2_000
+    /// Longest packed part made or accepted, in characters. Links this long were sent and opened in Messages.
+    public static let maximumLength = 1_900
 
     private let page: URL
 
@@ -18,7 +18,7 @@ public struct SharedWorkoutLink: Sendable {
     /// A link that opens `workouts`.
     public func url(for workouts: SharedWorkouts) throws(WorkoutLinkError) -> URL {
         let content = try workouts.packed()
-        let packed = Data(content + Checksum.bytes(for: content)).base64URLEncodedString
+        let packed = Data(content + Checksum.bytes(for: content)).base64URLEncodedString.withLinkBreaks
         guard packed.count <= Self.maximumLength else { throw .tooLong }
         var components = URLComponents(url: page, resolvingAgainstBaseURL: true)
         components?.fragment = packed
@@ -29,7 +29,8 @@ public struct SharedWorkoutLink: Sendable {
     /// The workouts in `url`, which may come from anyone.
     public func workouts(in url: URL) throws(WorkoutLinkError) -> SharedWorkouts {
         guard isOnPage(url), let packed = url.fragment, packed.utf8.count <= Self.maximumLength,
-            let data = Data(base64URLEncoded: packed), data.count > Checksum.byteCount
+            let text = packed.withoutLinkBreaks, let data = Data(base64URLEncoded: text),
+            data.count > Checksum.byteCount
         else { throw .unreadable }
         let content = [UInt8](data.dropLast(Checksum.byteCount))
         guard Checksum.bytes(for: content) == [UInt8](data.suffix(Checksum.byteCount)) else { throw .unreadable }
@@ -39,6 +40,34 @@ public struct SharedWorkoutLink: Sendable {
     private func isOnPage(_ url: URL) -> Bool {
         url.scheme?.lowercased() == page.scheme && url.host()?.lowercased() == page.host()
             && url.pathComponents == page.pathComponents
+    }
+}
+
+// Messages cuts a link at `#` when about 300 characters follow without a dash (ADR 0010).
+extension String {
+    private static let linkBreak: Character = "-"
+    private static let linkBreakInterval = 64
+
+    /// This text with a dash after every 64 characters that more text follows.
+    var withLinkBreaks: String {
+        enumerated().reduce(into: "") { text, next in
+            if next.offset > 0, next.offset.isMultiple(of: Self.linkBreakInterval) { text.append(Self.linkBreak) }
+            text.append(next.element)
+        }
+    }
+
+    /// The text before `withLinkBreaks`, or `nil` when a dash is missing. Base64url uses dashes too, so
+    /// only their position tells them apart.
+    var withoutLinkBreaks: String? {
+        var text = ""
+        for (offset, character) in enumerated() {
+            if offset % (Self.linkBreakInterval + 1) < Self.linkBreakInterval {
+                text.append(character)
+            } else if character != Self.linkBreak {
+                return nil
+            }
+        }
+        return text
     }
 }
 

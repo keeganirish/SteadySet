@@ -3,8 +3,8 @@ import Foundation
 /// The byte layout inside a workout link (ADR 0010). The web page reads the same layout.
 enum LinkFormat {
     static let version = 1
-    /// More than a week of routines, so saved ones can go along.
-    static let maximumRoutines = 20
+    /// One for each day of the week.
+    static let maximumRoutines = 7
     static let maximumExercises = 40
     /// Marks a custom exercise; built-ins are their library position plus one.
     static let customMovement = 0
@@ -22,8 +22,10 @@ enum LinkFormat {
 }
 
 extension SharedWorkouts {
-    /// These workouts as bytes. Throws `.notShareable` for content a receiver would refuse.
+    /// These workouts as bytes. Throws `.tooLong` for more routines than a link holds, and
+    /// `.notShareable` for other content a receiver would refuse.
     func packed() throws(WorkoutLinkError) -> [UInt8] {
+        guard routines.count <= LinkFormat.maximumRoutines else { throw .tooLong }
         guard Self.hasAllowedCounts(routines) else { throw .notShareable }
         do { try validate() } catch { throw .notShareable }
         var writer = ByteWriter()

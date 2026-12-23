@@ -80,6 +80,32 @@ struct SharedWorkoutLinkTests {
         #expect(throws: WorkoutLinkError.tooLong) { try link.url(for: workouts) }
     }
 
+    @Test("A link carries one routine for each day of the week and no more")
+    func routineLimit() throws {
+        let week = Weekday.allCases.map { routine("Push", on: [$0], [entry(bench)]) }
+
+        #expect(try link.workouts(in: link.url(for: SharedWorkouts(routines: week))).routines.count == week.count)
+        #expect(throws: WorkoutLinkError.tooLong) {
+            try link.url(for: SharedWorkouts(routines: week + [routine("Push", [entry(bench)])]))
+        }
+    }
+
+    @Test("A long link has a dash after every 64 characters, or Messages would cut it")
+    func linkBreaks() throws {
+        let sent = SharedWorkouts(routines: [routine("Push", Array(repeating: entry(sled), count: 40))])
+        let packed = Array(try #require(link.url(for: sent).fragment))
+        let breaks = Array(stride(from: 64, to: packed.count, by: 65))
+
+        #expect(breaks.count > 1)
+        #expect(breaks.allSatisfy { packed[$0] == "-" })
+        #expect(try open(String(packed)) == sent)
+        for index in breaks {
+            var changed = packed
+            changed[index] = "A"
+            #expect(throws: WorkoutLinkError.unreadable) { try open(String(changed)) }
+        }
+    }
+
     private func open(_ packed: String) throws -> SharedWorkouts {
         try link.workouts(in: Self.url(fragment: packed))
     }
