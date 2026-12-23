@@ -11,6 +11,7 @@ public final class RoutineListModel {
         case deleted(Routine)
         case planned(Weekday, previous: UUID?)
         case autofilled(ReplacedWeek)
+        case received(ReplacedWeek)
     }
 
     /// My Week and every live routine by name.
@@ -92,9 +93,9 @@ public final class RoutineListModel {
         await load()
     }
 
-    /// Offers to undo a week filled on another screen.
-    public func offerUndo(of replaced: ReplacedWeek) {
-        undoable = .autofilled(replaced)
+    /// Offers to undo a change made on another screen.
+    public func offerUndo(of change: UndoableChange) {
+        undoable = change
     }
 
     /// Reverses the last change.
@@ -106,7 +107,7 @@ public final class RoutineListModel {
             await load()
         case .planned(let weekday, let previous):
             guard await store(previous, on: weekday) else { return }
-        case .autofilled(let replaced):
+        case .autofilled(let replaced), .received(let replaced):
             guard await restore(replaced) else { return }
         case nil:
             return

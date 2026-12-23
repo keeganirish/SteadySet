@@ -30,7 +30,12 @@ struct RootView: View {
     @State private var revisit: OnboardingModel?
     @State private var isShowingPlaces = false
     @State private var switching: PlaceSwitch?
+    // A friend's workouts, while their sheet is up.
+    @State private var received: ReceivedWorkoutsModel?
+    // An unfinished workout is known only after this, and links wait for it.
+    @State private var hasRestored = false
     @Binding private var appearance: Appearance
+    @Binding private var receivedLink: URL?
     private let log: WorkoutLogModel
     @Environment(\.scenePhase) private var scenePhase
     private let dependencies: AppDependencies
@@ -40,6 +45,7 @@ struct RootView: View {
         dependencies: AppDependencies,
         log: WorkoutLogModel,
         appearance: Binding<Appearance>,
+        receivedLink: Binding<URL?>,
         onErase: @escaping () -> Void
     ) {
         _summary = State(initialValue: DashboardModel(dependencies: dependencies.dashboard))
@@ -48,6 +54,7 @@ struct RootView: View {
         _history = State(initialValue: HistoryModel(dependencies: dependencies.logging))
         _settings = State(initialValue: SettingsModel(dependencies: dependencies.settings))
         _appearance = appearance
+        _receivedLink = receivedLink
         self.log = log
         self.dependencies = dependencies
         self.onErase = onErase
@@ -75,7 +82,7 @@ struct RootView: View {
             .tab("tab.settings", icon: "gearshape")
             .tag(Screen.settings)
         }
-        .fullScreenCover(isPresented: .constant(isCovered)) {
+        .fullScreenCover(isPresented: .constant(isCovered), onDismiss: openReceivedLink) {
             WorkoutLogView(model: log) { onPick in
                 LogExercisePicker(dependencies: dependencies.routines, onPick: onPick)
             } placeForm: { routine, day in
@@ -86,9 +93,14 @@ struct RootView: View {
         }
         .task {
             await log.restore()
+            hasRestored = true
+            openReceivedLink()
             await refresh(after: .launched)
         }
-        .sheet(isPresented: Binding(get: { revisit != nil }, set: { if !$0 { revisit = nil } })) {
+        .sheet(
+            isPresented: Binding(get: { revisit != nil }, set: { if !$0 { revisit = nil } }),
+            onDismiss: openReceivedLink
+        ) {
             if let revisit {
                 OnboardingView(model: revisit) { self.revisit = nil }
                     .onChange(of: revisit.isFinished) { Task { await finishRevisit() } }
@@ -99,6 +111,12 @@ struct RootView: View {
                 await refresh(after: .placesClosed)
             }
         )
+        .sheet(item: $received) { workouts in
+            ReceivedWorkoutsView(model: workouts, safetyPage: AppConfig.settingsLinks.safety) { replaced in
+                Task { await finishReceiving(replaced) }
+            }
+        }
+        .onChange(of: receivedLink) { openReceivedLink() }
         .onChange(of: settings.isErased) { onErase() }
         .onChange(of: settings.isRestored) { _, isRestored in
             if isRestored { Task { await refresh(after: .backupRestored) } }
@@ -178,7 +196,22 @@ struct RootView: View {
         guard let replacedWeek else { return }
         // The new week and its Undo are on this tab, wherever Find a Plan was opened from.
         screen = .routines
-        routines.offerUndo(of: replacedWeek)
+        routines.offerUndo(of: .autofilled(replacedWeek))
+    }
+
+    /// Shows a friend's workouts once no workout or setup is in the way.
+    private func openReceivedLink() {
+        guard hasRestored, !isCovered, revisit == nil, let link = receivedLink else { return }
+        receivedLink = nil
+        received = ReceivedWorkoutsModel(link: link, dependencies: dependencies.routines)
+    }
+
+    private func finishReceiving(_ replaced: ReplacedWeek) async {
+        received = nil
+        await refresh(after: .workoutsReceived)
+        // The new routines and Undo are on this tab.
+        screen = .routines
+        routines.offerUndo(of: .received(replaced))
     }
 
     private func switchPlace(of routine: Routine, on day: Date) {

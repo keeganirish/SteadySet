@@ -8,6 +8,7 @@ enum AppChange: String, CaseIterable {
     case backupRestored
     case setupRevisited
     case placesClosed
+    case workoutsReceived
 
     /// A part of the app that keeps what it read until told to read again.
     enum Part: CaseIterable {
@@ -28,6 +29,8 @@ enum AppChange: String, CaseIterable {
         case .cameForward: [.summary]
         // Routine edits reach the widgets when the person leaves the app.
         case .leftApp: [.widgets]
+        // Saved from a link, perhaps onto My Week.
+        case .workoutsReceived: [.routines, .summary, .widgets]
         // The streak and what's due next change.
         case .workoutStartedOrEnded: [.summary, .widgets]
         // The tab underneath doesn't reappear when the cover closes, so it would keep old

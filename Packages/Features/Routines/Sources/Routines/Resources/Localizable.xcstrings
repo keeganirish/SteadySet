@@ -408,6 +408,193 @@
         }
       }
     },
+    "received.dose %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$lld"
+          }
+        }
+      }
+    },
+    "received.dose.spoken %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets: %1$lld, reps: %2$lld"
+          }
+        }
+      }
+    },
+    "received.doseRange %lld %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$lld–%3$lld"
+          }
+        }
+      }
+    },
+    "received.doseRange.spoken %lld %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets: %1$lld, reps: %2$lld to %3$lld"
+          }
+        }
+      }
+    },
+    "received.error.newer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update SteadySet to Open This"
+          }
+        }
+      }
+    },
+    "received.error.newer.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link was made with a newer version. Nothing was saved."
+          }
+        }
+      }
+    },
+    "received.error.unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Link Can't Be Read"
+          }
+        }
+      }
+    },
+    "received.error.unreadable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may have been cut short. Ask for the link again. Nothing was saved."
+          }
+        }
+      }
+    },
+    "received.missingEquipment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses equipment you didn't choose in setup:"
+          }
+        }
+      }
+    },
+    "received.newExercises %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds to your exercises: %@."
+          }
+        }
+      }
+    },
+    "received.owned" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in your routines"
+          }
+        }
+      }
+    },
+    "received.ownsAll" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are already in your routines."
+          }
+        }
+      }
+    },
+    "received.safety" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health and Safety"
+          }
+        }
+      }
+    },
+    "received.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Routines"
+          }
+        }
+      }
+    },
+    "received.saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared workouts saved"
+          }
+        }
+      }
+    },
+    "received.source" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone sent you these workouts. SteadySet has not checked them."
+          }
+        }
+      }
+    },
+    "received.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared Workouts"
+          }
+        }
+      }
+    },
     "routineEditor.addExercise" : {
       "extractionState" : "manual",
       "localizations" : {
