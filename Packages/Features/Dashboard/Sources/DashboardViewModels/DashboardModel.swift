@@ -40,14 +40,14 @@ public final class DashboardModel {
     /// Reads finished workouts and routines, then works out everything on the screen.
     public func load() async {
         let workouts: [Workout]
-        let routines: [Routine]
+        let plan: WeekPlan
         let pastSchedules: [PastSchedule]
         let active: Workout?
         let now = dependencies.now()
         let calendar = dependencies.calendar
         do {
             workouts = try await dependencies.workouts.finishedWorkouts()
-            routines = try await dependencies.routines.routines()
+            plan = WeekPlan(routines: try await dependencies.routines.routines())
             pastSchedules = try await dependencies.routines.pastSchedules()
             active = try await dependencies.workouts.unfinishedWorkout()
             muscleSets = try await setsPerMuscle(in: workouts, weekOf: now)
@@ -56,7 +56,7 @@ public final class DashboardModel {
             return
         }
         let summary = DaySummary(
-            routines: routines,
+            plan: plan,
             pastSchedules: pastSchedules,
             workouts: workouts,
             active: active,

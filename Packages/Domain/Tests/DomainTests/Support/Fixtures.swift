@@ -23,6 +23,19 @@ enum Fixture {
         try #require(HybridTimestamp(encoded: revision))
     }
 
+    /// My Week with each routine on its weekdays.
+    static func week(_ planned: [(routine: Routine, weekdays: Set<Weekday>)]) throws -> WeekPlan {
+        let days = try planned.flatMap { routine, weekdays in
+            try weekdays.map { PlannedDay(weekday: $0, routineID: routine.id, revision: try timestamp()) }
+        }
+        return WeekPlan(routines: planned.map(\.routine), days: days)
+    }
+
+    /// A routine without exercises.
+    static func routine(_ byte: UInt8) throws -> Routine {
+        Routine(id: id(byte), name: "\(byte)", exercises: [], revision: try timestamp())
+    }
+
     static func set(
         reps: Int,
         kilograms: Double,

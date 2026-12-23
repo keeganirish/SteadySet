@@ -1,3 +1,5 @@
+import Foundation
+
 /// A day of the week, numbered as `Calendar` numbers them (Sunday is 1), so schedules mean the
 /// same thing whichever day a person's week starts on.
 public enum Weekday: Int, CaseIterable, Hashable, Sendable {
@@ -8,4 +10,11 @@ public enum Weekday: Int, CaseIterable, Hashable, Sendable {
     case thursday
     case friday
     case saturday
+}
+
+extension Weekday {
+    /// The weekday of the day containing `date`.
+    init?(of date: Date, calendar: Calendar) {
+        self.init(rawValue: calendar.component(.weekday, from: date))
+    }
 }

@@ -12,27 +12,27 @@ public struct DaySummary: Sendable {
     /// A routine whose day was missed, to offer today; see ``Routine/missed(from:after:now:calendar:)``.
     public let missed: (routine: Routine, day: Date)?
 
-    /// The summary as of `now`, from the person's routines, the schedules they had before,
-    /// finished workouts and the `active` one in progress, if any.
+    /// The summary as of `now`, from My Week, the schedules it had before, finished
+    /// workouts and the `active` one in progress, if any.
     public init(
-        routines: [Routine],
+        plan: WeekPlan,
         pastSchedules: [PastSchedule],
         workouts: [Workout],
         active: Workout?,
         now: Date,
         calendar: Calendar
     ) {
-        let plan = DailyStreak(
-            routines: routines,
+        let days = DailyStreak(
+            workoutDays: plan.workoutDays,
             pastSchedules: pastSchedules,
             workouts: workouts,
             active: active,
             calendar: calendar
         )
-        next = Routine.next(from: routines, after: workouts, now: now, calendar: calendar)
-        streak = plan.count(now: now)
-        week = plan.week(containing: now)
-        missed = Routine.missed(from: (routines, pastSchedules), after: workouts, now: now, calendar: calendar)
+        next = Routine.next(from: plan, after: workouts, now: now, calendar: calendar)
+        streak = days.count(now: now)
+        week = days.week(containing: now)
+        missed = Routine.missed(from: (plan, pastSchedules), after: workouts, now: now, calendar: calendar)
     }
 
     /// The week's finished workouts against its workout days, for the streak ring. A workout on
