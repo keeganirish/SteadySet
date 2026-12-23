@@ -9,16 +9,6 @@ struct ZoneChangeTests {
     private let losAngeles = Calendar.gregorian(firstWeekday: 2, timeZone: "America/Los_Angeles")
     private let tokyo = Calendar.gregorian(firstWeekday: 2, timeZone: "Asia/Tokyo")
 
-    private func routine(on weekdays: Set<Weekday>) throws -> Routine {
-        Routine(
-            id: Fixture.id(1),
-            name: "Full Body",
-            exercises: [],
-            weekdays: weekdays,
-            revision: try Fixture.timestamp()
-        )
-    }
-
     private func workout(from start: Date, to end: Date, in zone: Calendar) throws -> Workout {
         var workout = Workout(
             id: Fixture.workoutID,
@@ -44,7 +34,7 @@ struct ZoneChangeTests {
         calendar: Calendar
     ) throws -> DailyStreak {
         DailyStreak(
-            routines: [try routine(on: weekdays)],
+            workoutDays: weekdays,
             pastSchedules: pastSchedules,
             workouts: workouts,
             active: nil,
@@ -116,7 +106,7 @@ struct ZoneChangeTests {
         }
 
         let missed = Routine.missed(
-            from: ([try routine(on: [.monday])], []),
+            from: (try Fixture.week([(Fixture.routine(1), [.monday])]), []),
             after: mornings,
             now: try losAngeles.at(2026, 12, 15),
             calendar: losAngeles

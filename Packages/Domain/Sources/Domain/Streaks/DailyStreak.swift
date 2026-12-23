@@ -30,11 +30,11 @@ public struct DailyStreak: Sendable {
     private let firstWorkout: Date?
     private let active: Workout?
 
-    /// A streak for the weekly plan made of `routines`, its `pastSchedules` and the finished
+    /// A streak for the plan's current `workoutDays`, its `pastSchedules` and the finished
     /// `workouts`. `active` is the workout in progress, which keeps its day open past midnight
     /// while it can still count.
     public init(
-        routines: [Routine],
+        workoutDays: Set<Weekday>,
         pastSchedules: [PastSchedule],
         workouts: [Workout],
         active: Workout?,
@@ -42,7 +42,7 @@ public struct DailyStreak: Sendable {
     ) {
         self.calendar = calendar
         self.pastSchedules = pastSchedules
-        currentDays = routines.reduce(into: []) { $0.formUnion($1.weekdays) }
+        currentDays = workoutDays
         trainedDays = Set(workouts.compactMap { $0.planDay(in: calendar) })
         firstWorkout = trainedDays.min()
         self.active = active

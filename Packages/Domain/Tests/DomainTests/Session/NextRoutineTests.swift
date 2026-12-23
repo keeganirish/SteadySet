@@ -22,23 +22,17 @@ struct NextRoutineTests {
         return calendar
     }
 
-    private func next(_ routines: [Routine], _ workouts: [Workout], hoursIn: Double = 0) -> NextRoutine? {
+    private func next(_ routines: [Routine], _ workouts: [Workout]) -> NextRoutine? {
+        next(WeekPlan(routines: routines, days: []), workouts)
+    }
+
+    private func next(_ week: WeekPlan, _ workouts: [Workout], hoursIn: Double = 0) -> NextRoutine? {
         Routine.next(
-            from: routines,
+            from: week,
             after: workouts,
             now: start.addingTimeInterval(hoursIn * Hours.one),
             calendar: calendar
         )
-    }
-
-    private func scheduled(_ byte: UInt8, on weekdays: Set<Weekday>) throws -> Routine {
-        var routine = try routine(byte)
-        routine.weekdays = weekdays
-        return routine
-    }
-
-    private func routine(_ byte: UInt8) throws -> Routine {
-        Routine(id: Fixture.id(byte), name: "\(byte)", exercises: [], revision: try Fixture.timestamp())
     }
 
     private func workout(_ byte: UInt8, hoursIn: Double, finished: Bool = true) throws -> Workout {
@@ -54,7 +48,7 @@ struct NextRoutineTests {
 
     @Test("A routine never trained comes first, in display order")
     func untrainedFirst() throws {
-        let routines = try [Byte.push, Byte.pull, Byte.legs].map(routine)
+        let routines = try [Byte.push, Byte.pull, Byte.legs].map(Fixture.routine)
         let workouts = [try workout(Byte.push, hoursIn: 1)]
 
         #expect(next(routines, workouts)?.routine.id == Fixture.id(Byte.pull))
@@ -62,7 +56,7 @@ struct NextRoutineTests {
 
     @Test("Once all are trained, the one trained longest ago is next")
     func leastRecent() throws {
-        let routines = try [Byte.push, Byte.pull, Byte.legs].map(routine)
+        let routines = try [Byte.push, Byte.pull, Byte.legs].map(Fixture.routine)
         let workouts = try [
             workout(Byte.push, hoursIn: 1),
             workout(Byte.pull, hoursIn: 2),
@@ -75,7 +69,7 @@ struct NextRoutineTests {
 
     @Test("An unfinished workout doesn't count as training a routine")
     func ignoresUnfinished() throws {
-        let routines = try [Byte.push, Byte.pull].map(routine)
+        let routines = try [Byte.push, Byte.pull].map(Fixture.routine)
         let workouts = try [
             workout(Byte.push, hoursIn: 1, finished: false),
             workout(Byte.pull, hoursIn: 2),
@@ -92,9 +86,9 @@ struct NextRoutineTests {
     @Test("A routine scheduled today comes first and is dated today")
     func scheduledToday() throws {
         let today = try #require(startWeekday)
-        let routines = try [routine(Byte.push), scheduled(Byte.pull, on: [today])]
+        let week = try Fixture.week([(Fixture.routine(Byte.push), []), (Fixture.routine(Byte.pull), [today])])
 
-        let suggestion = next(routines, [])
+        let suggestion = next(week, [])
 
         #expect(suggestion?.routine.id == Fixture.id(Byte.pull))
         #expect(suggestion?.day == calendar.startOfDay(for: start))
@@ -104,9 +98,9 @@ struct NextRoutineTests {
     func doneTodayMovesOn() throws {
         let today = try #require(startWeekday)
         let later = try #require(Weekday(rawValue: (today.rawValue + 1) % Weekday.allCases.count + 1))
-        let routines = try [scheduled(Byte.push, on: [today]), scheduled(Byte.legs, on: [later])]
+        let week = try Fixture.week([(Fixture.routine(Byte.push), [today]), (Fixture.routine(Byte.legs), [later])])
 
-        let suggestion = next(routines, [try workout(Byte.push, hoursIn: 1)], hoursIn: 2)
+        let suggestion = next(week, [try workout(Byte.push, hoursIn: 1)], hoursIn: 2)
 
         let expectedDay = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: start))
         #expect(suggestion?.routine.id == Fixture.id(Byte.legs))
@@ -116,9 +110,9 @@ struct NextRoutineTests {
     @Test("A routine only scheduled today comes round again next week once done")
     func weeklyRepeat() throws {
         let today = try #require(startWeekday)
-        let routines = [try scheduled(Byte.push, on: [today])]
+        let week = try Fixture.week([(Fixture.routine(Byte.push), [today])])
 
-        let suggestion = next(routines, [try workout(Byte.push, hoursIn: 1)], hoursIn: 2)
+        let suggestion = next(week, [try workout(Byte.push, hoursIn: 1)], hoursIn: 2)
 
         let nextWeek = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: start))
         #expect(suggestion?.day == nextWeek)
@@ -128,9 +122,9 @@ struct NextRoutineTests {
     func scheduleWins() throws {
         let today = try #require(startWeekday)
         let tomorrow = try #require(Weekday(rawValue: today.rawValue % Weekday.allCases.count + 1))
-        let routines = try [routine(Byte.push), scheduled(Byte.legs, on: [tomorrow])]
+        let week = try Fixture.week([(Fixture.routine(Byte.push), []), (Fixture.routine(Byte.legs), [tomorrow])])
 
-        #expect(next(routines, [])?.routine.id == Fixture.id(Byte.legs))
+        #expect(next(week, [])?.routine.id == Fixture.id(Byte.legs))
     }
 
     private var startWeekday: Weekday? {
