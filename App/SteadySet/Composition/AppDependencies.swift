@@ -153,7 +153,8 @@ extension RoutinesDependencies {
             revisions: revisions,
             now: AppDependencies.now,
             makeID: AppDependencies.makeID,
-            preferences: { preferences.current }
+            preferences: { preferences.current },
+            shareLink: SharedWorkoutLink(page: AppConfig.sharedWorkoutPage)
         )
     }
 }

@@ -71,6 +71,14 @@ public final class RoutineListModel {
         undoable = .planned(weekday, previous: previous)
     }
 
+    /// Whether any routine has exercises to send.
+    public var canShare: Bool { week.routines.contains { !$0.exercises.isEmpty } }
+
+    /// A choice of routines to send, starting with `routine` or, when `nil`, with all of My Week.
+    public func makeShare(of routine: Routine?) -> ShareRoutinesModel {
+        ShareRoutinesModel(week: week, catalog: catalog, only: routine, link: dependencies.shareLink)
+    }
+
     /// Soft-deletes `routine`; past workouts keep their link to it, and its days become rest.
     public func remove(_ routine: Routine) async {
         var deleted = routine
