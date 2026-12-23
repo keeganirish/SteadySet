@@ -12,27 +12,30 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
 
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "0 Setup – welcome")
         app.buttons["onboarding.skip"].tap()
 
-        XCTAssertTrue(app.staticTexts["dashboard.next.empty"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["dashboard.next.empty"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "1 Summary – new install")
     }
 }
 
 extension XCTestCase {
-    private static let setupTimeout: TimeInterval = 10
+    private static let longestWait: TimeInterval = 30
+
+    /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
+    var timeout: TimeInterval { Self.longestWait }
 
     /// Leaves first-launch setup for tests that start from an empty app.
     @MainActor
     func skipSetup(in app: XCUIApplication) {
         let skip = app.buttons["onboarding.skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: Self.setupTimeout))
+        XCTAssertTrue(skip.waitForExistence(timeout: timeout))
         skip.tap()
         // Tab bar queries can match the app's screen twice while setup is fading out.
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: skip)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: Self.setupTimeout), .completed)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
     }
 
     /// Switches tabs. iOS 26 can list a tab's button twice, so this takes the first.

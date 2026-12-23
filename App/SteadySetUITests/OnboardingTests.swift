@@ -3,8 +3,6 @@ import XCTest
 /// First-launch setup end to end: answer each question, start the recommended plan, and land on
 /// the summary with its first routine due.
 final class OnboardingTests: XCTestCase {
-    private let timeout: TimeInterval = 10
-
     override func setUp() {
         continueAfterFailure = false
     }

@@ -2,8 +2,6 @@ import XCTest
 
 /// Settings end to end: change the defaults, then erase everything and land back on setup.
 final class SettingsTests: XCTestCase {
-    private let timeout: TimeInterval = 10
-
     override func setUp() {
         continueAfterFailure = false
     }
