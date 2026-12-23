@@ -16,14 +16,9 @@ public struct WeekPlan: Sendable {
         }
     }
 
-    /// The plan the weekdays stored on `routines` make up. When two share a day, the first keeps it.
-    public init(routines: [Routine]) {
-        let planned = routines.reduce(into: [Weekday: PlannedDay]()) { planned, routine in
-            for weekday in routine.weekdays where planned[weekday] == nil {
-                planned[weekday] = PlannedDay(weekday: weekday, routineID: routine.id, revision: routine.revision)
-            }
-        }
-        self.init(routines: routines, days: Array(planned.values))
+    /// The plan `store` holds.
+    public static func load(from store: any RoutineStore) async throws -> Self {
+        Self(routines: try await store.routines(), days: try await store.plannedDays())
     }
 
     /// The weekdays with a routine; empty when nothing is planned.

@@ -120,22 +120,13 @@ struct PlanActions: View {
             isPresented: $model.asksToReplace,
             titleVisibility: .visible
         ) {
-            replaceActions
+            Button {
+                Task { await model.startPlan() }
+            } label: {
+                Text("onboarding.plan.replace.confirm", bundle: .module)
+            }
         } message: {
             Text("onboarding.plan.replace.message", bundle: .module)
-        }
-    }
-
-    @ViewBuilder private var replaceActions: some View {
-        Button {
-            Task { await model.startPlan(replacing: true) }
-        } label: {
-            Text("onboarding.plan.replace.confirm", bundle: .module)
-        }
-        Button {
-            Task { await model.startPlan(replacing: false) }
-        } label: {
-            Text("onboarding.plan.replace.add", bundle: .module)
         }
     }
 

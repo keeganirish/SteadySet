@@ -78,7 +78,6 @@ struct ExerciseRecord: Codable, Equatable {
 struct RoutineRecord: Codable, Equatable {
     var id: UUID
     var name: String
-    var weekdays: [Int]
     var category: String?
     var gymProfileID: UUID?
     var versionOf: UUID?

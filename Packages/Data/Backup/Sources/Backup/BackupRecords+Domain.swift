@@ -40,7 +40,6 @@ extension RoutineRecord {
     init(_ routine: Routine) {
         id = routine.id
         name = routine.name
-        weekdays = routine.weekdays.map(\.rawValue).sorted()
         category = routine.category?.rawValue
         gymProfileID = routine.gymProfileID
         versionOf = routine.versionOf

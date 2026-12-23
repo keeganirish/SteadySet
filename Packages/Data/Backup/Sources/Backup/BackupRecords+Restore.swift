@@ -53,7 +53,6 @@ extension RoutineRecord {
             id: id,
             name: name,
             exercises: try exercises.map { item throws(DataImportError) in try item.domainValue() },
-            weekdays: try Read.weekdays(weekdays),
             category: try category.map { name throws(DataImportError) in try Read.value(name) },
             gymProfileID: gymProfileID,
             versionOf: versionOf,

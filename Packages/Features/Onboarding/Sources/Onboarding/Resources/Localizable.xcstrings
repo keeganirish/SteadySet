@@ -705,24 +705,13 @@
         }
       }
     },
-    "onboarding.plan.replace.add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep Both"
-          }
-        }
-      }
-    },
     "onboarding.plan.replace.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace Schedule"
+            "value" : "Replace My Week"
           }
         }
       }
@@ -733,7 +722,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replacing takes your current routines off their days. They stay in your list, and nothing is deleted."
+            "value" : "Your current routines stay saved, and nothing is deleted."
           }
         }
       }
@@ -744,7 +733,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replace your current schedule?"
+            "value" : "Replace My Week?"
           }
         }
       }
