@@ -2,16 +2,22 @@ import Domain
 import Foundation
 import Observation
 
-/// The routines tab: the person's saved routines, with delete and undo.
+/// The routines tab: My Week and the saved routines it's made from, with undo for every change.
 @MainActor
 @Observable
 public final class RoutineListModel {
+    /// A change that undo reverses.
+    public enum UndoableChange: Hashable, Sendable {
+        case deleted(Routine)
+        case planned(Weekday, previous: UUID?)
+    }
+
     /// My Week and every live routine by name.
     public private(set) var week = WeekPlan(routines: [], days: [])
     /// Exercise names for each routine's summary line.
     public private(set) var catalog = ExerciseCatalog([])
-    /// The routine just deleted, while the person can still undo it.
-    public private(set) var recentlyDeleted: Routine?
+    /// The last change, while the person can still undo it.
+    public private(set) var undoable: UndoableChange?
     /// The last error, until the screen shows it and clears it.
     public var failure: RoutinesFailure?
 
@@ -34,34 +40,60 @@ public final class RoutineListModel {
 
     /// An editor for `routine`, or for a new routine when `nil`.
     public func makeEditor(for routine: Routine?) -> RoutineEditorModel {
-        RoutineEditorModel(
-            editing: routine,
-            on: routine.map { week.weekdays(of: $0.id) } ?? [],
-            dependencies: dependencies
-        )
+        RoutineEditorModel(editing: routine, dependencies: dependencies)
     }
 
-    /// Soft-deletes `routine`; past workouts keep their link to it.
+    /// Routines to choose from for `weekday`, starting with the kind of workout it has now.
+    public func choices(for weekday: Weekday) -> [(category: RoutineCategory, routines: [Routine])] {
+        week.groups(in: catalog, startingWith: week[weekday]?.resolvedCategory(in: catalog))
+    }
+
+    /// Plans `routineID` for every `weekday`, or rest when `nil`.
+    public func plan(_ routineID: UUID?, on weekday: Weekday) async {
+        let previous = week[weekday]?.id
+        guard previous != routineID, await store(routineID, on: weekday) else { return }
+        undoable = .planned(weekday, previous: previous)
+    }
+
+    /// Soft-deletes `routine`; past workouts keep their link to it, and its days become rest.
     public func remove(_ routine: Routine) async {
         var deleted = routine
         deleted.deletedAt = dependencies.now()
         guard await save(&deleted) else { return }
-        recentlyDeleted = deleted
+        undoable = .deleted(deleted)
         await load()
     }
 
-    /// Brings back the routine deleted last.
-    public func undoDelete() async {
-        guard var restored = recentlyDeleted else { return }
-        restored.deletedAt = nil
-        guard await save(&restored) else { return }
-        recentlyDeleted = nil
-        await load()
+    /// Reverses the last change.
+    public func undo() async {
+        switch undoable {
+        case .deleted(var routine):
+            routine.deletedAt = nil
+            guard await save(&routine) else { return }
+            await load()
+        case .planned(let weekday, let previous):
+            guard await store(previous, on: weekday) else { return }
+        case nil:
+            return
+        }
+        undoable = nil
     }
 
     /// Stops offering undo, as when the person moves on.
     public func dismissUndo() {
-        recentlyDeleted = nil
+        undoable = nil
+    }
+
+    private func store(_ routineID: UUID?, on weekday: Weekday) async -> Bool {
+        let day = PlannedDay(weekday: weekday, routineID: routineID, revision: await dependencies.revisions.next())
+        do {
+            try await dependencies.routines.save([], days: [day])
+        } catch {
+            failure = .saveFailed
+            return false
+        }
+        await load()
+        return true
     }
 
     private func save(_ routine: inout Routine) async -> Bool {

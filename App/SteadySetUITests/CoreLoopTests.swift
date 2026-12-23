@@ -17,6 +17,7 @@ final class CoreLoopTests: XCTestCase {
 
         openTab("Routines", in: app)
         createRoutine(named: "Push Day", in: app)
+        planFirstDay(with: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
         app.buttons["routines.start"].firstMatch.tap()
@@ -52,6 +53,20 @@ final class CoreLoopTests: XCTestCase {
     private func checkSpokenRest(in app: XCUIApplication) {
         let value = app.descendants(matching: .any)["Rest remaining"].firstMatch.value as? String ?? ""
         XCTAssertTrue(value.contains("minute") || value.contains("second"), "Rest countdown value: \(value)")
+    }
+
+    /// Gives the first day of My Week `routine`, so the week shows it.
+    @MainActor
+    private func planFirstDay(with routine: String, in app: XCUIApplication) {
+        let day = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'week.day.'")).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: timeout))
+        day.tap()
+        let rest = app.buttons["dayPicker.rest"]
+        XCTAssertTrue(rest.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "3a Day choices")
+        app.buttons["dayPicker.routine"].firstMatch.tap()
+        waitUntilGone(rest)
+        XCTAssertTrue(day.label.contains(routine))
     }
 
     /// Finds the workout in history, charts its exercise, then starts it again.
