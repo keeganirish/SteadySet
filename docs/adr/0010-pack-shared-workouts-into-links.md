@@ -13,7 +13,8 @@ whole, so it must be short, and anyone can write one, so the app can't trust wha
 
 The workouts are packed into the part of a web address after `#`, which browsers don't send to
 the server. The packed part is base64url text holding a compact byte layout and a CRC-32
-checksum, at most 2,000 characters. It holds names, days, exercises, sets, rep ranges and rest.
+checksum, with a dash after every 64 characters. It is at most 1,900 characters and seven
+routines, one for each day of the week. It holds names, days, exercises, sets, rep ranges and rest.
 The types that are packed have no field for weights, places, history or the sender.
 
 | Part | Bytes |
@@ -50,5 +51,10 @@ Sent links live in message threads for years, so version 1 must always open. `Ex
 `LinkFormat.muscleGroups` and `LinkFormat.equipment` can only be appended to. Every later version
 keeps the base64url text, the trailing checksum and the leading version number, so an older app
 can tell a newer link from a damaged one. An exercise added in a later version also asks the
-receiver to update. The 2,000-character limit is an estimate until long links have been tried in
-Messages on real iPhones.
+receiver to update.
+
+The dashes and the length limit come from tests with links pasted into Messages on an iPhone
+(2026-12-23). Without regular dashes, a link with 254 characters in a row opened and one with 539
+was cut at `#`, so the workouts arrived as plain text. With a dash at least every 67 characters,
+links of up to 1,960 characters in total opened. Base64url also uses dashes, so a reader removes
+the added ones by position.

@@ -20,7 +20,7 @@ struct SharedWorkoutsPackingTests {
         "One value outside what the app accepts rejects the whole link",
         arguments: [
             [1, 0],  // no routines
-            [1, 21],  // more routines than allowed
+            [1, 8],  // more routines than allowed
             [1, 1, 1, 65, 2, 0],  // no exercises
             [1, 1, 1, 65, 2, 41],  // more exercises than allowed
             [1, 1, 0, 2, 1, 1, 3, 8, 4, 0],  // empty name
