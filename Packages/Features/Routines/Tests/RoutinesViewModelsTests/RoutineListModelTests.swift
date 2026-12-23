@@ -184,7 +184,7 @@ struct RoutineListModelTests {
         await list.plan(added.id, on: .monday)
         await list.plan(added.id, on: .friday)
 
-        list.offerUndo(of: ReplacedWeek(days: before, added: [added]))
+        list.offerUndo(of: .autofilled(ReplacedWeek(days: before, added: [added])))
         await list.undo()
 
         #expect(list.week[.monday]?.id == push.id)

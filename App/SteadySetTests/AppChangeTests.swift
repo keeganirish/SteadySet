@@ -31,6 +31,11 @@ struct AppChangeTests {
         #expect(AppChange.cameForward.outdatedParts == [.summary])
     }
 
+    @Test("Workouts saved from a link update the routines and what's due next")
+    func updatesPlan() {
+        #expect(Set(AppChange.workoutsReceived.outdatedParts) == [.routines, .summary, .widgets])
+    }
+
     @Test("Launching and leaving the app update the widgets", arguments: [.launched, .leftApp] as [AppChange])
     func updatesWidgets(change: AppChange) {
         #expect(change.outdatedParts == [.widgets])

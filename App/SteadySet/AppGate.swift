@@ -13,6 +13,8 @@ struct AppGate: View {
     }
 
     @State private var stage = Stage.loading
+    /// A link to shared workouts, kept until setup is done and no workout is in progress.
+    @State private var receivedLink: URL?
     @State private var onboarding: OnboardingModel
     @AppStorage(AppConfig.appearanceKey) private var appearance = Appearance.system
     private let dependencies: AppDependencies
@@ -24,14 +26,17 @@ struct AppGate: View {
         self.log = log
     }
 
-    // The link is handled here rather than in the app's screens because one that launches the
-    // app arrives while the stage is still loading, before those screens exist.
+    // Links are handled here rather than in the app's screens because one that launches
+    // the app arrives while the stage is still loading, before those screens exist.
     var body: some View {
         current
             .preferredColorScheme(appearance.colorScheme)
             .onOpenURL { url in
-                guard let routineID = WorkoutLink.routineID(in: url) else { return }
-                Task { await dependencies.startWorkout(routineID: routineID, in: log) }
+                if let routineID = WorkoutLink.routineID(in: url) {
+                    Task { await dependencies.startWorkout(routineID: routineID, in: log) }
+                } else if url.host() == AppConfig.sharedWorkoutPage.host() {
+                    receivedLink = url
+                }
             }
     }
 
@@ -44,8 +49,17 @@ struct AppGate: View {
         case .setup:
             OnboardingView(model: onboarding)
                 .onChange(of: onboarding.isFinished) { Task { await finishSetup() } }
+                .onChange(of: onboarding.step) { _, step in
+                    // The friend's workouts take the place of the suggested plan.
+                    if step == .plan, receivedLink != nil { Task { await onboarding.buildOwn() } }
+                }
         case .ready:
-            RootView(dependencies: dependencies, log: log, appearance: $appearance) { Task { await startOver() } }
+            RootView(
+                dependencies: dependencies,
+                log: log,
+                appearance: $appearance,
+                receivedLink: $receivedLink
+            ) { Task { await startOver() } }
         }
     }
 
