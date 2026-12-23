@@ -1,6 +1,6 @@
 # 0003. Generate the Xcode project with XcodeGen
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 
 ## Context

@@ -1,6 +1,6 @@
 # 0008. Sign and upload builds from GitHub Actions with cloud signing
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-22
 
 ## Context

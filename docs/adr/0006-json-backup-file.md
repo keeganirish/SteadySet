@@ -1,6 +1,6 @@
 # 0006. Back up to a versioned JSON file
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-19
 
 ## Context

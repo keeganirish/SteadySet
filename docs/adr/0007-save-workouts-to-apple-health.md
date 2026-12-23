@@ -1,6 +1,6 @@
 # 0007. Save finished workouts to Apple Health through one recorder
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-19
 
 ## Context
@@ -38,4 +38,4 @@ of Physical Activities, code 02054) times body weight times hours. The body weig
 only for this and is never stored or synced. Deleting a workout deletes its Health copy and the
 energy sample, which is filed under its own sync identifier. Saves happen in the app while it is open, since
 HealthKit can refuse writes while the device is locked. The HealthKit client cannot run in
-CI, so its few lines are verified on a device.
+CI, so its few lines need a check on a device before each release.

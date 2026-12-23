@@ -1,6 +1,6 @@
 # 0004. Split each feature package into a view-model target and a view target
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-18
 
 ## Context
