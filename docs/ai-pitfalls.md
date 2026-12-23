@@ -18,7 +18,7 @@ Sources behind the SteadySet engineering rules, collected 2026-12-18. Each rule 
 | E9 | "Almost right" code. 45% of developers name almost-right AI output their top frustration; 66% spend more time fixing it; trust in AI accuracy fell from 40% to 29%. | [Stack Overflow 2025 survey](https://stackoverflow.blog/2025/07/29/developers-remain-willing-but-reluctant-to-use-ai-the-2025-developer-survey-results-are-here) | AI-02, T-01 |
 | E10 | Perceived speed is not real speed. Experienced devs were 19% slower with AI on their own repos while believing they were 20% faster (16 devs, 246 issues). METR notes these results are now dated. | [METR, Jul 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) | G-01, AI-03 |
 
-## 2. Common signs of AI-written code (practitioner consensus, not a single study)
+## 2. Common quality problems in AI-written code (practitioner consensus, not a single study)
 
 Narrating comments (`// Create the view model`), defensive `if let` chains around
 values that can't be nil, unused parameters "for future use", one-implementation
@@ -45,4 +45,4 @@ assert a mock returned what the mock was told to return.
 | Tests depend on `Date()` / locale and flake | Streaks, dates | C-08, T-04 |
 | Analytics events carry user IDs or weights | Analytics retention policy | S-07 |
 | Tokens stored in `UserDefaults` | Common AI default | S-04 |
-| Repository history shows a 3,000-line "Initial commit" | Fast AI generation | G-01 to G-04 |
+| A 3,000-line commit is too large to review | Fast AI generation | G-01 to G-04 |
