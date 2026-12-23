@@ -8,17 +8,21 @@ public struct PlanChanges: Sendable {
     public var switchedDays: [SwitchedDay]
     /// Places to train; one with `deletedAt` set is hidden from then on.
     public var places: [GymProfile]
+    /// The person's own exercises that the routines need.
+    public var exercises: [Exercise]
 
     /// Collects the records to save.
     public init(
         routines: [Routine] = [],
         days: [PlannedDay] = [],
         switchedDays: [SwitchedDay] = [],
-        places: [GymProfile] = []
+        places: [GymProfile] = [],
+        exercises: [Exercise] = []
     ) {
         self.routines = routines
         self.days = days
         self.switchedDays = switchedDays
         self.places = places
+        self.exercises = exercises
     }
 }

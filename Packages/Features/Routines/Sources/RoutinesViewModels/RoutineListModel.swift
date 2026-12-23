@@ -121,15 +121,8 @@ public final class RoutineListModel {
 
     private func restore(_ replaced: ReplacedWeek) async -> Bool {
         let revision = await dependencies.revisions.next()
-        let deleted = replaced.added.map { routine in
-            var routine = routine
-            routine.deletedAt = dependencies.now()
-            routine.revision = revision
-            return routine
-        }
         do {
-            let days = PlannedDay.week(replaced.routineIDs, revision: revision)
-            try await dependencies.routines.save(deleted, days: days)
+            try await dependencies.routines.save(replaced.undo(at: dependencies.now(), revision: revision))
         } catch {
             failure = .saveFailed
             return false

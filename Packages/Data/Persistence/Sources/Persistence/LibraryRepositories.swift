@@ -124,6 +124,7 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         for day in changes.days { try modelContext.stage(day, as: PlannedDayEntity.self) }
         for switched in changes.switchedDays { try modelContext.stage(switched, as: SwitchedDayEntity.self) }
         for place in changes.places { try modelContext.stage(place, as: GymProfileEntity.self) }
+        for exercise in changes.exercises { try modelContext.stage(exercise, as: ExerciseEntity.self) }
     }
 
     /// The weekdays planned with a live routine. Routines are read by ID alone, so one whose
