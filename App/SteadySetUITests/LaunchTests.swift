@@ -23,6 +23,7 @@ final class LaunchTests: XCTestCase {
 
 extension XCTestCase {
     private static let longestWait: TimeInterval = 30
+    private static let longPress: TimeInterval = 2
 
     /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
     var timeout: TimeInterval { Self.longestWait }
@@ -42,6 +43,16 @@ extension XCTestCase {
     @MainActor
     func openTab(_ title: String, in app: XCUIApplication) {
         app.tabBars.buttons[title].firstMatch.tap()
+    }
+
+    /// Long-presses an element until its menu shows the item. A busy Simulator can lose the first press.
+    @MainActor
+    func openMenu(of element: XCUIElement, showing item: XCUIElement) {
+        element.press(forDuration: Self.longPress)
+        if !item.waitForExistence(timeout: timeout) {
+            element.press(forDuration: Self.longPress)
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: timeout))
     }
 
     /// Keeps a screenshot in the result bundle; CI exports these as the PR's preview.
