@@ -53,7 +53,7 @@ struct AppDependencies {
         return Self(
             dashboard: .live(stores: summaryStores, defaults: defaults, now: now),
             bodyWeight: .live(container: container, revisions: revisions, preferences: preferences),
-            routines: .live(stores: (exercises, routines), revisions: revisions, preferences: preferences),
+            routines: .live(stores: widgetSources, revisions: revisions, preferences: preferences),
             logging: .live(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routines, health: health),
                 revisions: revisions,
@@ -141,13 +141,14 @@ extension OnboardingDependencies {
 extension RoutinesDependencies {
     /// Routines read and write the live stores and follow the person's defaults as they change.
     static func live(
-        stores: (exercises: any ExerciseStore, routines: any RoutineStore),
+        stores: WidgetSnapshots.Sources,
         revisions: RevisionClock,
         preferences: ProfilePreferences
     ) -> Self {
         Self(
             exercises: stores.exercises,
             routines: stores.routines,
+            workouts: stores.workouts,
             revisions: revisions,
             now: AppDependencies.now,
             makeID: AppDependencies.makeID,

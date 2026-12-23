@@ -18,6 +18,7 @@ struct RoutinesFixture {
         dependencies = RoutinesDependencies(
             exercises: stores,
             routines: stores,
+            workouts: stores,
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
             now: { Self.now },
             makeID: { ids.make() },

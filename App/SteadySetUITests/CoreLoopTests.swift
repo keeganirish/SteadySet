@@ -146,7 +146,7 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
         exercise.tap()
         // The set rows exist while the picker still covers them, and a long press then is lost.
-        waitUntilGone(app.searchFields.firstMatch)
+        waitUntilGone(app.searchFields["Search exercises"])
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")

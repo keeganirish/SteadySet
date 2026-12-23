@@ -686,6 +686,17 @@
         }
       }
     },
+    "routines.lastDone %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last done %@"
+          }
+        }
+      }
+    },
     "routines.new" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -693,6 +704,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Routine"
+          }
+        }
+      }
+    },
+    "routines.search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search routines or exercises"
           }
         }
       }

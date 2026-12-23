@@ -16,6 +16,10 @@ public final class RoutineListModel {
     public private(set) var week = WeekPlan(routines: [], days: [])
     /// Exercise names for each routine's summary line.
     public private(set) var catalog = ExerciseCatalog([])
+    /// When each routine was last finished; one never done has no entry.
+    public private(set) var lastDone: [UUID: Date] = [:]
+    /// Search text, matched against routine and exercise names.
+    public var query = ""
     /// The last change, while the person can still undo it.
     public private(set) var undoable: UndoableChange?
     /// The last error, until the screen shows it and clears it.
@@ -28,11 +32,22 @@ public final class RoutineListModel {
         self.dependencies = dependencies
     }
 
-    /// Reads routines and exercises from storage.
+    /// Whether ``query`` narrows the list.
+    public var isSearching: Bool { !trimmedQuery.isEmpty }
+
+    /// Routines matching ``query``, by category.
+    public var results: [(category: RoutineCategory, routines: [Routine])] {
+        week.groups(in: catalog, matching: trimmedQuery)
+    }
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
+
+    /// Reads routines, exercises and when each routine was last done from storage.
     public func load() async {
         do {
             catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
             week = try await WeekPlan.load(from: dependencies.routines)
+            lastDone = Routine.lastTrained(in: try await dependencies.workouts.finishedWorkouts())
         } catch {
             failure = .loadFailed
         }

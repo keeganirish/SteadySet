@@ -25,6 +25,11 @@ extension Routine {
         return isShare(pull, of: upper, atLeast: Self.sidePercent) ? .pull : .upperBody
     }
 
+    func matches(_ query: String, in catalog: ExerciseCatalog) -> Bool {
+        query.isEmpty || name.localizedStandardContains(query)
+            || exercises.contains { catalog[$0.exerciseID]?.name.localizedStandardContains(query) ?? false }
+    }
+
     private func isShare(_ sets: Int, of total: Int, atLeast percent: Int) -> Bool {
         sets * Self.wholePercent >= total * percent
     }
@@ -58,12 +63,16 @@ private enum BodyRegion {
 
 extension WeekPlan {
     /// Every live routine under its category heading, keeping the display order within each.
-    /// `first` comes before the others, so a Push day lists push routines at the top.
+    /// `query` keeps the routines with it in their name or an exercise's name. `first` comes
+    /// before the others, so a Push day lists push routines at the top.
     public func groups(
         in catalog: ExerciseCatalog,
+        matching query: String = "",
         startingWith first: RoutineCategory? = nil
     ) -> [(category: RoutineCategory, routines: [Routine])] {
-        let filed = Dictionary(grouping: routines) { $0.resolvedCategory(in: catalog) }
+        let filed = Dictionary(grouping: routines.filter { $0.matches(query, in: catalog) }) {
+            $0.resolvedCategory(in: catalog)
+        }
         let order = [first].compactMap(\.self) + RoutineCategory.allCases.filter { $0 != first }
         return order.compactMap { category in filed[category].map { (category, $0) } }
     }

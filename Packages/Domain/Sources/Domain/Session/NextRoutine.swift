@@ -41,14 +41,20 @@ extension Routine {
         return nil
     }
 
-    /// One never trained, else the one trained longest ago, so a rotation carries on after a
-    /// missed day.
-    static func leastRecentlyTrained(_ routines: [Routine], after workouts: [Workout]) -> Routine? {
+    /// When each routine was last finished, by routine; one never trained has no entry.
+    public static func lastTrained(in workouts: [Workout]) -> [UUID: Date] {
         var lastTrained: [UUID: Date] = [:]
         for workout in workouts {
             guard let routineID = workout.routineID, let endedAt = workout.endedAt else { continue }
             lastTrained[routineID] = max(lastTrained[routineID] ?? endedAt, endedAt)
         }
+        return lastTrained
+    }
+
+    /// One never trained, else the one trained longest ago, so a rotation carries on after a
+    /// missed day.
+    static func leastRecentlyTrained(_ routines: [Routine], after workouts: [Workout]) -> Routine? {
+        let lastTrained = lastTrained(in: workouts)
         return routines.min { first, second in
             switch (lastTrained[first.id], lastTrained[second.id]) {
             case (nil, .some): true
