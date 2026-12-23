@@ -20,8 +20,14 @@ struct RoutinesFixture {
     let ids = SequentialIDs()
     let dependencies: RoutinesDependencies
 
-    init() {
+    /// `equipment` is what the person chose in setup; `nil` when they skipped it.
+    init(equipment: Set<Equipment>? = nil) {
         let ids = ids
+        let preferences = Preferences(
+            unit: Preferences.standard.unit,
+            rest: Preferences.standard.rest,
+            equipment: equipment
+        )
         dependencies = RoutinesDependencies(
             exercises: stores,
             routines: stores,
@@ -29,7 +35,7 @@ struct RoutinesFixture {
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
             now: { Self.now },
             makeID: { ids.make() },
-            preferences: { .standard },
+            preferences: { preferences },
             shareLink: Self.shareLink
         )
     }

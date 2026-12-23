@@ -45,9 +45,13 @@ extension UserProfile: Validatable {
 }
 
 extension UserProfile {
-    /// The unit and rest features fall back on.
+    /// The unit and rest features fall back on, and the equipment the person has.
     public var preferences: Preferences {
-        Preferences(unit: weightUnit, rest: defaultRest ?? RoutineExercise.fallbackRest)
+        Preferences(
+            unit: weightUnit,
+            rest: defaultRest ?? RoutineExercise.fallbackRest,
+            equipment: training?.equipment
+        )
     }
 }
 
@@ -60,10 +64,13 @@ public struct Preferences: Equatable, Sendable {
     public var unit: WeightUnit
     /// Rest between sets.
     public var rest: Duration
+    /// What the person can train with; `nil` until they answer that question in setup.
+    public var equipment: Set<Equipment>?
 
-    /// Defaults of `unit` and `rest`.
-    public init(unit: WeightUnit, rest: Duration) {
+    /// Defaults of `unit` and `rest`, with the person's `equipment` if known.
+    public init(unit: WeightUnit, rest: Duration, equipment: Set<Equipment>? = nil) {
         self.unit = unit
         self.rest = rest
+        self.equipment = equipment
     }
 }

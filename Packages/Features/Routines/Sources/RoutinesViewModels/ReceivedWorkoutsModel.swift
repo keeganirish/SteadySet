@@ -6,7 +6,7 @@ import Observation
 /// Nothing is stored until the person chooses to.
 @MainActor
 @Observable
-final class ReceivedWorkoutsModel: Identifiable {
+public final class ReceivedWorkoutsModel: Identifiable {
     /// A way to put the workouts on My Week.
     enum Placement: Hashable, Sendable {
         /// Onto chosen days, keeping the others.
@@ -18,30 +18,30 @@ final class ReceivedWorkoutsModel: Identifiable {
     }
 
     /// Why the link can't be opened; `nil` when it can.
-    private(set) var linkError: WorkoutLinkError?
+    public private(set) var linkError: WorkoutLinkError?
     /// The workouts as they would be saved, once ``load()`` has matched them with what's stored.
-    private(set) var workouts: ReceivedWorkouts?
+    public private(set) var workouts: ReceivedWorkouts?
     /// My Week and the person's own routines.
     private(set) var week = WeekPlan(routines: [], days: [])
     /// Every exercise, with the ones the link adds.
-    private(set) var catalog = ExerciseCatalog([])
+    public private(set) var catalog = ExerciseCatalog([])
     /// What saving replaced, so the app can offer to undo it. Set once everything is saved.
-    private(set) var replaced: ReplacedWeek?
+    public private(set) var replaced: ReplacedWeek?
     /// The last error, until the screen shows it and clears it.
-    var failure: RoutinesFailure?
+    public var failure: RoutinesFailure?
 
     private var isSaving = false
     private let link: URL
     private let dependencies: RoutinesDependencies
 
     /// Opens `link`, which may come from anyone.
-    init(link: URL, dependencies: RoutinesDependencies) {
+    public init(link: URL, dependencies: RoutinesDependencies) {
         self.link = link
         self.dependencies = dependencies
     }
 
     /// Reads the link and matches its workouts with the person's routines and exercises.
-    func load() async {
+    public func load() async {
         guard workouts == nil else { return }
         do {
             let shared = try dependencies.shareLink.workouts(in: link)
@@ -63,6 +63,9 @@ final class ReceivedWorkoutsModel: Identifiable {
         }
     }
 
+    /// Whether the person already has every workout, unchanged.
+    public var ownsAll: Bool { workouts?.routines.contains(where: \.isNew) == false }
+
     /// The ways to put the workouts on My Week.
     var placements: [Placement] {
         let received = workouts?.routines ?? []
@@ -70,6 +73,14 @@ final class ReceivedWorkoutsModel: Identifiable {
         let isWeek = max(sessions, received.count) > 1
         if week.workoutDays.isEmpty { return isWeek ? [.startWeek] : [.add] }
         return isWeek ? [.add, .replace] : [.add]
+    }
+
+    /// Equipment the workouts use that the person didn't choose in setup, in a fixed order.
+    public var missingEquipment: [Equipment] {
+        guard let owned = dependencies.preferences().equipment, let workouts else { return [] }
+        let exercises = workouts.routines.flatMap(\.routine.exercises)
+        let needed = Set(exercises.compactMap { catalog[$0.exerciseID]?.equipment })
+        return Equipment.allCases.filter { $0 != .bodyweight && needed.contains($0) && !owned.contains($0) }
     }
 
     /// A suggested week with the workouts in it, for the person to adjust and pass to ``save(_:)``.
@@ -88,7 +99,7 @@ final class ReceivedWorkoutsModel: Identifiable {
     }
 
     /// Saves the workouts, and My Week as in `arrangement` if there is one, all at once or not at all.
-    func save(_ arrangement: WeekArrangement? = nil) async {
+    public func save(_ arrangement: WeekArrangement? = nil) async {
         // A second tap would remember the new week as the one to restore.
         guard let workouts, !isSaving, replaced == nil else { return }
         isSaving = true
