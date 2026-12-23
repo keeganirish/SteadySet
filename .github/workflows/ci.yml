@@ -98,6 +98,9 @@ jobs:
       - name: Supabase RLS on every table (S-01)
         run: bash scripts/check-rls.sh
 
+      - name: Coverage gate self-test (T-09)
+        run: bash scripts/test-check-coverage.sh
+
       - name: Duplicate code report (M-01, non-blocking)
         if: hashFiles('**/*.swift') != ''
         continue-on-error: true
