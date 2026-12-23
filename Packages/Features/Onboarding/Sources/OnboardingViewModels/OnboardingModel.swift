@@ -173,11 +173,16 @@ public final class OnboardingModel {
     }
 
     /// Whether starting would plan at least one workout.
-    public var canStart: Bool { autofill.map { !$0.week.isEmpty } ?? true }
+    public var canStart: Bool { autofill.map { !$0.plan.week.isEmpty } ?? true }
 
     /// Changes what one day of the filled week holds.
     public func choose(_ choice: AutofillDraft.Choice, on weekday: Weekday) {
         autofill?.set(choice, on: weekday)
+    }
+
+    /// Fills one day of the week with a workout from the preset plan.
+    public func suggestWorkout(on weekday: Weekday) {
+        autofill?.suggest(on: weekday, makeID: dependencies.makeID)
     }
 
     /// Starts the plan, asking first when My Week already has other workouts.
@@ -185,7 +190,7 @@ public final class OnboardingModel {
         do {
             let current = try await WeekPlan.load(from: dependencies.routines)
             // Leaves out this plan's own routines, which a failed first try may have saved.
-            let ownIDs = autofill == nil ? routineIDs : []
+            let ownIDs = autofill.map { Array($0.plan.added.keys) } ?? routineIDs
             if current.workoutDays.isSubset(of: Set(ownIDs.flatMap(current.weekdays(of:)))) {
                 await startPlan()
             } else {
@@ -201,7 +206,7 @@ public final class OnboardingModel {
     public func startPlan() async {
         guard let training = training(goal: planGoal) else { return }
         let revision = await dependencies.revisions.next()
-        let (added, week) = autofill.map { ([:], $0.week) } ?? presetPlan
+        let (added, week) = autofill?.plan ?? presetPlan
         let routines = added.map { id, planned in
             Routine(id: id, name: dependencies.dayName(planned.day), exercises: planned.exercises, revision: revision)
         }
@@ -229,12 +234,6 @@ public final class OnboardingModel {
             preset.added[planned.1] = planned.0
             for weekday in planned.0.weekdays { preset.week[weekday] = planned.1 }
         }
-    }
-
-    private struct SavedRoutines {
-        let routines: [Routine]
-        let workoutDays: Set<Weekday>
-        let catalog: ExerciseCatalog
     }
 
     private func makeDraft() -> AutofillDraft? {
@@ -279,4 +278,11 @@ public final class OnboardingModel {
         }
         isFinished = true
     }
+}
+
+/// What Find a Plan needs to fill a week from the person's own routines.
+private struct SavedRoutines {
+    let routines: [Routine]
+    let workoutDays: Set<Weekday>
+    let catalog: ExerciseCatalog
 }

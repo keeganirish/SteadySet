@@ -9,7 +9,9 @@ public struct AutofillDraft: Sendable {
         case matched(Routine, fitsGoal: Bool)
         /// A saved routine the person picked instead.
         case picked(Routine)
-        /// No saved routine suits the day; it becomes a rest day unless the person picks one.
+        /// A new routine from the preset plan, saved with the week under this ID.
+        case suggested(PlannedRoutine, id: UUID)
+        /// No saved routine suits the day; it becomes a rest day unless the person fills it.
         case open
         /// The person chose to rest.
         case rest
@@ -32,6 +34,7 @@ public struct AutofillDraft: Sendable {
     public private(set) var days: [Day]
     /// Every saved routine, to pick from instead.
     public let routines: [Routine]
+    private let profile: TrainingProfile
 
     /// The week Autofill proposes for `profile` from `routines`.
     init(routines: [Routine], for profile: TrainingProfile, catalog: ExerciseCatalog) {
@@ -45,6 +48,7 @@ public struct AutofillDraft: Sendable {
             return Day(weekday: filled.weekday, kind: filled.day, choice: match ?? .open)
         }
         self.routines = routines
+        self.profile = profile
     }
 
     mutating func set(_ choice: Choice, on weekday: Weekday) {
@@ -52,12 +56,28 @@ public struct AutofillDraft: Sendable {
         days[index].choice = choice
     }
 
-    /// The routine for each day that has one.
-    var week: [Weekday: UUID] {
-        days.reduce(into: [:]) { week, day in
+    /// Fills `weekday` with the preset plan's workout for its kind of day. Two days of the same
+    /// kind share one routine.
+    mutating func suggest(on weekday: Weekday, makeID: () -> UUID) {
+        guard let kind = days.first(where: { $0.weekday == weekday })?.kind else { return }
+        let existing = days.lazy.compactMap { day -> Choice? in
+            if day.kind == kind, case .suggested = day.choice { day.choice } else { nil }
+        }.first
+        let added = Choice.suggested(ProgramBuilder.routine(for: kind, profile, makeID: makeID), id: makeID())
+        set(existing ?? added, on: weekday)
+    }
+
+    /// The week to save: new routines to create, and the routine for each day that has one.
+    var plan: (added: [UUID: PlannedRoutine], week: [Weekday: UUID]) {
+        days.reduce(into: ([:], [:])) { plan, day in
             switch day.choice {
-            case .matched(let routine, _), .picked(let routine): week[day.weekday] = routine.id
-            case .open, .rest: break
+            case .matched(let routine, _), .picked(let routine):
+                plan.week[day.weekday] = routine.id
+            case .suggested(let planned, let id):
+                plan.added[id] = planned
+                plan.week[day.weekday] = id
+            case .open, .rest:
+                break
             }
         }
     }
