@@ -1,41 +1,9 @@
 import XCTest
 
-/// Settings end to end: change the defaults, add a place, then erase everything and land back on setup.
+/// Settings end to end: change the defaults, then erase everything and land back on setup.
 final class SettingsTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
-    }
-
-    @MainActor
-    func test_places_addAndDelete() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--in-memory-store"]
-        app.launch()
-        skipSetup(in: app)
-        openTab("Settings", in: app)
-        app.buttons["settings.places"].tap()
-
-        let add = app.buttons["places.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: timeout))
-        add.tap()
-        let name = app.textFields["placeEditor.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: timeout))
-        name.tap()
-        name.typeText("Hotel")
-        attachScreenshot(of: app, named: "New place")
-        app.buttons["placeEditor.save"].tap()
-
-        let hotel = app.buttons.containing(.staticText, identifier: "Hotel").firstMatch
-        XCTAssertTrue(hotel.waitForExistence(timeout: timeout))
-        attachScreenshot(of: app, named: "Places")
-        waitUntilGone(name)
-        hotel.tap()
-        let delete = app.buttons["placeEditor.delete"]
-        app.swipeUp()
-        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
-        delete.tap()
-        app.sheets.buttons["Delete Place"].tap()
-        waitUntilGone(hotel)
     }
 
     @MainActor

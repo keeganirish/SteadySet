@@ -29,6 +29,28 @@ extension XCTestCase {
     /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
     var timeout: TimeInterval { Self.longestWait }
 
+    /// Creates a routine with one exercise from the Routines tab.
+    @MainActor
+    func createRoutine(named name: String, with exerciseName: String = "Barbell Bench Press", in app: XCUIApplication) {
+        let newRoutine = app.buttons["routines.new"].firstMatch
+        XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
+        newRoutine.tap()
+
+        let nameField = app.textFields["routineEditor.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
+        nameField.tap()
+        nameField.typeText(name)
+
+        app.buttons["routineEditor.addExercise"].tap()
+        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
+        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "2 Exercise picker")
+        exercise.tap()
+
+        XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
+        app.buttons["routineEditor.save"].tap()
+    }
+
     /// Leaves first-launch setup for tests that start from an empty app.
     @MainActor
     func skipSetup(in app: XCUIApplication) {
