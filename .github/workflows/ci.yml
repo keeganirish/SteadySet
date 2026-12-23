@@ -1,10 +1,10 @@
 name: hang probe (throwaway)
 concurrency:
-  group: hang-probe
+  group: hang-probe-b
   cancel-in-progress: true
 on:
   push:
-    branches: [claude/v1-hang-probe]
+    branches: [claude/v1-hang-probe-b]
 permissions:
   contents: read
 jobs:
@@ -44,14 +44,17 @@ jobs:
           done
           S
           bash watch.sh & w=$!
-          for n in 1 2 3 4 5; do
-            xcrun simctl shutdown "$UDID"; xcrun simctl erase "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b >/dev/null
+          for n in 1 2 3 4; do
+            if [ "$n" -gt 1 ]; then xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; fi
+            xcrun simctl bootstatus "$UDID" -b >/dev/null || true
+            xcrun simctl io "$UDID" recordVideo --force "v$n.mp4" >/dev/null 2>&1 & v=$!
             echo "ROUND|$n"
             rm -rf build/r.xcresult
             xcodebuild test-without-building -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -destination "id=$UDID" -derivedDataPath build/dd \
               -only-testing:SteadySetUITests/CoreLoopTests/test_coreLoop_createRoutineLogSetAndFinish_showsInHistory \
               -resultBundlePath build/r.xcresult > out.txt 2>&1 || true
-            grep -E "error:|Test Case|    t =.*(Tap|idle notification|retry)" out.txt
+            kill -INT $v || true
+            grep -E "error:|Test Case|    t =.*(Tap|idle notification|retry)" out.txt || tail -5 out.txt
             if grep -q "Timed out while\|idle notification not received" out.txt; then break; fi
           done
-          kill $w
+          kill $w || true
