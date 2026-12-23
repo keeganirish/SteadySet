@@ -520,28 +520,6 @@
         }
       }
     },
-    "routineEditor.schedule" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schedule"
-          }
-        }
-      }
-    },
-    "routineEditor.schedule.footer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick the days you do this routine. Summary suggests it on those days."
-          }
-        }
-      }
-    },
     "routineEditor.sets %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -748,6 +726,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lb"
+          }
+        }
+      }
+    },
+    "week.changed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed"
+          }
+        }
+      }
+    },
+    "week.day.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes this day's workout"
+          }
+        }
+      }
+    },
+    "week.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day to change its workout. The change repeats every week."
+          }
+        }
+      }
+    },
+    "week.rest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        }
+      }
+    },
+    "week.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Week"
           }
         }
       }

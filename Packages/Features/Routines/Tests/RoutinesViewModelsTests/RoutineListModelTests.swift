@@ -38,9 +38,9 @@ struct RoutineListModelTests {
         #expect(list.week.routines.isEmpty)
         #expect(await fixture.stores.routines().isEmpty)
 
-        await list.undoDelete()
+        await list.undo()
         #expect(list.week.routines.map(\.id) == [routine.id])
-        #expect(list.recentlyDeleted == nil)
+        #expect(list.undoable == nil)
     }
 
     @Test("A delete that can't be saved leaves the routine listed")
@@ -54,6 +54,81 @@ struct RoutineListModelTests {
 
         #expect(list.week.routines.map(\.id) == [routine.id])
         #expect(list.failure == .saveFailed)
-        #expect(list.recentlyDeleted == nil)
+        #expect(list.undoable == nil)
+    }
+
+    @Test("Changing a day replaces its workout every week, and undo brings the old one back")
+    func planAndUndo() async throws {
+        let (push, legs) = (try await savedRoutine("Push"), try await savedRoutine("Legs"))
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await list.plan(push.id, on: .monday)
+        await list.plan(push.id, on: .friday)
+
+        await list.plan(legs.id, on: .friday)
+        #expect(list.week[.monday]?.id == push.id)
+        #expect(list.week[.friday]?.id == legs.id)
+
+        await list.undo()
+        #expect(list.week[.friday]?.id == push.id)
+        #expect(list.undoable == nil)
+    }
+
+    @Test("Choosing rest empties the day; choosing what it already has changes nothing")
+    func planRest() async throws {
+        let push = try await savedRoutine("Push")
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await list.plan(push.id, on: .monday)
+        await list.plan(nil, on: .monday)
+        #expect(list.week.workoutDays.isEmpty)
+        list.dismissUndo()
+
+        await list.plan(nil, on: .monday)
+
+        #expect(list.undoable == nil)
+    }
+
+    @Test("Deleting a planned routine rests its days, and undo restores them")
+    func deletePlanned() async throws {
+        let push = try await savedRoutine("Push")
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await list.plan(push.id, on: .monday)
+
+        await list.remove(push)
+        #expect(list.week.workoutDays.isEmpty)
+
+        await list.undo()
+        #expect(list.week.workoutDays == [.monday])
+    }
+
+    @Test("A day's choices start with the kind of workout it has now")
+    func choices() async throws {
+        let push = try await savedRoutine("Push")
+        var legs = try await savedRoutine("Legs")
+        legs.category = .lowerBody
+        legs.revision = await fixture.dependencies.revisions.next()
+        try await fixture.stores.save(legs)
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await list.plan(legs.id, on: .tuesday)
+
+        #expect(list.choices(for: .tuesday).map(\.category) == [.lowerBody, .push])
+        #expect(list.choices(for: .monday).first?.routines.map(\.id) == [push.id])
+    }
+
+    @Test("A day that can't be saved keeps its workout and says so")
+    func failedPlan() async throws {
+        let push = try await savedRoutine("Push")
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+        await fixture.stores.setFailsWrites(true)
+
+        await list.plan(push.id, on: .monday)
+
+        #expect(list.week[.monday] == nil)
+        #expect(list.failure == .saveFailed)
+        #expect(list.undoable == nil)
     }
 }
