@@ -118,7 +118,7 @@ struct ReceivedWorkoutsModelTests {
         #expect(days.map(\.routineID) != [own.id])
     }
 
-    @Test("Workouts the person already has aren't saved twice")
+    @Test("Workouts the person already has aren't saved twice or listed twice as choices")
     func alreadyOwned() async throws {
         let first = try await opened([try push(on: [.monday])])
         await first.save()
@@ -126,6 +126,7 @@ struct ReceivedWorkoutsModelTests {
         let again = try await opened([try push(on: [.monday])])
 
         #expect(again.ownsAll)
+        #expect(again.ownChoices(for: .monday).isEmpty)
         await again.save()
         #expect(await fixture.stores.routines().count == 1)
     }

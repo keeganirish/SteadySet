@@ -1,6 +1,118 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "arrange.days %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout day a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout days a week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "arrange.days.changed %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout days a week: %1$lld, was %2$lld"
+          }
+        }
+      }
+    },
+    "arrange.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day to change it. Every shared workout is saved to your routines, even without a day. Nothing you have is deleted."
+          }
+        }
+      }
+    },
+    "arrange.keepDayCount %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep to %lld Day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep to %lld Days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "arrange.keepOtherDays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Mine on Other Days"
+          }
+        }
+      }
+    },
+    "arrange.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Week"
+          }
+        }
+      }
+    },
+    "arrange.was %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was %@"
+          }
+        }
+      }
+    },
+    "arrange.wasRest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Rest"
+          }
+        }
+      }
+    },
     "category.fullBody" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -408,6 +520,17 @@
         }
       }
     },
+    "received.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to My Week"
+          }
+        }
+      }
+    },
     "received.dose %lld %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -540,6 +663,17 @@
         }
       }
     },
+    "received.replace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace My Week"
+          }
+        }
+      }
+    },
     "received.safety" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -580,6 +714,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Someone sent you these workouts. SteadySet has not checked them."
+          }
+        }
+      }
+    },
+    "received.startWeek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use This Week"
           }
         }
       }
