@@ -7,16 +7,19 @@ public struct PlannedDay: Identifiable, Hashable, Sendable, Revisioned {
     public let weekday: Weekday
     /// The routine planned for it; `nil` for rest. A deleted routine also reads as rest.
     public var routineID: UUID?
+    /// The ``GymProfile`` trained at every such weekday; `nil` for the default place.
+    public var gymProfileID: UUID?
     /// When this version was written; see ``Revisioned``.
     public var revision: HybridTimestamp
 
     /// The weekday, which identifies the record.
     public var id: Weekday { weekday }
 
-    /// Plans `routineID` for every `weekday`.
-    public init(weekday: Weekday, routineID: UUID?, revision: HybridTimestamp) {
+    /// Plans `routineID` for every `weekday`, at `gymProfileID`.
+    public init(weekday: Weekday, routineID: UUID?, gymProfileID: UUID? = nil, revision: HybridTimestamp) {
         self.weekday = weekday
         self.routineID = routineID
+        self.gymProfileID = gymProfileID
         self.revision = revision
     }
 }
@@ -51,4 +54,9 @@ public struct SwitchedDay: Identifiable, Hashable, Sendable, Revisioned {
         self.gymProfileID = gymProfileID
         self.revision = revision
     }
+}
+
+extension SwitchedDay: Validatable {
+    /// Every value is possible; an unknown place reads as the usual one.
+    public func validate() {}
 }

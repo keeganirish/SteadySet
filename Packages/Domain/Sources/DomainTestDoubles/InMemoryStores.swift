@@ -13,6 +13,8 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
     private var storedProfiles: [UUID: UserProfile] = [:]
     private var storedRoutines: [UUID: Routine] = [:]
     private var storedDays: [Weekday: PlannedDay] = [:]
+    private var storedSwitches: [CalendarDay: SwitchedDay] = [:]
+    private var storedPlaces: [UUID: GymProfile] = [:]
     private var storedSchedules: Set<PastSchedule> = []
     private var storedWorkouts: [UUID: Workout] = [:]
     private var storedSets: [UUID: WorkoutSet] = [:]
@@ -37,6 +39,8 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedProfiles = [:]
         storedRoutines = [:]
         storedDays = [:]
+        storedSwitches = [:]
+        storedPlaces = [:]
         storedSchedules = []
         storedWorkouts = [:]
         storedSets = [:]
@@ -88,16 +92,25 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         Array(storedDays.values)
     }
 
+    /// The switched dates saved here.
+    public func switchedDays() -> [SwitchedDay] {
+        Array(storedSwitches.values)
+    }
+
+    /// Live places by name.
+    public func places() -> [GymProfile] {
+        storedPlaces.values.filter { $0.deletedAt == nil }.sorted { $0.name < $1.name }
+    }
+
     /// Validates everything first, then stores, keeping newer revisions. Unlike the real store, it
     /// doesn't keep the schedule a change replaces; tests save one themselves.
-    public func save(_ routines: [Routine], days: [PlannedDay]) throws {
-        try routines.forEach { try $0.validate() }
-        for routine in routines {
-            try write(routine, into: &storedRoutines)
-        }
-        for day in days {
-            try write(day, into: &storedDays)
-        }
+    public func save(_ changes: PlanChanges) throws {
+        try changes.routines.forEach { try $0.validate() }
+        try changes.places.forEach { try $0.validate() }
+        for routine in changes.routines { try write(routine, into: &storedRoutines) }
+        for day in changes.days { try write(day, into: &storedDays) }
+        for switched in changes.switchedDays { try write(switched, into: &storedSwitches) }
+        for place in changes.places { try write(place, into: &storedPlaces) }
     }
 
     /// The schedules saved here.

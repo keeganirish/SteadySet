@@ -164,6 +164,33 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.pastSchedules() == [kept])
     }
 
+    @Test("Places and switched dates save together, and an invalid place saves neither")
+    func placesAndSwitchedDays() async throws {
+        let day = try #require(CalendarDay(encoded: "2026-12-23"))
+        let unnamed = GymProfile(
+            id: StoreFixture.id(30),
+            name: " ",
+            equipment: [.dumbbell],
+            revision: clock.tick(now: start)
+        )
+        let switched = SwitchedDay(day: day, gymProfileID: unnamed.id, revision: clock.tick(now: start))
+        await #expect(throws: PersistenceError.invalid(ValidationError(field: .name))) {
+            try await self.routines.save(PlanChanges(switchedDays: [switched], places: [unnamed]))
+        }
+        #expect(try await routines.switchedDays().isEmpty)
+
+        var hotel = unnamed
+        hotel.name = "Hotel"
+        try await routines.save(PlanChanges(switchedDays: [switched], places: [hotel]))
+        #expect(try await routines.switchedDays() == [switched])
+        #expect(try await routines.places() == [hotel])
+
+        hotel.deletedAt = start
+        hotel.revision = clock.tick(now: start)
+        try await routines.save(PlanChanges(places: [hotel]))
+        #expect(try await routines.places().isEmpty)
+    }
+
     @Test("The profile is saved once and updated in place")
     func profileUpdatesInPlace() async throws {
         let first = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: clock.tick(now: start))

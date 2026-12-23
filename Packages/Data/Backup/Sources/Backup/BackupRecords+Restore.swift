@@ -66,7 +66,31 @@ extension RoutineRecord {
 extension PlannedDayRecord {
     func domainValue() throws(DataImportError) -> PlannedDay {
         guard let weekday = Weekday(rawValue: weekday) else { throw .unreadable }
-        return PlannedDay(weekday: weekday, routineID: routineID, revision: try Read.revision(revision))
+        return PlannedDay(
+            weekday: weekday,
+            routineID: routineID,
+            gymProfileID: gymProfileID,
+            revision: try Read.revision(revision)
+        )
+    }
+}
+
+extension SwitchedDayRecord {
+    func domainValue() throws(DataImportError) -> SwitchedDay {
+        guard let day = CalendarDay(encoded: day) else { throw .unreadable }
+        return SwitchedDay(day: day, gymProfileID: gymProfileID, revision: try Read.revision(revision))
+    }
+}
+
+extension PlaceRecord {
+    func domainValue() throws(DataImportError) -> GymProfile {
+        let place = GymProfile(
+            id: id,
+            name: name,
+            equipment: Set(try equipment.map { item throws(DataImportError) in try Read.value(item) }),
+            revision: try Read.revision(revision)
+        )
+        return try Read.valid(place)
     }
 }
 
@@ -150,6 +174,18 @@ extension BodyWeightRecord {
             revision: try Read.revision(revision)
         )
         return try Read.valid(metric)
+    }
+}
+
+extension BackupRecords {
+    /// Routines, My Week and places, which are restored in one save.
+    func plan() throws(DataImportError) -> PlanChanges {
+        PlanChanges(
+            routines: try routines.map { record throws(DataImportError) in try record.domainValue() },
+            days: try plannedDays.map { record throws(DataImportError) in try record.domainValue() },
+            switchedDays: try switchedDays.map { record throws(DataImportError) in try record.domainValue() },
+            places: try places.map { record throws(DataImportError) in try record.domainValue() }
+        )
     }
 }
 
