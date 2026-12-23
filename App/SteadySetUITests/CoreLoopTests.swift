@@ -19,7 +19,7 @@ final class CoreLoopTests: XCTestCase {
         createRoutine(named: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
-        app.buttons["routines.start"].firstMatch.tap()
+        startFirstRoutine(in: app)
         let check = app.buttons["log.set.check"].firstMatch
         XCTAssertTrue(check.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "4 Workout – prefilled sets")
