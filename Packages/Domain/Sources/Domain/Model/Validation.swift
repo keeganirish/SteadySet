@@ -73,6 +73,15 @@ extension ValidationError {
         try check(seconds.map(Limits.utcOffsetSeconds.contains) ?? true, .utcOffset)
     }
 
+    static func checkTargets(sets: Int, repRange: ClosedRange<Int>, rest: Duration?) throws(Self) {
+        try check(Limits.targetSets.contains(sets), .targetSets)
+        try check(
+            Limits.targetReps.contains(repRange.lowerBound) && Limits.targetReps.contains(repRange.upperBound),
+            .targetReps
+        )
+        try checkRest(rest)
+    }
+
     static func checkRest(_ rest: Duration?) throws(Self) {
         try check(rest.map { Limits.restSeconds.contains($0.components.seconds) } ?? true, .rest)
     }
