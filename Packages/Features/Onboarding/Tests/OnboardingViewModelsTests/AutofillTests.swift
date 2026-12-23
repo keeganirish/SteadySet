@@ -79,6 +79,50 @@ struct AutofillTests {
         #expect(try await week() == [.monday: "fullBodyC", .friday: "fullBodyC"])
     }
 
+    @Test("Two open days of the same kind share one suggested routine")
+    func suggestedWorkoutsAreShared() {
+        let everyDay = TrainingProfile(
+            goal: .muscle,
+            experience: .new,
+            weekdays: Set(Weekday.allCases),
+            tier: .fullGym,
+            hasPullUpBar: false
+        )
+        var draft = AutofillDraft(routines: [], for: everyDay, catalog: ExerciseCatalog([]))
+        #expect(draft.plan.week.isEmpty)
+
+        for weekday in Weekday.allCases {
+            draft.suggest(on: weekday, makeID: fixture.ids.make)
+        }
+
+        // Seven days repeat the six-day split's first day.
+        #expect(draft.plan.added.count == 6)
+        #expect(draft.plan.week.count == 7)
+    }
+
+    @Test("A suggested workout is saved with the week")
+    func savesSuggestedWorkout() async throws {
+        try await revisit()
+        let before = await fixture.stores.routines().count
+        model.useRoutines(true)
+
+        model.suggestWorkout(on: .monday)
+        await model.startPlan()
+
+        #expect(await fixture.stores.routines().count == before + 1)
+    }
+
+    @Test("Turning the switch off goes back to the preset plan")
+    func switchesBack() async throws {
+        try await revisit()
+
+        model.useRoutines(true)
+        model.useRoutines(false)
+
+        #expect(model.autofill == nil)
+        #expect(!model.plan.isEmpty)
+    }
+
     @Test("A week of rest days can't be started")
     func emptyWeekCannotStart() async throws {
         try await revisit(days: [.monday])

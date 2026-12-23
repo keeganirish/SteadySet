@@ -25,6 +25,11 @@ public enum ProgramBuilder {
         }
     }
 
+    /// The plan's workout for one kind of day, not yet on any weekday.
+    public static func routine(for day: ProgramDay, _ request: TrainingProfile, makeID: () -> UUID) -> PlannedRoutine {
+        PlannedRoutine(day: day, weekdays: [], exercises: exercises(for: day, request, makeID))
+    }
+
     private static func exercises(
         for day: ProgramDay,
         _ request: TrainingProfile,
