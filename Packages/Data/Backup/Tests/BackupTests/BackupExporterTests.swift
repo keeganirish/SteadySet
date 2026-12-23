@@ -13,13 +13,16 @@ struct BackupExporterTests {
     private let now = Date(timeIntervalSince1970: nowSeconds)
     private let ids = SequentialIDs()
 
-    private func export(_ stores: InMemoryStores) async throws -> BackupRecords {
-        let exporter = BackupExporter(
+    private func exporter(of stores: InMemoryStores) -> BackupExporter {
+        BackupExporter(
             stores: BackupStores(profiles: stores, exercises: stores, routines: stores, logged: (stores, stores)),
             now: { [now] in now },
             timeZone: .gmt
         )
-        return try BackupRecords.decoder.decode(BackupRecords.self, from: try await exporter.exportAll())
+    }
+
+    private func export(_ stores: InMemoryStores) async throws -> BackupRecords {
+        try BackupRecords.decoder.decode(BackupRecords.self, from: try await exporter(of: stores).exportAll())
     }
 
     @Test("An empty install exports a valid file with nothing in it")
@@ -64,5 +67,20 @@ struct BackupExporterTests {
         #expect(workouts.map(\.id) == [current.id, finished.id])
         #expect(workouts.last?.note == "Felt strong")
         #expect(workouts.last?.sets == [SetRecord(set)])
+    }
+
+    @Test("Both exports read the stored sets once, however many workouts there are")
+    func readsSetsOnce() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.revisionText))
+        let stores = InMemoryStores()
+        for _ in 0..<3 {
+            try await stores.save(Workout(id: ids.make(), startedAt: now, endedAt: now, revision: revision), sets: [])
+        }
+        let exporter = exporter(of: stores)
+
+        _ = try await exporter.exportAll()
+        #expect(await stores.setReads == 1)
+        _ = try await exporter.exportWorkoutTable()
+        #expect(await stores.setReads == 2)
     }
 }

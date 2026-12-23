@@ -22,18 +22,14 @@ public struct BackupExporter: DataExporter {
         if let unfinished = try await stores.workouts.unfinishedWorkout() {
             workouts.insert(unfinished, at: 0)
         }
-        var workoutRecords: [WorkoutRecord] = []
-        for workout in workouts {
-            let sets = try await stores.workouts.sets(inWorkout: workout.id)
-            workoutRecords.append(WorkoutRecord(workout, sets: sets))
-        }
+        let setsByWorkout = try await stores.workouts.setsByWorkout()
         let records = BackupRecords(
             version: BackupRecords.currentVersion,
             exportedAt: now(),
             profile: try await stores.profiles.profile().map(ProfileRecord.init),
             exercises: try await stores.exercises.exercises().map(ExerciseRecord.init),
             routines: try await allRoutines().map(RoutineRecord.init),
-            workouts: workoutRecords,
+            workouts: workouts.map { WorkoutRecord($0, sets: setsByWorkout[$0.id, default: []]) },
             bodyWeights: try await stores.bodyWeights.bodyWeights().map(BodyWeightRecord.init),
             pastSchedules: try await stores.routines.pastSchedules().map(PastScheduleRecord.init)
         )
@@ -49,10 +45,10 @@ public struct BackupExporter: DataExporter {
             unit: try await stores.profiles.profile()?.weightUnit ?? Preferences.standard.unit,
             timeZone: timeZone
         )
+        let setsByWorkout = try await stores.workouts.setsByWorkout()
         var rows = [WorkoutTable.header]
         for workout in try await stores.workouts.finishedWorkouts().reversed() {
-            let sets = try await stores.workouts.sets(inWorkout: workout.id).sorted { $0.position < $1.position }
-            rows += sets.map { table.row(for: $0, in: workout) }
+            rows += setsByWorkout[workout.id, default: []].map { table.row(for: $0, in: workout) }
         }
         return WorkoutTable.data(rows)
     }
