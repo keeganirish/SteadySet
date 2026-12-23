@@ -8,8 +8,8 @@ struct HealthWorkoutRecorderTests {
     private static let start = Date(timeIntervalSince1970: 1_797_000_000)
     private static let hour: TimeInterval = 3_600
     private static let bodyMass = 80.0
-    // 3.5 MET for an 80 kg person over one hour.
-    private static let kilocaloriesPerHour = 280.0
+    // 3.5 MET less the 1 MET spent at rest, for an 80 kg person over one hour.
+    private static let kilocaloriesPerHour = 200.0
     private static let revisionMilliseconds = 1_797_000_100_000
     private static let revisionText = "001797000100000-000000000-00000000-0000-0000-0000-000000000001"
 
