@@ -519,6 +519,17 @@
         }
       }
     },
+    "log.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
     "log.note.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -735,6 +746,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Swap Exercise"
+          }
+        }
+      }
+    },
+    "log.trainElsewhere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train Somewhere Else"
           }
         }
       }

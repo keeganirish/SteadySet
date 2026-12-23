@@ -197,27 +197,6 @@ final class CoreLoopTests: XCTestCase {
         attachScreenshot(of: app, named: "Body weight")
     }
 
-    @MainActor
-    private func createRoutine(named name: String, in app: XCUIApplication) {
-        let newRoutine = app.buttons["routines.new"].firstMatch
-        XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
-        newRoutine.tap()
-
-        let nameField = app.textFields["routineEditor.name"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
-        nameField.tap()
-        nameField.typeText(name)
-
-        app.buttons["routineEditor.addExercise"].tap()
-        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
-        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
-        attachScreenshot(of: app, named: "2 Exercise picker")
-        exercise.tap()
-
-        XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
-        app.buttons["routineEditor.save"].tap()
-    }
-
     /// The first rest asks for notification permission; the alert belongs to SpringBoard.
     @MainActor
     private func allowNotificationsIfAsked() {

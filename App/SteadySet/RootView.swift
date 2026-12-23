@@ -70,6 +70,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: .constant(isCovered)) {
             WorkoutLogView(model: log) { onPick in
                 LogExercisePicker(dependencies: dependencies.routines, onPick: onPick)
+            } placeForm: { routine, day in
+                SwitchPlaceView(routine, on: day, dependencies: dependencies.places) { version in
+                    Task { await log.trainElsewhere(with: version) }
+                }
             }
         }
         .task {
