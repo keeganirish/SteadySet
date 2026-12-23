@@ -3,6 +3,9 @@ import Foundation
 
 /// A place as the form holds it, before it is saved.
 public struct PlaceDraft: Identifiable, Equatable, Sendable {
+    /// Equipment the form offers. Bodyweight exercises can be done anywhere, so it isn't asked.
+    public static let equipmentChoices = Equipment.allCases.filter { $0 != .bodyweight }
+
     /// The place it changes or creates.
     public let id: UUID
     /// The name as typed.

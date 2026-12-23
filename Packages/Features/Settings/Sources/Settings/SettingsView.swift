@@ -12,22 +12,26 @@ public struct SettingsView: View {
     private let links: SettingsLinks
     private let onEditTraining: () -> Void
     private let onFindPlan: () -> Void
+    private let onOpenPlaces: () -> Void
 
     /// Settings driven by `model`; the app starts over once `model.isErased` is set, and
     /// applies and stores `appearance`.
-    /// `onEditTraining` and `onFindPlan` open setup again at its questions or its plan.
+    /// `onEditTraining` and `onFindPlan` open setup again at its questions or its plan;
+    /// `onOpenPlaces` opens the places the person trains.
     public init(
         model: SettingsModel,
         appearance: Binding<Appearance>,
         links: SettingsLinks,
         onEditTraining: @escaping () -> Void,
-        onFindPlan: @escaping () -> Void
+        onFindPlan: @escaping () -> Void,
+        onOpenPlaces: @escaping () -> Void
     ) {
         self.model = model
         _appearance = appearance
         self.links = links
         self.onEditTraining = onEditTraining
         self.onFindPlan = onFindPlan
+        self.onOpenPlaces = onOpenPlaces
     }
 
     /// The settings form.
@@ -66,6 +70,10 @@ public struct SettingsView: View {
                 Text("settings.training.findPlan", bundle: .module)
             }
             .accessibilityIdentifier("settings.training.findPlan")
+            Button(action: onOpenPlaces) {
+                Text("settings.places", bundle: .module)
+            }
+            .accessibilityIdentifier("settings.places")
         } header: {
             Text("settings.training", bundle: .module)
         } footer: {
