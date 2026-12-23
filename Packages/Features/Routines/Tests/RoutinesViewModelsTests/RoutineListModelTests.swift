@@ -181,6 +181,25 @@ extension RoutineListModelTests {
         return calendar
     }
 
+    /// Adds a gym and a hotel with its own version of `routine`, and moves today to the hotel.
+    private func saveHotelVersion(of routine: Routine) async throws -> Routine {
+        let revision = await fixture.dependencies.revisions.next()
+        let gym = GymProfile.standard(named: "Gym", for: nil, revision: revision)
+        let hotel = GymProfile(id: fixture.ids.make(), name: "Hotel", equipment: [], revision: revision)
+        let version = Routine(
+            id: fixture.ids.make(),
+            name: routine.name,
+            exercises: routine.exercises,
+            gymProfileID: hotel.id,
+            versionOf: routine.id,
+            revision: revision
+        )
+        let today = CalendarDay(containing: RoutinesFixture.now, in: calendar)
+        let switched = SwitchedDay(day: today, gymProfileID: hotel.id, revision: revision)
+        try await fixture.stores.save(PlanChanges(routines: [version], switchedDays: [switched], places: [gym, hotel]))
+        return version
+    }
+
     @Test("Changing a day's routine keeps the day's place and points out the version it lacks")
     func keepsPlaceAndAsksForVersion() async throws {
         let (push, legs) = (try await savedRoutine("Push"), try await savedRoutine("Legs"))
@@ -199,22 +218,29 @@ extension RoutineListModelTests {
         #expect(list.missingVersion(on: .tuesday, calendar: calendar) == nil)
     }
 
+    @Test("A routine and its versions are one row, found by place, and renaming it renames them")
+    func versionsShareRow() async throws {
+        let push = try await savedRoutine("Push")
+        _ = try await savedRoutine("Legs")
+        let version = try await saveHotelVersion(of: push)
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
+
+        list.query = "hotel"
+        #expect(list.results.flatMap(\.routines) == [push])
+        #expect(list.week.variants(of: push).map(\.place.name) == ["Gym", "Hotel"])
+        #expect(list.makeEditor(for: version).isVersion)
+
+        let editor = list.makeEditor(for: push)
+        editor.name = "Chest"
+        #expect(await editor.save())
+        #expect(await fixture.stores.routines().first { $0.id == version.id }?.name == "Chest")
+    }
+
     @Test("Starting a routine uses its version for today's place")
     func startsVersionForToday() async throws {
         let push = try await savedRoutine("Push")
-        let revision = await fixture.dependencies.revisions.next()
-        let hotel = GymProfile(id: fixture.ids.make(), name: "Hotel", equipment: [], revision: revision)
-        let version = Routine(
-            id: fixture.ids.make(),
-            name: "Push",
-            exercises: push.exercises,
-            gymProfileID: hotel.id,
-            versionOf: push.id,
-            revision: revision
-        )
-        let today = CalendarDay(containing: RoutinesFixture.now, in: calendar)
-        let switched = SwitchedDay(day: today, gymProfileID: hotel.id, revision: revision)
-        try await fixture.stores.save(PlanChanges(routines: [version], switchedDays: [switched], places: [hotel]))
+        let version = try await saveHotelVersion(of: push)
         let list = RoutineListModel(dependencies: fixture.dependencies)
         await list.load()
 
