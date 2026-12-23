@@ -100,7 +100,6 @@ struct RoutineExerciseRecord: Codable, Equatable {
     var maxReps: Int
     var targetGrams: Int?
     var restSeconds: Int?
-    var supersetGroup: Int?
     var progression: ProgressionRecord?
 }
 

@@ -64,7 +64,6 @@ struct RoutineMappingTests {
                     repRange: 3...5,
                     targetWeight: Weight(grams: 102_058),
                     rest: .seconds(180),
-                    supersetGroup: 1,
                     progression: rule
                 ),
                 RoutineExercise(

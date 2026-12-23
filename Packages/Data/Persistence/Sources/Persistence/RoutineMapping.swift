@@ -97,7 +97,6 @@ private struct StoredRoutineExercise: Codable {
     var maxReps: Int
     var targetGrams: Int?
     var restSeconds: Int?
-    var supersetGroup: Int?
     var progression: Progression?
 
     static func encode(_ exercises: [RoutineExercise]) throws(PersistenceError) -> Data {
@@ -129,7 +128,6 @@ private struct StoredRoutineExercise: Codable {
         maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
         restSeconds = exercise.rest?.wholeSeconds
-        supersetGroup = exercise.supersetGroup
         progression = exercise.progression.map {
             Progression(
                 increaseAfter: $0.increaseAfter,
@@ -152,7 +150,6 @@ private struct StoredRoutineExercise: Codable {
                 try Column.weight(grams, record: routine)
             },
             rest: restSeconds.map { .seconds($0) },
-            supersetGroup: supersetGroup,
             progression: try progression.map { rule throws(PersistenceError) in
                 ProgressionRule(
                     increaseAfter: rule.increaseAfter,

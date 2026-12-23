@@ -66,7 +66,6 @@ extension RoutineExerciseRecord {
         maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
         restSeconds = exercise.rest?.wholeSeconds
-        supersetGroup = exercise.supersetGroup
         progression = exercise.progression.map {
             ProgressionRecord(
                 increaseAfter: $0.increaseAfter,

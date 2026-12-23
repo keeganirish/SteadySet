@@ -54,8 +54,6 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
     public var targetWeight: Weight?
     /// Overrides the exercise's default rest.
     public var rest: Duration?
-    /// Exercises sharing a group number are done as a superset or circuit.
-    public var supersetGroup: Int?
     /// How the target weight moves between sessions; `nil` means the person adjusts it by hand.
     public var progression: ProgressionRule?
 
@@ -67,7 +65,6 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         repRange: ClosedRange<Int>,
         targetWeight: Weight? = nil,
         rest: Duration? = nil,
-        supersetGroup: Int? = nil,
         progression: ProgressionRule? = nil
     ) {
         self.id = id
@@ -76,7 +73,6 @@ public struct RoutineExercise: Identifiable, Hashable, Sendable {
         self.repRange = repRange
         self.targetWeight = targetWeight
         self.rest = rest
-        self.supersetGroup = supersetGroup
         self.progression = progression
     }
 }
