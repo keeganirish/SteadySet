@@ -141,11 +141,13 @@ public final class OnboardingModel {
         buildPlan()
     }
 
-    /// Starts the plan, asking first when other routines are already on the schedule.
+    /// Starts the plan, asking first when My Week already has other workouts.
     public func requestStart() async {
         do {
-            if try await otherScheduledRoutines().isEmpty {
-                await startPlan(replacing: false)
+            let current = try await WeekPlan.load(from: dependencies.routines)
+            // Leaves out this plan's own routines, which a failed first try may have saved.
+            if current.workoutDays.isSubset(of: Set(routineIDs.flatMap(current.weekdays(of:)))) {
+                await startPlan()
             } else {
                 asksToReplace = true
             }
@@ -154,40 +156,24 @@ public final class OnboardingModel {
         }
     }
 
-    /// Saves the plan as routines and the answers to the profile. When `replacing`, routines
-    /// already on the schedule lose their days but stay in the list.
-    public func startPlan(replacing: Bool) async {
+    /// Saves the plan as routines, makes them My Week, and saves the answers to the profile.
+    /// Routines that were planned before stay saved.
+    public func startPlan() async {
         guard let training = training(goal: planGoal) else { return }
+        let revision = await dependencies.revisions.next()
+        let routines = zip(plan, routineIDs).map { planned, id in
+            Routine(id: id, name: dependencies.dayName(planned.day), exercises: planned.exercises, revision: revision)
+        }
+        let week = zip(plan, routineIDs).reduce(into: [Weekday: UUID]()) { week, planned in
+            for weekday in planned.0.weekdays { week[weekday] = planned.1 }
+        }
         do {
-            for (planned, id) in zip(plan, routineIDs) {
-                let routine = Routine(
-                    id: id,
-                    name: dependencies.dayName(planned.day),
-                    exercises: planned.exercises,
-                    weekdays: planned.weekdays,
-                    revision: await dependencies.revisions.next()
-                )
-                try await dependencies.routines.save(routine)
-            }
-            if replacing { try await clearOldSchedule() }
+            try await dependencies.routines.save(routines, days: PlannedDay.week(week, revision: revision))
         } catch {
             failure = .saveFailed
             return
         }
         await finish(training: training, unit: unit)
-    }
-
-    private func clearOldSchedule() async throws {
-        for var routine in try await otherScheduledRoutines() {
-            routine.weekdays = []
-            routine.revision = await dependencies.revisions.next()
-            try await dependencies.routines.save(routine)
-        }
-    }
-
-    // Leaves out this plan's own routines, which a failed first try may have saved.
-    private func otherScheduledRoutines() async throws -> [Routine] {
-        try await dependencies.routines.routines().filter { !$0.weekdays.isEmpty && !routineIDs.contains($0.id) }
     }
 
     /// Keeps the answers but starts without a plan, for people who write their own.

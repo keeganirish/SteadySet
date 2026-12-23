@@ -53,7 +53,7 @@ public struct RoutineListView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if model.routines.isEmpty {
+        if model.week.routines.isEmpty {
             ContentUnavailableView {
                 Label {
                     Text("routines.empty.title", bundle: .module)
@@ -77,7 +77,7 @@ public struct RoutineListView: View {
                 Section {
                     emptyWorkoutButton
                 }
-                ForEach(model.routines) { routine in
+                ForEach(model.week.routines) { routine in
                     row(for: routine)
                 }
             }

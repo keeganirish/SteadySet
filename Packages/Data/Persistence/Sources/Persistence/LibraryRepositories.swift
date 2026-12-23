@@ -102,11 +102,12 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         }
     }
 
-    /// The live routines' days. Read from the column alone, so a routine whose exercises are
-    /// damaged can't block saving another.
+    /// The weekdays planned with a live routine. Routines are read by ID alone, so one whose
+    /// exercises are damaged can't block saving another.
     private func workoutDays() throws(PersistenceError) -> Set<Weekday> {
         let live = FetchDescriptor<RoutineEntity>(predicate: #Predicate { $0.deletedAt == nil })
-        return WeekdayMask.decode(try modelContext.fetchMapped(live).reduce(0) { $0 | $1.weekdays })
+        let liveIDs = Set(try modelContext.fetchMapped(live).map(\.id))
+        return Set(try plannedDays().filter { $0.routineID.map(liveIDs.contains) == true }.map(\.weekday))
     }
 
     private func hasFinishedWorkouts() throws(PersistenceError) -> Bool {

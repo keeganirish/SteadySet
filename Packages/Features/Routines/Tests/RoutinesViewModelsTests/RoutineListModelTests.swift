@@ -24,7 +24,7 @@ struct RoutineListModelTests {
 
         await list.load()
 
-        #expect(list.routines.map(\.name) == ["Legs", "Push"])
+        #expect(list.week.routines.map(\.name) == ["Legs", "Push"])
         #expect(list.catalog[try fixture.bench.id] != nil)
     }
 
@@ -35,11 +35,11 @@ struct RoutineListModelTests {
         await list.load()
 
         await list.remove(routine)
-        #expect(list.routines.isEmpty)
+        #expect(list.week.routines.isEmpty)
         #expect(await fixture.stores.routines().isEmpty)
 
         await list.undoDelete()
-        #expect(list.routines.map(\.id) == [routine.id])
+        #expect(list.week.routines.map(\.id) == [routine.id])
         #expect(list.recentlyDeleted == nil)
     }
 
@@ -52,7 +52,7 @@ struct RoutineListModelTests {
 
         await list.remove(routine)
 
-        #expect(list.routines.map(\.id) == [routine.id])
+        #expect(list.week.routines.map(\.id) == [routine.id])
         #expect(list.failure == .saveFailed)
         #expect(list.recentlyDeleted == nil)
     }

@@ -102,6 +102,21 @@ final class LibraryRepositoriesTests {
         PlannedDay(weekday: weekday, routineID: routine?.id, revision: clock.tick(now: date ?? start))
     }
 
+    @Test("Deleting a planned routine keeps the schedule it leaves, and its day becomes rest")
+    func deletingPlannedRoutine() async throws {
+        var push = routine(1, name: "Push")
+        try await routines.save([push], days: [planned(.monday, push)])
+        let done = Workout(id: StoreFixture.id(50), startedAt: start, endedAt: start, revision: clock.tick(now: start))
+        try await WorkoutRepository(modelContainer: container).save(done, sets: [])
+
+        push.deletedAt = start
+        push.revision = clock.tick(now: start)
+        try await routines.save([push], days: [])
+
+        #expect(try await routines.pastSchedules().map(\.weekdays) == [[.monday]])
+        #expect(try await WeekPlan.load(from: routines).workoutDays.isEmpty)
+    }
+
     @Test("An older change to a day never overwrites a newer one, and an invalid routine saves no day")
     func daysResolveAndRollBack() async throws {
         let push = routine(1, name: "Push")
@@ -119,12 +134,9 @@ final class LibraryRepositoriesTests {
 
     @Test("Changing workout days keeps the schedule they replace, once there are workouts to judge")
     func keepsReplacedSchedule() async throws {
-        var push = routine(1, name: "Push")
-        push.weekdays = [.monday]
-        try await routines.save(push)
-        push.weekdays = [.tuesday]
-        push.revision = clock.tick(now: start)
-        try await routines.save(push)
+        let push = routine(1, name: "Push")
+        try await routines.save([push], days: [planned(.monday, push)])
+        try await routines.save([], days: [planned(.monday, nil), planned(.tuesday, push)])
         #expect(try await routines.pastSchedules().isEmpty)
 
         let done = Workout(
@@ -134,19 +146,18 @@ final class LibraryRepositoriesTests {
             revision: clock.tick(now: start)
         )
         try await WorkoutRepository(modelContainer: container).save(done, sets: [])
-        push.name = "Push Day"
-        push.revision = clock.tick(now: start)
-        try await routines.save(push)
-        push.weekdays = [.tuesday, .friday]
+        // Another routine on the same day leaves the workout days as they are.
+        let pull = routine(10, name: "Pull")
+        try await routines.save([pull], days: [planned(.tuesday, pull)])
         // The phone's date was once set a year ahead, which revisions never go back from.
-        push.revision = clock.tick(now: start.addingTimeInterval(31_536_000))
-        try await routines.save(push)
+        let friday = planned(.friday, push, at: start.addingTimeInterval(31_536_000))
+        try await routines.save([], days: [friday])
 
         let kept = PastSchedule(
             weekdays: [.tuesday],
             endedAt: start,
             utcOffsetSeconds: tokyo.secondsFromGMT(),
-            revision: push.revision
+            revision: friday.revision
         )
         #expect(try await routines.pastSchedules() == [kept])
         try await routines.save(kept)

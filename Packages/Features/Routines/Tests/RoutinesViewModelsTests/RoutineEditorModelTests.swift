@@ -74,10 +74,11 @@ struct RoutineEditorModelTests {
         _ = await creator.save()
         let saved = try #require(await fixture.stores.routines().first)
 
-        let editor = RoutineEditorModel(editing: saved, dependencies: fixture.dependencies)
+        let list = RoutineListModel(dependencies: fixture.dependencies)
+        await list.load()
 
-        #expect(saved.weekdays == [.thursday])
-        #expect(editor.weekdays == [.thursday])
+        #expect(list.week.weekdays(of: saved.id) == [.thursday])
+        #expect(list.makeEditor(for: saved).weekdays == [.thursday])
     }
 
     @Test("Starting weights are optional per exercise and saved in the person's unit")

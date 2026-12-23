@@ -6,8 +6,8 @@ import Observation
 @MainActor
 @Observable
 public final class RoutineListModel {
-    /// Live routines by name.
-    public private(set) var routines: [Routine] = []
+    /// My Week and every live routine by name.
+    public private(set) var week = WeekPlan(routines: [], days: [])
     /// Exercise names for each routine's summary line.
     public private(set) var catalog = ExerciseCatalog([])
     /// The routine just deleted, while the person can still undo it.
@@ -26,7 +26,7 @@ public final class RoutineListModel {
     public func load() async {
         do {
             catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
-            routines = try await dependencies.routines.routines()
+            week = try await WeekPlan.load(from: dependencies.routines)
         } catch {
             failure = .loadFailed
         }
@@ -34,7 +34,11 @@ public final class RoutineListModel {
 
     /// An editor for `routine`, or for a new routine when `nil`.
     public func makeEditor(for routine: Routine?) -> RoutineEditorModel {
-        RoutineEditorModel(editing: routine, dependencies: dependencies)
+        RoutineEditorModel(
+            editing: routine,
+            on: routine.map { week.weekdays(of: $0.id) } ?? [],
+            dependencies: dependencies
+        )
     }
 
     /// Soft-deletes `routine`; past workouts keep their link to it.
@@ -42,8 +46,8 @@ public final class RoutineListModel {
         var deleted = routine
         deleted.deletedAt = dependencies.now()
         guard await save(&deleted) else { return }
-        routines.removeAll { $0.id == routine.id }
         recentlyDeleted = deleted
+        await load()
     }
 
     /// Brings back the routine deleted last.
