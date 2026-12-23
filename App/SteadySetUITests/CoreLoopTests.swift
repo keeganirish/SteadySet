@@ -2,7 +2,6 @@ import XCTest
 
 /// The v1 loop end to end: create a routine, log a set, finish, see it on the summary and in history.
 final class CoreLoopTests: XCTestCase {
-    private let timeout: TimeInterval = 10
     private let exerciseName = "Barbell Bench Press"
 
     override func setUp() {
