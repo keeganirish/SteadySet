@@ -39,12 +39,17 @@ private struct AgeSignalRequest: ViewModifier {
     private func requestIfRequired() async {
         guard requestedVersion != AppConfig.version else { return }
         do {
-            guard try await AgeRangeService.shared.isEligibleForAgeFeatures else { return }
+            guard try await Self.isRequestRequired() else { return }
             _ = try await requestAgeRange(ageGates: Gate.teen, Gate.olderTeen, Gate.adult)
             requestedVersion = AppConfig.version
         } catch {
             // The version stays unrecorded, so the next launch asks again.
             Self.logger.error("Age range not requested: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Off the main actor because `AgeRangeService` isn't `Sendable` and checks eligibility there.
+    nonisolated private static func isRequestRequired() async throws -> Bool {
+        try await AgeRangeService.shared.isEligibleForAgeFeatures
     }
 }
