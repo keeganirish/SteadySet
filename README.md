@@ -105,11 +105,13 @@ My part:
   ([#48](https://github.com/keeganirish/SteadySet/pull/48),
   [#50](https://github.com/keeganirish/SteadySet/pull/50)) and setting the weight-increase rule
   ([#47](https://github.com/keeganirish/SteadySet/pull/47)).
-- Set up the workflow in which every change is checked automatically.
+- Set the vision and principles for the development workflow: what it had to produce, and
+  guidance on how to get there. The implementation was left to Claude.
 
 Claude's part:
 
 - Wrote the Swift code.
+- Designed and built the workflow to that brief, including the automatic checks on every change.
 - Refined some of my rules into the full standard in [`ENGINEERING.md`](ENGINEERING.md).
 - Fixed the bugs that the pre-release check found, such as lost notes and overwritten sets.
 
