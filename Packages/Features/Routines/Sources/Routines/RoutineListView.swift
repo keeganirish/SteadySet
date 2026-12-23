@@ -3,10 +3,12 @@ import Domain
 import RoutinesViewModels
 import SwiftUI
 
-/// The routines tab: start a workout in one tap, or create and edit routines.
+/// The routines tab: My Week, then every routine to start in one tap or edit.
 public struct RoutineListView: View {
     @Bindable private var model: RoutineListModel
     @State private var editor: RoutineEditorModel?
+    @State private var changingDay: Weekday?
+    @Environment(\.calendar) private var calendar
     private let onStart: (Routine?) -> Void
 
     /// A list driven by `model`; `onStart` begins a workout from the chosen routine, or an
@@ -24,9 +26,18 @@ public struct RoutineListView: View {
                 .navigationTitle(Text("routines.title", bundle: .module))
                 .toolbar { toolbar }
                 .safeAreaInset(edge: .bottom) { undoBanner }
-                .animation(Motion.smooth, value: model.recentlyDeleted?.id)
+                .animation(Motion.smooth, value: model.undoable)
                 .sheet(item: $editor, onDismiss: reload) { editor in
                     RoutineEditorView(model: editor)
+                }
+                .sheet(item: $changingDay) { weekday in
+                    DayPickerView(
+                        dayName: weekday.name(in: calendar),
+                        choices: model.choices(for: weekday),
+                        current: model.week[weekday]?.id
+                    ) { routineID in
+                        Task { await model.plan(routineID, on: weekday) }
+                    }
                 }
                 .failureAlert($model.failure)
                 .task { await model.load() }
@@ -74,6 +85,7 @@ public struct RoutineListView: View {
             }
         } else {
             List {
+                MyWeekSection(week: model.week) { changingDay = $0 }
                 Section {
                     emptyWorkoutButton
                 }
@@ -122,14 +134,21 @@ public struct RoutineListView: View {
     }
 
     @ViewBuilder private var undoBanner: some View {
-        if let deleted = model.recentlyDeleted {
+        if let change = model.undoable {
             UndoBanner(
-                message: Text("routines.deleted", bundle: .module),
+                message: message(for: change),
                 actionTitle: Text("common.undo", bundle: .module),
-                onUndo: { Task { await model.undoDelete() } },
+                onUndo: { Task { await model.undo() } },
                 onDismiss: { model.dismissUndo() }
             )
-            .id(deleted.id)  // A second delete gets its own full undo window.
+            .id(change)  // A second change gets its own full undo window.
+        }
+    }
+
+    private func message(for change: RoutineListModel.UndoableChange) -> Text {
+        switch change {
+        case .deleted: Text("routines.deleted", bundle: .module)
+        case .planned(let weekday, _): Text("week.changed \(weekday.name(in: calendar))", bundle: .module)
         }
     }
 }

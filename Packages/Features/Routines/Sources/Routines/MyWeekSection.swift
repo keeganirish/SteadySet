@@ -1,0 +1,57 @@
+import DesignSystem
+import Domain
+import SwiftUI
+
+/// The seven days of My Week, each a button that opens its choices.
+struct MyWeekSection: View {
+    let week: WeekPlan
+    let onChange: (Weekday) -> Void
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        Section {
+            ForEach(Weekday.ordered(in: calendar)) { weekday in
+                row(for: weekday)
+            }
+        } header: {
+            Text("week.title", bundle: .module)
+        } footer: {
+            Text("week.footer", bundle: .module)
+        }
+    }
+
+    private func row(for weekday: Weekday) -> some View {
+        Button {
+            onChange(weekday)
+        } label: {
+            LabeledContent {
+                HStack(spacing: Spacing.small) {
+                    routineName(week[weekday])
+                    Image(systemName: "chevron.up.chevron.down")
+                        .imageScale(.small)
+                        .foregroundStyle(Palette.secondaryText)
+                        .accessibilityHidden(true)
+                }
+            } label: {
+                Text(verbatim: weekday.name(in: calendar))
+                    .foregroundStyle(Palette.primaryText)
+            }
+            .frame(minHeight: Size.minimumTapTarget)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("week.day.hint", bundle: .module))
+        .accessibilityIdentifier("week.day.\(weekday.rawValue)")
+    }
+
+    @ViewBuilder private func routineName(_ routine: Routine?) -> some View {
+        if let routine {
+            Text(verbatim: routine.name)
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.primaryText)
+        } else {
+            Text("week.rest", bundle: .module)
+                .foregroundStyle(Palette.secondaryText)
+        }
+    }
+}

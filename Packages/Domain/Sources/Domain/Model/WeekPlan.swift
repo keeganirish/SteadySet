@@ -24,6 +24,9 @@ public struct WeekPlan: Sendable {
     /// The weekdays with a routine; empty when nothing is planned.
     public var workoutDays: Set<Weekday> { Set(planned.keys) }
 
+    /// The routine planned for `weekday`; `nil` for rest.
+    public subscript(weekday: Weekday) -> Routine? { planned[weekday] }
+
     /// The weekdays `routineID` is planned for; empty for a routine that is only saved.
     public func weekdays(of routineID: UUID) -> Set<Weekday> {
         Set(planned.filter { $0.value.id == routineID }.keys)

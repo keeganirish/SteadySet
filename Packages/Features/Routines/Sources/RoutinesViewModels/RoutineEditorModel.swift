@@ -10,8 +10,6 @@ public final class RoutineEditorModel: Identifiable {
     public var name: String
     /// Exercises in the order they're performed.
     public var entries: [RoutineExercise]
-    /// The days it's planned for; none leaves it off the schedule.
-    public private(set) var weekdays: Set<Weekday>
     /// Exercise details for each entry.
     public private(set) var catalog = ExerciseCatalog([])
     /// The last error, until the screen shows it and clears it.
@@ -21,15 +19,12 @@ public final class RoutineEditorModel: Identifiable {
     private static let defaultRepRange = 8...12
 
     private let original: Routine?
-    private let originalWeekdays: Set<Weekday>
     private let dependencies: RoutinesDependencies
 
-    init(editing routine: Routine?, on weekdays: Set<Weekday> = [], dependencies: RoutinesDependencies) {
+    init(editing routine: Routine?, dependencies: RoutinesDependencies) {
         original = routine
         name = routine?.name ?? ""
         entries = routine?.exercises ?? []
-        self.weekdays = weekdays
-        originalWeekdays = weekdays
         self.dependencies = dependencies
     }
 
@@ -39,7 +34,6 @@ public final class RoutineEditorModel: Identifiable {
     /// Whether anything differs from the stored routine, so a stray swipe can't throw it away.
     public var hasChanges: Bool {
         name != (original?.name ?? "") || entries != (original?.exercises ?? [])
-            || weekdays != originalWeekdays
     }
 
     /// A routine needs a name and at least one exercise.
@@ -76,11 +70,6 @@ public final class RoutineEditorModel: Identifiable {
                 repRange: Self.defaultRepRange
             )
         )
-    }
-
-    /// Adds `day` to the schedule, or takes it off if it's already there.
-    public func toggle(_ day: Weekday) {
-        if weekdays.remove(day) == nil { weekdays.insert(day) }
     }
 
     /// Removes the entries at `offsets` from the routine.
@@ -138,12 +127,8 @@ public final class RoutineEditorModel: Identifiable {
         routine.name = trimmedName
         routine.exercises = entries
         routine.revision = revision
-        // Only the days that changed, so a day another routine has since taken stays with it.
-        let days = weekdays.symmetricDifference(originalWeekdays).map { day in
-            PlannedDay(weekday: day, routineID: weekdays.contains(day) ? routine.id : nil, revision: revision)
-        }
         do {
-            try await dependencies.routines.save([routine], days: days)
+            try await dependencies.routines.save(routine)
             return true
         } catch {
             failure = .saveFailed
