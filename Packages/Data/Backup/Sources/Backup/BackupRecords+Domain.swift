@@ -53,7 +53,25 @@ extension PlannedDayRecord {
     init(_ day: PlannedDay) {
         weekday = day.weekday.rawValue
         routineID = day.routineID
+        gymProfileID = day.gymProfileID
         revision = day.revision.encoded
+    }
+}
+
+extension SwitchedDayRecord {
+    init(_ switched: SwitchedDay) {
+        day = switched.day.encoded
+        gymProfileID = switched.gymProfileID
+        revision = switched.revision.encoded
+    }
+}
+
+extension PlaceRecord {
+    init(_ place: GymProfile) {
+        id = place.id
+        name = place.name
+        equipment = place.equipment.map(\.rawValue).sorted()
+        revision = place.revision.encoded
     }
 }
 

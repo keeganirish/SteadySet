@@ -11,7 +11,12 @@ struct WeekMappingTests {
 
     @Test("A planned day and a rest day survive a round trip", arguments: [StoreFixture.id(10), nil])
     func plannedDayRoundTrips(routineID: UUID?) throws {
-        let day = PlannedDay(weekday: .thursday, routineID: routineID, revision: try revision())
+        let day = PlannedDay(
+            weekday: .thursday,
+            routineID: routineID,
+            gymProfileID: routineID,
+            revision: try revision()
+        )
 
         #expect(try PlannedDayEntity(day).domainValue() == day)
     }

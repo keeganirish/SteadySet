@@ -69,6 +69,7 @@ enum SchemaV1: VersionedSchema {
         /// Numbered as `Weekday` numbers them, 1 for Sunday.
         @Attribute(.unique) var weekday: Int
         var routineID: UUID?
+        var gymProfileID: UUID?
         var revision: String
 
         init(weekday: Int, revision: String) {

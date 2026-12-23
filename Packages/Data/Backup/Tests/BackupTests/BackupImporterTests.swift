@@ -79,22 +79,6 @@ struct BackupImporterTests {
         #expect(await target.profile() == source.profile())
     }
 
-    @Test("My Week, rest days included, and a routine's category survive a restore")
-    func plannedWeek() async throws {
-        let revision = try #require(HybridTimestamp(encoded: Self.older))
-        var pull = try routine(named: "Pull", id: ids.make(), revision: Self.older)
-        pull.category = .pull
-        let monday = PlannedDay(weekday: .monday, routineID: pull.id, revision: revision)
-        let friday = PlannedDay(weekday: .friday, routineID: nil, revision: revision)
-        let (source, target) = (InMemoryStores(), InMemoryStores())
-        try await source.save([pull], days: [monday, friday])
-
-        try await restore(try await backup(of: source), into: target)
-
-        #expect(await target.routines() == [pull])
-        #expect(Set(await target.plannedDays()) == [monday, friday])
-    }
-
     @Test("An accepted increase and when it was accepted survive a restore")
     func acceptedIncrease() async throws {
         let source = InMemoryStores()
@@ -245,5 +229,30 @@ struct BackupImporterTests {
         let blank = text.replacingOccurrences(of: "\"name\" : \"Legs\"", with: "\"name\" : \"\"")
         await #expect(throws: DataImportError.unreadable) { try await restore(Data(blank.utf8), into: target) }
         #expect(await target.routines().isEmpty)
+    }
+}
+
+extension BackupImporterTests {
+    @Test("My Week, rest days included, and a routine's category survive a restore")
+    func plannedWeek() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.older))
+        var pull = try routine(named: "Pull", id: ids.make(), revision: Self.older)
+        pull.category = .pull
+        let hotel = GymProfile(id: ids.make(), name: "Hotel", equipment: [.dumbbell, .bench], revision: revision)
+        let monday = PlannedDay(weekday: .monday, routineID: pull.id, gymProfileID: hotel.id, revision: revision)
+        let friday = PlannedDay(weekday: .friday, routineID: nil, revision: revision)
+        let (source, target) = (InMemoryStores(), InMemoryStores())
+        let day = try #require(CalendarDay(encoded: "2026-12-23"))
+        let switched = SwitchedDay(day: day, gymProfileID: hotel.id, revision: revision)
+        try await source.save(
+            PlanChanges(routines: [pull], days: [monday, friday], switchedDays: [switched], places: [hotel])
+        )
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines() == [pull])
+        #expect(Set(await target.plannedDays()) == [monday, friday])
+        #expect(await target.switchedDays() == [switched])
+        #expect(await target.places() == [hotel])
     }
 }

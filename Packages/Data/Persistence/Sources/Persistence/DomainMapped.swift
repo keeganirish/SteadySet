@@ -101,3 +101,16 @@ extension PlannedDayEntity: DomainMapped {
         return FetchDescriptor(predicate: #Predicate { $0.weekday == weekday })
     }
 }
+
+extension SwitchedDayEntity: DomainMapped {
+    static func descriptor(id: CalendarDay) -> FetchDescriptor<SwitchedDayEntity> {
+        let day = id.encoded
+        return FetchDescriptor(predicate: #Predicate { $0.day == day })
+    }
+}
+
+extension GymProfileEntity: DomainMapped {
+    static func descriptor(id: UUID) -> FetchDescriptor<GymProfileEntity> {
+        FetchDescriptor(predicate: #Predicate { $0.id == id })
+    }
+}

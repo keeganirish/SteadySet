@@ -33,10 +33,15 @@ public protocol RoutineStore: Sendable {
     /// The weekdays of My Week that were ever planned; the others are rest days.
     func plannedDays() async throws -> [PlannedDay]
 
-    /// Saves new or changed routines and days of My Week in one transaction; a routine with
-    /// `deletedAt` set is hidden from then on. Once there are finished workouts to judge, a change
-    /// to the workout days also keeps the schedule it replaced.
-    func save(_ routines: [Routine], days: [PlannedDay]) async throws
+    /// Every date that was ever switched to another place.
+    func switchedDays() async throws -> [SwitchedDay]
+
+    /// Every live place by name.
+    func places() async throws -> [GymProfile]
+
+    /// Saves everything in `changes` in one transaction. Once there are finished workouts to judge,
+    /// a change to the workout days also keeps the schedule it replaced.
+    func save(_ changes: PlanChanges) async throws
 
     /// The schedules the plan had before, in no particular order.
     func pastSchedules() async throws -> [PastSchedule]
@@ -46,6 +51,11 @@ public protocol RoutineStore: Sendable {
 }
 
 extension RoutineStore {
+    /// Saves new or changed routines and days of My Week in one transaction.
+    public func save(_ routines: [Routine], days: [PlannedDay]) async throws {
+        try await save(PlanChanges(routines: routines, days: days))
+    }
+
     /// Saves one new or changed routine and leaves My Week as it is.
     public func save(_ routine: Routine) async throws {
         try await save([routine], days: [])

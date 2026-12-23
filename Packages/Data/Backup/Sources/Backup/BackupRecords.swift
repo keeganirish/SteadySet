@@ -11,6 +11,8 @@ struct BackupRecords: Codable, Equatable {
     var exercises: [ExerciseRecord]
     var routines: [RoutineRecord]
     var plannedDays: [PlannedDayRecord]
+    var switchedDays: [SwitchedDayRecord]
+    var places: [PlaceRecord]
     var workouts: [WorkoutRecord]
     /// Missing from files written before body weight was logged.
     var bodyWeights: [BodyWeightRecord]?
@@ -92,6 +94,23 @@ struct PlannedDayRecord: Codable, Equatable {
     var weekday: Int
     /// Missing on a rest day.
     var routineID: UUID?
+    /// Missing at the default place.
+    var gymProfileID: UUID?
+    var revision: String
+}
+
+struct SwitchedDayRecord: Codable, Equatable {
+    /// A date such as "2026-12-23".
+    var day: String
+    /// Missing once switched back.
+    var gymProfileID: UUID?
+    var revision: String
+}
+
+struct PlaceRecord: Codable, Equatable {
+    var id: UUID
+    var name: String
+    var equipment: [String]
     var revision: String
 }
 

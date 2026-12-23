@@ -12,6 +12,7 @@ extension PlannedDayEntity {
 
     func update(from day: PlannedDay) {
         routineID = day.routineID
+        gymProfileID = day.gymProfileID
         revision = day.revision.encoded
     }
 
@@ -19,7 +20,7 @@ extension PlannedDayEntity {
         guard let weekday = Weekday(rawValue: weekday), let revision = HybridTimestamp(encoded: revision) else {
             throw .storeFailed
         }
-        return PlannedDay(weekday: weekday, routineID: routineID, revision: revision)
+        return PlannedDay(weekday: weekday, routineID: routineID, gymProfileID: gymProfileID, revision: revision)
     }
 }
 
