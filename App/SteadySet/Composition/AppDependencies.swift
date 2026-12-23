@@ -57,7 +57,7 @@ struct AppDependencies {
             dashboard: .live(stores: summaryStores, defaults: defaults, now: now),
             bodyWeight: .live(container: container, revisions: revisions, preferences: preferences),
             routines: .live(stores: widgetSources, revisions: revisions, preferences: preferences),
-            places: .live(routines: routines, profiles: preferences.profiles, revisions: revisions),
+            places: .live(stores: widgetSources, profiles: preferences.profiles, revisions: revisions),
             logging: .live(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routines, health: health),
                 revisions: revisions,
@@ -153,11 +153,19 @@ extension RoutinesDependencies {
 
 extension PlacesDependencies {
     /// Places read and write the live stores; the default is named in the person's language.
-    static func live(routines: any RoutineStore, profiles: any ProfileStore, revisions: RevisionClock) -> Self {
+    static func live(
+        stores: WidgetSnapshots.Sources,
+        profiles: any ProfileStore,
+        revisions: RevisionClock
+    ) -> Self {
         Self(
-            stores: (routines, profiles),
+            stores: .init(
+                routines: stores.routines,
+                exercises: stores.exercises,
+                profiles: profiles
+            ),
             revisions: revisions,
-            now: AppDependencies.now,
+            time: (AppDependencies.now, .autoupdatingCurrent),
             makeID: AppDependencies.makeID,
             defaultName: { PlacesView.defaultName(for: $0) }
         )

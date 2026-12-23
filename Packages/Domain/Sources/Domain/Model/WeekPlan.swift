@@ -101,7 +101,7 @@ public struct WeekPlan: Sendable {
     }
 
     /// The routine planned for the day containing `day`, wherever it is trained.
-    func original(on day: Date, calendar: Calendar) -> Routine? {
+    public func original(on day: Date, calendar: Calendar) -> Routine? {
         Weekday(of: day, calendar: calendar).flatMap { self[$0] }
     }
 }

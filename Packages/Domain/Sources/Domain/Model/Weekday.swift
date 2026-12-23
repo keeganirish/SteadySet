@@ -31,7 +31,7 @@ extension Weekday {
     }
 
     /// The weekday of the day containing `date`.
-    init?(of date: Date, calendar: Calendar) {
+    public init?(of date: Date, calendar: Calendar) {
         self.init(rawValue: calendar.component(.weekday, from: date))
     }
 }

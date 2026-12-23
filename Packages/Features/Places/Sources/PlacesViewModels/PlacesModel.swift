@@ -58,10 +58,10 @@ public final class PlacesModel {
         guard !place.isDefault else { return false }
         let revision = await dependencies.revisions.next()
         var removed = place
-        removed.deletedAt = dependencies.now()
+        removed.deletedAt = dependencies.time.now()
         removed.revision = revision
         do {
-            let versions = try await dependencies.routines.routines()
+            let versions = try await dependencies.stores.routines.routines()
                 .filter { $0.gymProfileID == place.id }
                 .map { version in
                     var version = version
@@ -78,7 +78,7 @@ public final class PlacesModel {
 
     private func save(_ changes: PlanChanges) async -> Bool {
         do {
-            try await dependencies.routines.save(changes)
+            try await dependencies.stores.routines.save(changes)
         } catch {
             failure = .saveFailed
             return false
@@ -91,11 +91,11 @@ public final class PlacesModel {
 extension PlacesDependencies {
     /// Stored places, the default first, or the default as setup describes it when none is stored.
     func places() async throws -> [GymProfile] {
-        let stored = try await routines.places()
+        let stored = try await stores.routines.places()
         if let standard = stored.first(where: \.isDefault) {
             return [standard] + stored.filter { !$0.isDefault }
         }
-        let training = try await profiles.profile()?.training
+        let training = try await stores.profiles.profile()?.training
         let standard = GymProfile.standard(
             named: defaultName(training),
             for: training,

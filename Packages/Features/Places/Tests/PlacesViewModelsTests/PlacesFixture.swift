@@ -12,14 +12,19 @@ struct PlacesFixture {
     let ids = SequentialIDs()
     let dependencies: PlacesDependencies
     let revisions: RevisionClock
+    let calendar: Calendar
 
     init() {
         let ids = ids
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        calendar.firstWeekday = Weekday.sunday.rawValue
+        self.calendar = calendar
         revisions = RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in })
         dependencies = PlacesDependencies(
-            stores: (stores, stores),
+            stores: .init(routines: stores, exercises: stores, profiles: stores),
             revisions: revisions,
-            now: { Self.now },
+            time: ({ Self.now }, calendar),
             makeID: { ids.make() },
             defaultName: { $0?.tier == .bodyweight ? "Home" : "Gym" }
         )
