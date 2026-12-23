@@ -45,7 +45,7 @@ public struct WeekPlacement: Equatable, Sendable {
 
 extension Weekday {
     /// The order My Week lists days in.
-    static let mondayFirst: [Self] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
+    public static let mondayFirst: [Self] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
 
     /// The `count` days of `allowed` that include `kept` and spread rest most evenly over the
     /// week, the earliest such days when several do.

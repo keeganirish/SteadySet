@@ -9,6 +9,13 @@ struct RoutinesFixture {
     private static let nowSeconds: TimeInterval = 1_797_000_000
     static let now = Date(timeIntervalSince1970: nowSeconds)
 
+    static let shareLink: SharedWorkoutLink = {
+        var page = URLComponents()
+        (page.scheme, page.host, page.path) = ("https", "example.com", "/workout/")
+        guard let url = page.url else { preconditionFailure("The test page isn't a URL.") }
+        return SharedWorkoutLink(page: url)
+    }()
+
     let stores = InMemoryStores()
     let ids = SequentialIDs()
     let dependencies: RoutinesDependencies
@@ -22,7 +29,8 @@ struct RoutinesFixture {
             revisions: RevisionClock(resuming: nil, node: ids.make(), now: { Self.now }, persist: { _ in }),
             now: { Self.now },
             makeID: { ids.make() },
-            preferences: { .standard }
+            preferences: { .standard },
+            shareLink: Self.shareLink
         )
     }
 
