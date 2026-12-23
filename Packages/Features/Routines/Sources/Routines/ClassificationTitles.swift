@@ -18,6 +18,19 @@ extension Equipment {
     }
 }
 
+extension RoutineCategory {
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .push: "category.push"
+        case .pull: "category.pull"
+        case .upperBody: "category.upperBody"
+        case .lowerBody: "category.lowerBody"
+        case .fullBody: "category.fullBody"
+        case .other: "category.other"
+        }
+    }
+}
+
 extension RoutinesFailure {
     var messageKey: LocalizedStringKey {
         switch self {
