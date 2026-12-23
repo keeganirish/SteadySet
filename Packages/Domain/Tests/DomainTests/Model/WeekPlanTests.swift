@@ -1,4 +1,5 @@
 import Domain
+import Foundation
 import Testing
 
 struct WeekPlanTests {
@@ -25,5 +26,33 @@ struct WeekPlanTests {
 
         #expect(Set(days.map(\.weekday)) == Set(Weekday.allCases))
         #expect(days.filter { $0.routineID != nil }.map(\.weekday) == [.tuesday])
+    }
+
+    @Test("Undoing a new week restores each day with its place, rests the others and deletes what was added")
+    func undoesReplacedWeek() throws {
+        let revision = try Fixture.timestamp()
+        let monday = PlannedDay(
+            weekday: .monday,
+            routineID: Fixture.id(1),
+            gymProfileID: Fixture.id(9),
+            revision: revision
+        )
+        let sled = Exercise(
+            id: Fixture.exerciseID,
+            name: "Sled Push",
+            muscleGroup: .quadriceps,
+            equipment: .machine,
+            revision: revision
+        )
+        let deletedAt = Date(timeIntervalSince1970: Fixture.startSeconds)
+        let replaced = ReplacedWeek(days: [monday], added: [try Fixture.routine(2)], exercises: [sled])
+
+        let undo = replaced.undo(at: deletedAt, revision: revision)
+
+        #expect(undo.days.filter { $0.routineID != nil } == [monday])
+        #expect(Set(undo.days.map(\.weekday)) == Set(Weekday.allCases))
+        #expect(undo.routines.map(\.id) == [Fixture.id(2)])
+        #expect(undo.exercises.map(\.id) == [sled.id])
+        #expect(undo.routines.map(\.deletedAt) + undo.exercises.map(\.deletedAt) == [deletedAt, deletedAt])
     }
 }

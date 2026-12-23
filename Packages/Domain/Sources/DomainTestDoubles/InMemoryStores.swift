@@ -107,10 +107,12 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
     public func save(_ changes: PlanChanges) throws {
         try changes.routines.forEach { try $0.validate() }
         try changes.places.forEach { try $0.validate() }
+        try changes.exercises.forEach { try $0.validate() }
         for routine in changes.routines { try write(routine, into: &storedRoutines) }
         for day in changes.days { try write(day, into: &storedDays) }
         for switched in changes.switchedDays { try write(switched, into: &storedSwitches) }
         for place in changes.places { try write(place, into: &storedPlaces) }
+        for exercise in changes.exercises { try write(exercise, into: &storedExercises) }
     }
 
     /// The schedules saved here.

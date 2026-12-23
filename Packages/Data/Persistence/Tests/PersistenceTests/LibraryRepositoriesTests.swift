@@ -191,6 +191,23 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.places().isEmpty)
     }
 
+    @Test("A routine saves together with the new exercise it needs, or neither does")
+    func routineWithExercise() async throws {
+        let sled = exercise(3, name: "Sled Push")
+        let blank = exercise(4, name: " ")
+        let push = routine(1, name: "Push")
+
+        await #expect(throws: PersistenceError.invalid(ValidationError(field: .name))) {
+            try await self.routines.save(PlanChanges(routines: [push], exercises: [sled, blank]))
+        }
+        #expect(try await routines.routines().isEmpty)
+        #expect(try await exercises.exercises().isEmpty)
+
+        try await routines.save(PlanChanges(routines: [push], exercises: [sled]))
+        #expect(try await routines.routines() == [push])
+        #expect(try await exercises.exercises() == [sled])
+    }
+
     @Test("The profile is saved once and updated in place")
     func profileUpdatesInPlace() async throws {
         let first = UserProfile(id: StoreFixture.id(40), weightUnit: .pounds, revision: clock.tick(now: start))

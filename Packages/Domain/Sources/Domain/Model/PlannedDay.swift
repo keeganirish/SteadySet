@@ -33,15 +33,38 @@ extension PlannedDay {
 
 /// What My Week held before all of it was replaced, enough to put it back.
 public struct ReplacedWeek: Hashable, Sendable {
-    /// The routine each day had; days left out were rest days.
-    public let routineIDs: [Weekday: UUID]
-    /// Routines saved with the new week, which undo deletes.
-    public let added: [Routine]
+    private let days: [Weekday: PlannedDay]
+    private let routines: [Routine]
+    private let exercises: [Exercise]
 
-    /// Remembers `days` as they were before `added` was saved with a new week.
-    public init(days: [PlannedDay], added: [Routine]) {
-        routineIDs = days.reduce(into: [:]) { $0[$1.weekday] = $1.routineID }
-        self.added = added
+    /// Remembers `days` as they were before `added`, and any new `exercises` it needs, was saved
+    /// with a new week.
+    public init(days: [PlannedDay], added: [Routine], exercises: [Exercise] = []) {
+        self.days = days.reduce(into: [:]) { $0[$1.weekday] = $1 }
+        routines = added
+        self.exercises = exercises
+    }
+
+    /// The changes that put the week back and delete what was saved with the new one.
+    public func undo(at date: Date, revision: HybridTimestamp) -> PlanChanges {
+        PlanChanges(
+            routines: routines.map { routine in
+                var routine = routine
+                (routine.deletedAt, routine.revision) = (date, revision)
+                return routine
+            },
+            days: Weekday.allCases.map { weekday in
+                // A day that was never planned was a rest day.
+                var day = days[weekday] ?? PlannedDay(weekday: weekday, routineID: nil, revision: revision)
+                day.revision = revision
+                return day
+            },
+            exercises: exercises.map { exercise in
+                var exercise = exercise
+                (exercise.deletedAt, exercise.revision) = (date, revision)
+                return exercise
+            }
+        )
     }
 }
 

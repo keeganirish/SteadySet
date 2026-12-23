@@ -71,28 +71,14 @@ extension Routine {
     /// The routine in `candidates` that trains the most similar muscles, for suggesting which day
     /// a friend's workout should replace. `nil` when none shares at least half of the planned sets.
     public func closestMatch(among candidates: [Routine], in catalog: ExerciseCatalog) -> Routine? {
-        let sets = plannedSets(in: catalog)
-        let scored = candidates.map { (routine: $0, score: sets.overlap(with: $0.plannedSets(in: catalog))) }
+        let muscles = MuscleShares(exercises, in: catalog)
+        let scored = candidates.map { candidate in
+            (routine: candidate, score: muscles.overlap(with: MuscleShares(candidate.exercises, in: catalog)))
+        }
         guard let best = scored.max(by: { $0.score < $1.score }), best.score >= Self.closeOverlap
         else { return nil }
         return best.routine
     }
 
     private static let closeOverlap = 0.5
-
-    private func plannedSets(in catalog: ExerciseCatalog) -> [MuscleGroup: Int] {
-        exercises.reduce(into: [:]) { sets, entry in
-            guard let muscle = catalog[entry.exerciseID]?.muscleGroup else { return }
-            sets[muscle, default: 0] += entry.targetSets
-        }
-    }
-}
-
-extension [MuscleGroup: Int] {
-    /// Sets both have in common as a share of all sets, from 0 to 1.
-    func overlap(with other: Self) -> Double {
-        let common = reduce(into: 0) { $0 += Swift.min($1.value, other[$1.key] ?? 0) }
-        let all = merging(other) { Swift.max($0, $1) }.values.reduce(0, +)
-        return all == 0 ? 0 : Double(common) / Double(all)
-    }
 }
