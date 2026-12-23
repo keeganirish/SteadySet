@@ -35,6 +35,11 @@ a `.package(` line is added, and the decisions below need a record regardless.
   Their day is read with that offset, so changing time zone later can't move a workout to
   another day and break the streak. The offset is enough to name the day; a zone identifier would
   also record the person's region.
+- The schema holds only fields the app uses, because removing one after release needs a
+  migration. `GymProfile` stays although no screen uses it yet: release 1.1 needs it to switch
+  training places, and workouts and routines already refer to it by ID. Superset
+  groups and circumference measurements had no planned use and were removed before the first
+  release.
 - No SwiftData relationships. Records refer to each other by ID, as they will on the server, so
   a sync can arrive in any order without dangling or cascading deletes.
 - CloudKit mirroring is explicitly off (`cloudKitDatabase: .none`).

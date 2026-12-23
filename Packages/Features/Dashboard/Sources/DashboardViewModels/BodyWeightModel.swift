@@ -60,9 +60,8 @@ public final class BodyWeightModel {
     public func load() async {
         do {
             let unit = unit
-            entries = try await dependencies.store.bodyWeights().compactMap { metric in
-                guard case .bodyWeight(let weight) = metric.measurement else { return nil }
-                return BodyWeightEntry(metric: metric, value: weight.value(in: unit))
+            entries = try await dependencies.store.bodyWeights().map { metric in
+                BodyWeightEntry(metric: metric, value: metric.weight.value(in: unit))
             }
         } catch {
             failure = .loadFailed
@@ -77,7 +76,7 @@ public final class BodyWeightModel {
         }
         let metric = BodyMetric(
             id: dependencies.makeID(),
-            measurement: .bodyWeight(weight),
+            weight: weight,
             measuredAt: dependencies.now(),
             revision: await dependencies.revisions.next()
         )

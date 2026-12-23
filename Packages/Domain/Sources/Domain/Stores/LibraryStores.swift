@@ -42,7 +42,7 @@ public protocol RoutineStore: Sendable {
     func save(_ schedule: PastSchedule) async throws
 }
 
-/// Reads and writes body measurements the person typed in, with the same guarantees as
+/// Reads and writes body weights the person typed in, with the same guarantees as
 /// ``ExerciseStore``.
 public protocol BodyMetricStore: Sendable {
     /// Live body weight entries, newest first.

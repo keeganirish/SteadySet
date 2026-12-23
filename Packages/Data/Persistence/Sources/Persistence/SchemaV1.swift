@@ -128,18 +128,14 @@ enum SchemaV1: VersionedSchema {
     @Model
     final class BodyMetricEntity {
         @Attribute(.unique) var id: UUID
-        /// `bodyWeight`, or the ``BodySite`` raw value for a circumference.
-        var kind: String
-        /// Grams for body weight, millimetres for a circumference.
-        var value: Int
+        var grams: Int
         var measuredAt: Date
         var deletedAt: Date?
         var revision: String
 
-        init(id: UUID, kind: String, value: Int, measuredAt: Date, revision: String) {
+        init(id: UUID, grams: Int, measuredAt: Date, revision: String) {
             self.id = id
-            self.kind = kind
-            self.value = value
+            self.grams = grams
             self.measuredAt = measuredAt
             self.revision = revision
         }

@@ -41,11 +41,7 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
 
     /// Live body weight entries, newest first.
     public func bodyWeights() -> [BodyMetric] {
-        storedMetrics.values.filter { metric in
-            guard case .bodyWeight = metric.measurement else { return false }
-            return metric.deletedAt == nil
-        }
-        .sorted { $0.measuredAt > $1.measuredAt }
+        storedMetrics.values.filter { $0.deletedAt == nil }.sorted { $0.measuredAt > $1.measuredAt }
     }
 
     /// Validates and stores, keeping the newer revision.
