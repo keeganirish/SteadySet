@@ -9,6 +9,13 @@ struct AppChangeTests {
         #expect(Set(change.outdatedParts) == Set(AppChange.Part.allCases))
     }
 
+    @Test("A changed unit applies before anything shows a weight", arguments: AppChange.allCases)
+    func readsPreferencesFirst(change: AppChange) {
+        let parts = change.outdatedParts
+
+        #expect(!parts.contains(.preferences) || parts.first == .preferences)
+    }
+
     @Test("Closing the workout screen updates every tab that shows workouts")
     func updatesTabsAfterWorkout() {
         #expect(Set(AppChange.workoutScreenClosed.outdatedParts) == [.routines, .history, .summary, .widgets])
