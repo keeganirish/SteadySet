@@ -64,13 +64,19 @@ extension PastScheduleEntity {
         self.init(
             revision: schedule.revision.encoded,
             weekdays: WeekdayMask.encode(schedule.weekdays),
-            endedAt: schedule.endedAt
+            endedAt: schedule.endedAt,
+            utcOffsetSeconds: schedule.utcOffsetSeconds
         )
     }
 
     func domainValue() throws(PersistenceError) -> PastSchedule {
         guard let revision = HybridTimestamp(encoded: revision) else { throw .storeFailed }
-        return PastSchedule(weekdays: WeekdayMask.decode(weekdays), endedAt: endedAt, revision: revision)
+        return PastSchedule(
+            weekdays: WeekdayMask.decode(weekdays),
+            endedAt: endedAt,
+            utcOffsetSeconds: utcOffsetSeconds,
+            revision: revision
+        )
     }
 }
 

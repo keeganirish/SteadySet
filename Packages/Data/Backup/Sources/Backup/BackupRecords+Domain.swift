@@ -52,6 +52,7 @@ extension PastScheduleRecord {
     init(_ schedule: PastSchedule) {
         weekdays = schedule.weekdays.map(\.rawValue).sorted()
         endedAt = schedule.endedAt
+        utcOffsetSeconds = schedule.utcOffsetSeconds
         revision = schedule.revision.encoded
     }
 }

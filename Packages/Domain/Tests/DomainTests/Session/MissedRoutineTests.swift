@@ -64,7 +64,7 @@ struct MissedRoutineTests {
     @Test("A day added to the plan today isn't offered as missed for last week")
     func ignoresDaysNotPlannedThen() throws {
         var clock = HybridLogicalClock(node: Fixture.id(1))
-        let past = PastSchedule(weekdays: [.friday], endedAt: now, revision: clock.tick(now: now))
+        let past = PastSchedule(weekdays: [.friday], endedAt: now, utcOffsetSeconds: 0, revision: clock.tick(now: now))
         let push = try routine(1, on: [.monday])
 
         #expect(try missed([push], trainedDaysAgo: [5], pastSchedules: [past]) == nil)

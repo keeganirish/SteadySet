@@ -27,12 +27,15 @@ public actor RoutineRepository: ModelActor, RoutineStore {
     /// Runs its work on its own model context.
     nonisolated public let modelExecutor: any ModelExecutor
     private let now: @Sendable () -> Date
+    private let timeZone: TimeZone
 
-    /// Reads and writes `modelContainer`; `now` dates the end of a schedule a change replaces.
-    public init(modelContainer: ModelContainer, now: @escaping @Sendable () -> Date) {
+    /// Reads and writes `modelContainer`; `now` and `timeZone` date the end of a schedule a change
+    /// replaces.
+    public init(modelContainer: ModelContainer, now: @escaping @Sendable () -> Date, timeZone: TimeZone) {
         self.modelContainer = modelContainer
         modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
         self.now = now
+        self.timeZone = timeZone
     }
 
     /// Live routines by name.
@@ -61,8 +64,14 @@ public actor RoutineRepository: ModelActor, RoutineStore {
             let before = try plannedDays()
             try modelContext.stage(routine, as: RoutineEntity.self)
             guard try plannedDays() != before, try hasFinishedWorkouts() else { return }
+            let now = now()
             modelContext.insert(
-                PastScheduleEntity(revision: routine.revision.encoded, weekdays: before, endedAt: now())
+                PastScheduleEntity(
+                    revision: routine.revision.encoded,
+                    weekdays: before,
+                    endedAt: now,
+                    utcOffsetSeconds: timeZone.secondsFromGMT(for: now)
+                )
             )
         }
     }

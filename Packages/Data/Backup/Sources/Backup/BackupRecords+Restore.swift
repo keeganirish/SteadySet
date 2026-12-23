@@ -64,11 +64,13 @@ extension RoutineRecord {
 
 extension PastScheduleRecord {
     func domainValue() throws(DataImportError) -> PastSchedule {
-        PastSchedule(
+        let schedule = PastSchedule(
             weekdays: try Read.weekdays(weekdays),
             endedAt: endedAt,
+            utcOffsetSeconds: utcOffsetSeconds,
             revision: try Read.revision(revision)
         )
+        return try Read.valid(schedule)
     }
 }
 

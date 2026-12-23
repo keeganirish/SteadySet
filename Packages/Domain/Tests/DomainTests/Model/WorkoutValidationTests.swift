@@ -59,8 +59,15 @@ struct WorkoutValidationTests {
     func rejectsImpossibleOffset(seconds: Int) throws {
         var workout = Workout(id: Fixture.id(1), startedAt: start, revision: try Fixture.timestamp())
         workout.utcOffsetSeconds = seconds
+        let schedule = PastSchedule(
+            weekdays: [],
+            endedAt: start,
+            utcOffsetSeconds: seconds,
+            revision: try Fixture.timestamp()
+        )
 
         #expect(throws: ValidationError(field: .utcOffset)) { try workout.validate() }
+        #expect(throws: ValidationError(field: .utcOffset)) { try schedule.validate() }
     }
 
     @Test("A workout still in progress is valid")

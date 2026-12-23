@@ -31,7 +31,8 @@ a `.package(` line is added, and the decisions below need a record regardless.
   so each past day of the streak is judged by the schedule in effect then. The row is written in
   the same save as the routine and is identified by that routine's revision.
   It stores its own end date, because revision times stay ahead once the phone's date was set ahead.
-- A finished workout stores the UTC offset the phone had when it ended. Its day is read with that offset, so changing time zone later can't move a workout to
+- A finished workout and a replaced schedule store the UTC offset the phone had at that moment.
+  Their day is read with that offset, so changing time zone later can't move a workout to
   another day and break the streak. The offset is enough to name the day; a zone identifier would
   also record the person's region.
 - No SwiftData relationships. Records refer to each other by ID, as they will on the server, so
