@@ -1,10 +1,10 @@
 name: hang probe (throwaway)
 concurrency:
-  group: hang-probe
+  group: hang-probe-fix
   cancel-in-progress: true
 on:
   push:
-    branches: [claude/v1-hang-probe]
+    branches: [claude/v1-hang-probe-fix]
 permissions:
   contents: read
 jobs:

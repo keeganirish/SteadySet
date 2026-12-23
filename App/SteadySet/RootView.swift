@@ -116,7 +116,7 @@ struct RootView: View {
 
     private func reloadLists() async {
         await routines.load()
-        await history.load()
+        if !history.isEmpty { await history.load() }
     }
 
     private func revisitSetup(at step: OnboardingModel.Step) {
