@@ -18,6 +18,8 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
     private var storedMetrics: [UUID: BodyMetric] = [:]
 
     private var failsWrites = false
+    /// How many times sets were read, so tests can catch a query per workout.
+    public private(set) var setReads = 0
 
     /// An empty store.
     public init() {}
@@ -108,14 +110,23 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
 
     /// Live sets of a workout by position.
     public func sets(inWorkout workoutID: UUID) -> [WorkoutSet] {
-        storedSets.values.filter { $0.workoutID == workoutID && $0.deletedAt == nil }.sorted {
+        setReads += 1
+        return storedSets.values.filter { $0.workoutID == workoutID && $0.deletedAt == nil }.sorted {
             $0.position < $1.position
         }
     }
 
+    /// Live sets of every live workout by position.
+    public func setsByWorkout() -> [UUID: [WorkoutSet]] {
+        setReads += 1
+        let live = storedSets.values.filter { $0.deletedAt == nil && storedWorkouts[$0.workoutID]?.deletedAt == nil }
+        return Dictionary(grouping: live.sorted { $0.position < $1.position }) { $0.workoutID }
+    }
+
     /// Live sets of an exercise outside deleted workouts.
     public func sets(ofExercise exerciseID: UUID) -> [WorkoutSet] {
-        storedSets.values.filter {
+        setReads += 1
+        return storedSets.values.filter {
             $0.exerciseID == exerciseID && $0.deletedAt == nil && storedWorkouts[$0.workoutID]?.deletedAt == nil
         }
     }
