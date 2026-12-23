@@ -17,6 +17,7 @@ struct PrivacyView: View {
         Topic(symbol: "square.grid.2x2", title: "privacy.widgets.title", detail: "privacy.widgets.detail"),
         Topic(symbol: "bell", title: "privacy.notifications.title", detail: "privacy.notifications.detail"),
         Topic(symbol: "heart", title: "privacy.health.title", detail: "privacy.health.detail"),
+        Topic(symbol: "person", title: "privacy.age.title", detail: "privacy.age.detail"),
         Topic(symbol: "doc", title: "privacy.backup.title", detail: "privacy.backup.detail"),
         Topic(symbol: "trash", title: "privacy.erase.title", detail: "privacy.erase.detail"),
     ]
