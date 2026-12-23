@@ -5,7 +5,6 @@ extension ProfileRecord {
     init(_ profile: UserProfile) {
         id = profile.id
         weightUnit = profile.weightUnit.rawValue
-        activeGymProfileID = profile.activeGymProfileID
         defaultRestSeconds = profile.defaultRest?.wholeSeconds
         training = profile.training.map(TrainingRecord.init)
         hasFinishedOnboarding = profile.hasFinishedOnboarding

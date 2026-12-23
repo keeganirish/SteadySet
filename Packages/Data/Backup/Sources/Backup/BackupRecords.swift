@@ -51,7 +51,6 @@ extension BackupRecords {
 struct ProfileRecord: Codable, Equatable {
     var id: UUID
     var weightUnit: String
-    var activeGymProfileID: UUID?
     var defaultRestSeconds: Int?
     var training: TrainingRecord?
     var hasFinishedOnboarding: Bool
