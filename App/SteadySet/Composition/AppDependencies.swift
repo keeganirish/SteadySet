@@ -63,7 +63,7 @@ struct AppDependencies {
                 revisions: revisions,
                 preferences: preferences
             ),
-            onboarding: .live(profiles: preferences.profiles, routines: routines, revisions: revisions),
+            onboarding: .live(stores: widgetSources, profiles: preferences.profiles, revisions: revisions),
             settings: .live(container: container, preferences: preferences, revisions: revisions, health: health),
             widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
             routineStore: routines,
@@ -121,10 +121,15 @@ extension BodyWeightDependencies {
 
 extension OnboardingDependencies {
     /// Setup saves to the app's stores and names preset routines in the person's language.
-    static func live(profiles: any ProfileStore, routines: any RoutineStore, revisions: RevisionClock) -> Self {
+    static func live(
+        stores: WidgetSnapshots.Sources,
+        profiles: any ProfileStore,
+        revisions: RevisionClock
+    ) -> Self {
         Self(
             profiles: profiles,
-            routines: routines,
+            exercises: stores.exercises,
+            routines: stores.routines,
             revisions: revisions,
             makeID: AppDependencies.makeID,
             dayName: { $0.localizedName }
