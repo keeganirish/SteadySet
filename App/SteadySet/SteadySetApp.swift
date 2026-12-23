@@ -28,6 +28,7 @@ struct SteadySetApp: App {
             switch launch {
             case .success(let (dependencies, log)):
                 AppGate(dependencies: dependencies, log: log)
+                    .requestingRequiredAgeSignal()
             case .failure:
                 ContentUnavailableView {
                     Label {

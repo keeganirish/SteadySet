@@ -51,6 +51,9 @@ targets:
       - package: Settings
       - package: Snapshot
       - target: SteadySetWidgets
+      # Weak because iOS 17 to 18 don't have it; a normal link would stop the app from launching there.
+      - sdk: DeclaredAgeRange.framework
+        weak: true
   SteadySetWidgets:
     type: app-extension
     platform: iOS

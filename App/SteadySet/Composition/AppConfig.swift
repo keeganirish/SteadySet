@@ -12,6 +12,11 @@ enum AppConfig {
         return group
     }
 
+    /// The marketing version, such as 1.0.0.
+    static var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    }
+
     /// UI tests launch with this argument to start from an empty store every run.
     static let inMemoryStoreArgument = "--in-memory-store"
 }
