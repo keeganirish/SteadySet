@@ -120,7 +120,10 @@ extension View {
     /// Shows a failed save as an alert and clears it when dismissed.
     func failureAlert(_ failure: Binding<OnboardingFailure?>) -> some View {
         alert(
-            Text("onboarding.error.title", bundle: .module),
+            Text(
+                failure.wrappedValue == .loadFailed ? "onboarding.error.loadTitle" : "onboarding.error.title",
+                bundle: .module
+            ),
             isPresented: Binding(
                 get: { failure.wrappedValue != nil },
                 set: { isPresented in
@@ -134,7 +137,10 @@ extension View {
                 Text("common.ok", bundle: .module)
             }
         } message: {
-            Text("onboarding.error.save", bundle: .module)
+            Text(
+                failure.wrappedValue == .loadFailed ? "onboarding.error.load" : "onboarding.error.save",
+                bundle: .module
+            )
         }
     }
 }
