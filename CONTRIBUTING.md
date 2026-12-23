@@ -67,5 +67,6 @@ Avoid single large commits such as a 3,000-line `Initial commit`, and vague mess
 
 ## Releases
 
-Tag `vMAJOR.MINOR.PATCH` on `main` (G-07). `CHANGELOG.md` is grouped by commit type.
+From the first App Store release, tag `vMAJOR.MINOR.PATCH` on `main` and keep `CHANGELOG.md`, grouped by
+commit type (G-07).
 TestFlight builds: [`docs/release/testflight.md`](docs/release/testflight.md).
