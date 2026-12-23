@@ -1,5 +1,5 @@
 /// Something that leaves the tabs or widgets out of date.
-enum AppChange: String {
+enum AppChange: String, CaseIterable {
     case launched
     case cameForward
     case leftApp
@@ -32,9 +32,10 @@ enum AppChange: String {
         // The tab underneath doesn't reappear when the cover closes, so it would keep old
         // targets, and an end time corrected in the recap can move the workout to another day.
         case .workoutScreenClosed: [.routines, .history, .summary, .widgets]
-        // Either can add routines and change the unit.
+        // Either can add routines and change the unit. Preferences come first because body weight
+        // and the widgets convert to the unit held there.
         case .backupRestored, .setupRevisited:
-            [.settings, .summary, .bodyWeight, .routines, .history, .widgets, .preferences]
+            [.preferences, .settings, .summary, .bodyWeight, .routines, .history, .widgets]
         }
     }
 }
