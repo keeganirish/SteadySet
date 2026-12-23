@@ -28,6 +28,7 @@ public struct ValidationError: Error, Equatable, Sendable {
         case deloadAfter
         case deloadPercent
         case trainingDays
+        case weekdays
     }
 
     /// The offending field.
