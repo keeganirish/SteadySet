@@ -11,6 +11,7 @@ public struct RoutineListView: View {
     /// The last change to a day, and the version it leaves to review, if any.
     @State private var planning: Task<(routine: Routine, day: Date)?, Never>?
     @Environment(\.calendar) private var calendar
+    @State private var share: ShareRoutinesModel?
     private let onStart: (Routine?) -> Void
     private let onSwitchPlace: (Routine, Date) -> Void
     private let onAutofill: () -> Void
@@ -44,6 +45,7 @@ public struct RoutineListView: View {
                     RoutineEditorView(model: editor)
                 }
                 .sheet(item: $changingDay, onDismiss: reviewVersion) { dayPicker(for: $0) }
+                .sheet(item: $share) { ShareRoutinesView(model: $0) }
                 .failureAlert($model.failure)
                 .task { await model.load() }
         }
@@ -71,6 +73,12 @@ public struct RoutineListView: View {
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        if model.canShare {
+            ToolbarItem(placement: .primaryAction) {
+                shareButton(for: nil)
+                    .accessibilityIdentifier("routines.share")
+            }
+        }
         ToolbarItem(placement: .primaryAction) {
             Button {
                 editor = model.makeEditor(for: nil)
@@ -154,6 +162,12 @@ public struct RoutineListView: View {
             onEdit: { editor = model.makeEditor(for: $0 ?? routine) },
             onStart: { onStart(model.versionForToday(of: routine, calendar: calendar)) }
         )
+        .contextMenu {
+            if !routine.exercises.isEmpty {
+                shareButton(for: routine)
+                    .accessibilityIdentifier("routines.shareOne")
+            }
+        }
         .swipeActions {
             Button(role: .destructive) {
                 Task { await model.remove(routine) }
@@ -163,6 +177,19 @@ public struct RoutineListView: View {
                 } icon: {
                     Image(systemName: "trash")
                 }
+            }
+        }
+    }
+
+    /// Opens the choice of what to send, with `routine` or all of My Week already chosen.
+    private func shareButton(for routine: Routine?) -> some View {
+        Button {
+            share = model.makeShare(of: routine)
+        } label: {
+            Label {
+                Text("share.action", bundle: .module)
+            } icon: {
+                Image(systemName: "square.and.arrow.up")
             }
         }
     }
