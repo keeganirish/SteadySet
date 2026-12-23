@@ -19,6 +19,7 @@ final class CoreLoopTests: XCTestCase {
         createRoutine(named: "Push Day", in: app)
         planFirstDay(with: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
+        copyShareLink(in: app)
 
         app.buttons["routines.start"].firstMatch.tap()
         let check = app.buttons["log.set.check"].firstMatch
@@ -195,6 +196,21 @@ final class CoreLoopTests: XCTestCase {
         app.buttons["weight.log"].tap()
         XCTAssertTrue(app.staticTexts["180 lb"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Body weight")
+    }
+
+    @MainActor
+    private func copyShareLink(in app: XCUIApplication) {
+        let share = app.buttons["routines.shareOne"].firstMatch
+        openMenu(of: app.staticTexts["Push Day"].firstMatch, showing: share)
+        share.tap()
+
+        let copy = app.buttons["share.copy"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: timeout))
+        copy.tap()
+        XCTAssertTrue(app.buttons["Link Copied"].firstMatch.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "3 Share routines")
+        app.buttons["share.done"].firstMatch.tap()
+        waitUntilGone(copy)
     }
 
     @MainActor
