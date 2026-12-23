@@ -73,6 +73,7 @@ private enum VariableLength {
 
 /// CRC-32 as used by zip and PNG, which catches a link cut short or changed in transit.
 enum Checksum {
+    static let byteCount = 4
     private static let reversedPolynomial: UInt32 = 0xEDB8_8320
 
     static func bytes(for content: [UInt8]) -> [UInt8] {
