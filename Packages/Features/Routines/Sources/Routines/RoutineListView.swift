@@ -92,6 +92,7 @@ public struct RoutineListView: View {
     private func row(for routine: Routine) -> some View {
         RoutineRow(
             name: routine.name,
+            days: model.week.weekdays(of: routine.id),
             exerciseNames: routine.exercises.compactMap { model.catalog[$0.exerciseID]?.name },
             onEdit: { editor = model.makeEditor(for: routine) },
             onStart: { onStart(routine) }
@@ -135,11 +136,13 @@ public struct RoutineListView: View {
 
 private struct RoutineRow: View {
     let name: String
+    let days: Set<Weekday>
     let exerciseNames: [String]
     let onEdit: () -> Void
     let onStart: () -> Void
 
     private static let summaryLineLimit = 2
+    @Environment(\.calendar) private var calendar
 
     var body: some View {
         HStack(spacing: Spacing.medium) {
@@ -149,12 +152,23 @@ private struct RoutineRow: View {
         .padding(.vertical, Spacing.xSmall)
     }
 
+    private var dayNames: String {
+        Weekday.ordered(in: calendar).filter(days.contains)
+            .map { calendar.shortStandaloneWeekdaySymbols[$0.symbolIndex] }
+            .formatted(.list(type: .and, width: .narrow))
+    }
+
     private var editButton: some View {
         Button(action: onEdit) {
             VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 Text(verbatim: name)
                     .font(.headline)
                     .foregroundStyle(Palette.primaryText)
+                if !days.isEmpty {
+                    Text(verbatim: dayNames)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Palette.accent)
+                }
                 Text(verbatim: exerciseNames.formatted(.list(type: .and)))
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
