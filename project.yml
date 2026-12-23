@@ -26,6 +26,8 @@ packages:
     path: Packages/Features/Onboarding
   Settings:
     path: Packages/Features/Settings
+  Places:
+    path: Packages/Features/Places
   Snapshot:
     path: Packages/Data/Snapshot
 targets:
@@ -114,4 +116,5 @@ schemes:
         - package: Dashboard/DashboardViewModelsTests
         - package: Onboarding/OnboardingViewModelsTests
         - package: Settings/SettingsViewModelsTests
+        - package: Places/PlacesViewModelsTests
         - package: Snapshot/SnapshotTests
