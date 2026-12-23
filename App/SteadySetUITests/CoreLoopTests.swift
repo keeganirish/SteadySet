@@ -215,14 +215,4 @@ final class CoreLoopTests: XCTestCase {
         app.buttons["share.done"].firstMatch.tap()
         waitUntilGone(copy)
     }
-
-    /// The first rest asks for notification permission; the alert belongs to SpringBoard.
-    @MainActor
-    private func allowNotificationsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let allow = springboard.buttons["Allow"]
-        if allow.waitForExistence(timeout: timeout) {
-            allow.tap()
-        }
-    }
 }

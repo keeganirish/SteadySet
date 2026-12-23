@@ -61,6 +61,16 @@ extension XCTestCase {
         waitUntilGone(skip)
     }
 
+    /// The first rest asks for notification permission; the alert belongs to SpringBoard.
+    @MainActor
+    func allowNotificationsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: timeout) {
+            allow.tap()
+        }
+    }
+
     /// Waits for a screen to slide away; a tap during that animation is lost.
     @MainActor
     func waitUntilGone(_ element: XCUIElement) {
