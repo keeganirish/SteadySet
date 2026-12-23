@@ -90,9 +90,8 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: timeout))
         done.tap()
         waitUntilGone(done)
-        app.staticTexts["Push Day"].press(forDuration: 1)
         let again = app.buttons["history.repeat"]
-        XCTAssertTrue(again.waitForExistence(timeout: timeout))
+        openMenu(of: app.staticTexts["Push Day"], showing: again)
         again.tap()
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "10 Started again from history")
@@ -143,9 +142,8 @@ final class CoreLoopTests: XCTestCase {
     /// Long-presses the first set of a barbell lift and opens its plates.
     @MainActor
     private func showPlates(in app: XCUIApplication) {
-        app.staticTexts["Set 1"].firstMatch.press(forDuration: 2)
         let show = app.buttons["Show Plates"]
-        XCTAssertTrue(show.waitForExistence(timeout: timeout))
+        openMenu(of: app.staticTexts["Set 1"].firstMatch, showing: show)
         show.tap()
         XCTAssertTrue(app.descendants(matching: .any)["plates"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Plates")
