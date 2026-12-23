@@ -30,6 +30,13 @@ extension Weekday {
         (rawValue - calendar.firstWeekday + Self.allCases.count) % Self.allCases.count
     }
 
+    /// The first day with this weekday that isn't over by `moment`, as its start.
+    public func date(onOrAfter moment: Date, calendar: Calendar) -> Date {
+        let today = calendar.startOfDay(for: moment)
+        let days = (rawValue - calendar.component(.weekday, from: today) + Self.allCases.count) % Self.allCases.count
+        return calendar.date(byAdding: .day, value: days, to: today) ?? today
+    }
+
     /// The weekday of the day containing `date`.
     public init?(of date: Date, calendar: Calendar) {
         self.init(rawValue: calendar.component(.weekday, from: date))

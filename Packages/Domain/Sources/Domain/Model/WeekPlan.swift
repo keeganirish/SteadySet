@@ -67,7 +67,7 @@ public struct WeekPlan: Sendable {
     }
 
     /// The place `weekday` is trained at every week; `nil` for the default place.
-    func placeID(every weekday: Weekday) -> UUID? {
+    public func placeID(every weekday: Weekday) -> UUID? {
         planned[weekday]?.gymProfileID.flatMap { id in places.contains { $0.id == id } ? id : nil }
     }
 

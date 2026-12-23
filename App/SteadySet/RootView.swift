@@ -51,7 +51,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             summaryTab
-            RoutineListView(model: routines, onStart: start)
+            RoutineListView(model: routines, onStart: start, onSwitchPlace: switchPlace)
                 .tab("tab.routines", icon: "dumbbell")
             HistoryView(model: history) { past in
                 Task { await log.start(repeating: past) }
@@ -112,7 +112,7 @@ struct RootView: View {
             model: summary,
             bodyWeight: bodyWeight,
             onStart: { start($0) },
-            onSwitchPlace: { switching = PlaceSwitch(routine: $0, day: $1) }
+            onSwitchPlace: switchPlace
         )
         .tab("tab.summary", icon: "circle.circle")
     }
@@ -152,6 +152,10 @@ struct RootView: View {
     private func finishRevisit() async {
         revisit = nil
         await refresh(after: .setupRevisited)
+    }
+
+    private func switchPlace(of routine: Routine, on day: Date) {
+        switching = PlaceSwitch(routine: routine, day: day)
     }
 
     private func start(_ routine: Routine?) {
