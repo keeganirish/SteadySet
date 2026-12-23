@@ -31,6 +31,10 @@ struct WelcomeStep: View {
                 .foregroundStyle(Palette.accent)
                 .accessibilityHidden(true)
             StepTitle(title: "onboarding.welcome.title", detail: "onboarding.welcome.detail")
+            Text("onboarding.welcome.safety", bundle: .module)
+                .font(.subheadline)
+                .foregroundStyle(Palette.primaryText)
+                .accessibilityIdentifier("onboarding.safety")
         }
         .padding(.top, Spacing.large)
     }

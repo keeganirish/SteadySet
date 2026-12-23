@@ -11,7 +11,7 @@ final class LibraryRepositoriesTests {
     // reaches the store through it.
     private let container: ModelContainer
     private var exercises: ExerciseRepository { ExerciseRepository(modelContainer: container) }
-    private var routines: RoutineRepository { RoutineRepository(modelContainer: container) }
+    private var routines: RoutineRepository { RoutineRepository(modelContainer: container, now: { [start] in start }) }
     private var profiles: any ProfileStore { ProfileRepository(modelContainer: container) }
     private var clock = HybridLogicalClock(node: StoreFixture.id(99))
 
@@ -72,6 +72,16 @@ final class LibraryRepositoriesTests {
         #expect(try await routines.routines() == [legs, push])
     }
 
+    @Test("A deleted routine leaves the list but can still be read for its name")
+    func deletedRoutineKeepsName() async throws {
+        var push = routine(1, name: "Push")
+        push.deletedAt = start
+        try await routines.save(push)
+
+        #expect(try await routines.routines().isEmpty)
+        #expect(try await routines.deletedRoutines() == [push])
+    }
+
     @Test("An older routine edit never overwrites a newer one")
     func staleRoutineSkipped() async throws {
         let original = routine(1, name: "Push")
@@ -83,6 +93,37 @@ final class LibraryRepositoriesTests {
         try await routines.save(original)
 
         #expect(try await routines.routines().map(\.name) == ["Push A"])
+    }
+
+    @Test("Changing workout days keeps the schedule they replace, once there are workouts to judge")
+    func keepsReplacedSchedule() async throws {
+        var push = routine(1, name: "Push")
+        push.weekdays = [.monday]
+        try await routines.save(push)
+        push.weekdays = [.tuesday]
+        push.revision = clock.tick(now: start)
+        try await routines.save(push)
+        #expect(try await routines.pastSchedules().isEmpty)
+
+        let done = Workout(
+            id: StoreFixture.id(50),
+            startedAt: start,
+            endedAt: start,
+            revision: clock.tick(now: start)
+        )
+        try await WorkoutRepository(modelContainer: container).save(done, sets: [])
+        push.name = "Push Day"
+        push.revision = clock.tick(now: start)
+        try await routines.save(push)
+        push.weekdays = [.tuesday, .friday]
+        // The phone's date was once set a year ahead, which revisions never go back from.
+        push.revision = clock.tick(now: start.addingTimeInterval(31_536_000))
+        try await routines.save(push)
+
+        let kept = PastSchedule(weekdays: [.tuesday], endedAt: start, revision: push.revision)
+        #expect(try await routines.pastSchedules() == [kept])
+        try await routines.save(kept)
+        #expect(try await routines.pastSchedules() == [kept])
     }
 
     @Test("The profile is saved once and updated in place")

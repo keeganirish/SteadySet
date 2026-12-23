@@ -55,9 +55,20 @@ extension RoutineRecord {
             exercises: try exercises.map { item throws(DataImportError) in try item.domainValue() },
             weekdays: try Read.weekdays(weekdays),
             gymProfileID: gymProfileID,
+            deletedAt: deletedAt,
             revision: try Read.revision(revision)
         )
         return try Read.valid(routine)
+    }
+}
+
+extension PastScheduleRecord {
+    func domainValue() throws(DataImportError) -> PastSchedule {
+        PastSchedule(
+            weekdays: try Read.weekdays(weekdays),
+            endedAt: endedAt,
+            revision: try Read.revision(revision)
+        )
     }
 }
 

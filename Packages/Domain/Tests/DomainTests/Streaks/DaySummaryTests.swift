@@ -33,7 +33,14 @@ struct DaySummaryTests {
                 revision: try Fixture.timestamp()
             )
         }
-        return DaySummary(routines: [routine], workouts: workouts, now: now, calendar: calendar)
+        return DaySummary(
+            routines: [routine],
+            pastSchedules: [],
+            workouts: workouts,
+            active: nil,
+            now: now,
+            calendar: calendar
+        )
     }
 
     @Test("Today's routine is next, and the ring counts this week's workout days")

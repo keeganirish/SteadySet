@@ -20,7 +20,7 @@ struct SummarySnapshotTests {
         return calendar
     }
 
-    private func snapshot(days: Int) throws -> SummarySnapshot {
+    private func snapshot(days: Int, active: Workout? = nil, now: Date? = nil) throws -> SummarySnapshot {
         let revision = try #require(HybridTimestamp(encoded: Self.revision))
         let routine = Routine(
             id: Self.routineID,
@@ -29,7 +29,7 @@ struct SummarySnapshotTests {
             weekdays: [.monday, .wednesday, .friday],
             revision: revision
         )
-        let ended = try #require(calendar.date(byAdding: .day, value: -2, to: now))
+        let ended = try #require(calendar.date(byAdding: .day, value: -2, to: self.now))
         let workout = Workout(
             id: Self.workoutID,
             routineID: Self.routineID,
@@ -39,9 +39,10 @@ struct SummarySnapshotTests {
         )
         return SummarySnapshot(
             routines: [routine],
+            pastSchedules: [],
             workouts: [workout],
-            activeRoutineID: nil,
-            now: now,
+            active: active,
+            now: now ?? self.now,
             calendar: calendar,
             days: days
         )
@@ -62,6 +63,25 @@ struct SummarySnapshotTests {
         #expect(snapshot.entries[1].streak == 1)
         #expect(snapshot.entries[1].done == 1)
         #expect(snapshot.entries[1].planned == 3)
+    }
+
+    @Test("A workout in progress past midnight keeps the streak in the widget until 1:00 AM")
+    func openPastMidnight() throws {
+        let hour: TimeInterval = 3_600
+        let thursday = try #require(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)))
+        let active = Workout(
+            id: Self.routineID,
+            routineID: Self.routineID,
+            startedAt: thursday.addingTimeInterval(-hour / 2),
+            revision: try #require(HybridTimestamp(encoded: Self.revision))
+        )
+
+        let snapshot = try snapshot(days: 2, active: active, now: active.startedAt)
+
+        #expect(snapshot.activeRoutineID == Self.routineID)
+        #expect(snapshot.entries.map(\.date) == [active.startedAt, thursday, thursday.addingTimeInterval(hour)])
+        // Monday and Tuesday, then Thursday's rest day while Wednesday is still open; then only Thursday.
+        #expect(snapshot.entries.map(\.streak) == [2, 3, 1])
     }
 
     @Test("The entry for a moment is the latest one that has started")

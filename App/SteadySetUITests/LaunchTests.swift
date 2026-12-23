@@ -12,27 +12,47 @@ final class LaunchTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
 
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "0 Setup – welcome")
         app.buttons["onboarding.skip"].tap()
 
-        XCTAssertTrue(app.staticTexts["dashboard.next.empty"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["dashboard.next.empty"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "1 Summary – new install")
     }
 }
 
 extension XCTestCase {
-    private static let setupTimeout: TimeInterval = 10
+    private static let longestWait: TimeInterval = 30
+    private static let longPress: TimeInterval = 2
+
+    /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
+    var timeout: TimeInterval { Self.longestWait }
 
     /// Leaves first-launch setup for tests that start from an empty app.
     @MainActor
     func skipSetup(in app: XCUIApplication) {
         let skip = app.buttons["onboarding.skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: Self.setupTimeout))
+        XCTAssertTrue(skip.waitForExistence(timeout: timeout))
         skip.tap()
         // Tab bar queries can match the app's screen twice while setup is fading out.
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: skip)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: Self.setupTimeout), .completed)
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
+    }
+
+    /// Switches tabs. iOS 26 can list a tab's button twice, so this takes the first.
+    @MainActor
+    func openTab(_ title: String, in app: XCUIApplication) {
+        app.tabBars.buttons[title].firstMatch.tap()
+    }
+
+    /// Long-presses an element until its menu shows the item. A busy Simulator can lose the first press.
+    @MainActor
+    func openMenu(of element: XCUIElement, showing item: XCUIElement) {
+        element.press(forDuration: Self.longPress)
+        if !item.waitForExistence(timeout: timeout) {
+            element.press(forDuration: Self.longPress)
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: timeout))
     }
 
     /// Keeps a screenshot in the result bundle; CI exports these as the PR's preview.

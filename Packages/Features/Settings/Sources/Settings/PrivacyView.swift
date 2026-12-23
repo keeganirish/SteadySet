@@ -17,26 +17,39 @@ struct PrivacyView: View {
         Topic(symbol: "square.grid.2x2", title: "privacy.widgets.title", detail: "privacy.widgets.detail"),
         Topic(symbol: "bell", title: "privacy.notifications.title", detail: "privacy.notifications.detail"),
         Topic(symbol: "heart", title: "privacy.health.title", detail: "privacy.health.detail"),
+        Topic(symbol: "person", title: "privacy.age.title", detail: "privacy.age.detail"),
         Topic(symbol: "doc", title: "privacy.backup.title", detail: "privacy.backup.detail"),
         Topic(symbol: "trash", title: "privacy.erase.title", detail: "privacy.erase.detail"),
     ]
 
+    let policy: URL
+
     var body: some View {
-        List(Self.topics) { topic in
-            Label {
-                VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-                    Text(topic.title, bundle: .module)
-                        .font(.headline)
-                    Text(topic.detail, bundle: .module)
-                        .foregroundStyle(Palette.secondaryText)
-                }
-            } icon: {
-                Image(systemName: topic.symbol)
-                    .foregroundStyle(Palette.accent)
-                    .accessibilityHidden(true)
+        List {
+            ForEach(Self.topics) { topic in
+                row(for: topic)
             }
-            .padding(.vertical, Spacing.xxSmall)
+            Link(destination: policy) {
+                Text("privacy.policy", bundle: .module)
+            }
+            .accessibilityIdentifier("privacy.policy")
         }
         .navigationTitle(Text("privacy.title", bundle: .module))
+    }
+
+    private func row(for topic: Topic) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+                Text(topic.title, bundle: .module)
+                    .font(.headline)
+                Text(topic.detail, bundle: .module)
+                    .foregroundStyle(Palette.secondaryText)
+            }
+        } icon: {
+            Image(systemName: topic.symbol)
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, Spacing.xxSmall)
     }
 }

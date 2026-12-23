@@ -2,8 +2,6 @@ import XCTest
 
 /// Settings end to end: change the defaults, then erase everything and land back on setup.
 final class SettingsTests: XCTestCase {
-    private let timeout: TimeInterval = 10
-
     override func setUp() {
         continueAfterFailure = false
     }
@@ -15,7 +13,7 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         let units = app.segmentedControls["settings.units"]
         XCTAssertTrue(units.waitForExistence(timeout: timeout))
         units.buttons["Kilograms"].tap()
@@ -42,15 +40,23 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         let privacy = app.buttons["settings.privacy"]
         XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
         app.swipeUp()
         XCTAssertTrue(privacy.waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["settings.safety"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["settings.support"].exists)
         privacy.tap()
 
         XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Privacy")
+
+        // The policy link is the last row, up to two screens down on a small iPhone.
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.descendants(matching: .any)["privacy.policy"].waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "Privacy policy link")
     }
 
     @MainActor
@@ -60,7 +66,7 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Settings"].tap()
+        openTab("Settings", in: app)
         tap("settings.training.findPlan", in: app)
         tap("onboarding.goal.strength", in: app)
         tap("onboarding.experience.experienced", in: app)
@@ -70,7 +76,7 @@ final class SettingsTests: XCTestCase {
         tap("onboarding.units.kg", in: app)
         tap("onboarding.plan.start", in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
     }
 

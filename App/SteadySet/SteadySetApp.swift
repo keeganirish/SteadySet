@@ -14,7 +14,12 @@ struct SteadySetApp: App {
         launch = Result { try AppDependencies.live() }.map { ($0, WorkoutLogModel(dependencies: $0.logging)) }
         if case .success(let (dependencies, log)) = launch {
             WidgetActions.startWorkout = { await dependencies.startWorkout(routineID: $0, in: log) }
-            WidgetActions.skipRest = { log.rest.skip() }
+            WidgetActions.skipRest = {
+                log.rest.skip()
+                await log.rest.alertsSettled()
+            }
+            // No rest survives the app being closed, but its Live Activity does.
+            log.rest.skip()
         }
     }
 
@@ -25,6 +30,7 @@ struct SteadySetApp: App {
                 // Outside the gate so setup and the workout cover inherit it, not only the tabs.
                 AppGate(dependencies: dependencies, log: log)
                     .tint(Palette.accent)
+                    .requestingRequiredAgeSignal()
             case .failure:
                 ContentUnavailableView {
                     Label {

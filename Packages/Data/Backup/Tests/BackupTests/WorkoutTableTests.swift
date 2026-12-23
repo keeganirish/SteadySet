@@ -9,6 +9,7 @@ struct WorkoutTableTests {
     // Saturday 19 Dec 2026, 09:30 UTC.
     private static let nowSeconds: TimeInterval = 1_797_672_600
     private static let revisionText = "000000000000001-000000000-00000000-0000-0000-0000-000000000001"
+    private static let easternOffset = -5 * 3_600
     private static let benchGrams = 100_000
     private let now = Date(timeIntervalSince1970: nowSeconds)
     private let ids = SequentialIDs()
@@ -44,7 +45,8 @@ struct WorkoutTableTests {
         try await stores.save(Workout(id: ids.make(), startedAt: now, revision: revision), sets: [])
         let exporter = BackupExporter(
             stores: BackupStores(profiles: stores, exercises: stores, routines: stores, logged: (stores, stores)),
-            now: { [now] in now }
+            now: { [now] in now },
+            timeZone: try #require(TimeZone(secondsFromGMT: Self.easternOffset))
         )
 
         let text = try #require(String(bytes: try await exporter.exportWorkoutTable(), encoding: .utf8))
@@ -52,6 +54,6 @@ struct WorkoutTableTests {
         let lines = text.split(separator: "\r\n").map(String.init)
         #expect(lines.count == 2)
         #expect(lines.first == WorkoutTable.header.joined(separator: ","))
-        #expect(lines.last == "2026-12-19T09:30:00Z,,\(bench.name),working,220.46,lb,5,8.5,\"Paused, 1 count\"")
+        #expect(lines.last == "2026-12-19T04:30:00-05:00,,\(bench.name),working,220.46,lb,5,8.5,\"Paused, 1 count\"")
     }
 }

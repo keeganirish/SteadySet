@@ -20,7 +20,9 @@ permissions:
 
 env:
   SWIFTLINT_VERSION: "0.65.1"
+  SWIFTLINT_SHA256: "caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d"
   GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
 
 jobs:
   # Job-level `if` can't call hashFiles(), so this job decides which gates apply.
@@ -33,8 +35,11 @@ jobs:
     outputs:
       has-swift: ${{ steps.scan.outputs.has-swift }}
       has-xcode-project: ${{ steps.scan.outputs.has-xcode-project }}
+      code-changed: ${{ steps.changes.outputs.code-changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - id: scan
         run: |
           source ci.env
@@ -43,6 +48,21 @@ jobs:
           echo "has-swift=${has_swift}" >> "$GITHUB_OUTPUT"
           echo "has-xcode-project=${has_xcode}" >> "$GITHUB_OUTPUT"
           echo "Swift sources: ${has_swift}. Xcode project spec (${XCODE_SPEC}): ${has_xcode}."
+      # A PR that changes only documentation can't affect a build, so it skips lint and the
+      # macOS job instead of holding a scarce macOS runner. Pushes to main
+      # always run everything.
+      - id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code_changed=true
+          if [[ -n "${BASE_SHA}" ]]; then
+            # On its own line so a failed diff stops the job (bash -e) instead of reading as docs only.
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
+            if ! grep -qvE '^docs/|\.md$' <<< "${changed}"; then code_changed=false; fi
+          fi
+          echo "code-changed=${code_changed}" >> "$GITHUB_OUTPUT"
+          echo "Changes outside documentation: ${code_changed}."
 
   hygiene:
     name: hygiene
@@ -81,7 +101,7 @@ jobs:
       - name: Duplicate code report (M-01, non-blocking)
         if: hashFiles('**/*.swift') != ''
         continue-on-error: true
-        run: npx --yes jscpd@4 --min-lines 8 --format swift --reporters console --exitCode 1 App Packages
+        run: npx --yes jscpd@4.3.0 --min-lines 8 --format swift --reporters console --exitCode 1 App Packages
 
   secrets:
     name: secrets
@@ -94,6 +114,7 @@ jobs:
         run: |
           curl -sSfL -o gitleaks.tar.gz \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks git --no-banner --redact --exit-code 1 .
 
@@ -102,7 +123,7 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.2-noble
     needs: detect
-    if: needs.detect.outputs.has-swift == 'true'
+    if: needs.detect.outputs.has-swift == 'true' && needs.detect.outputs.code-changed == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: swift format (C-19)
@@ -112,14 +133,17 @@ jobs:
           apt-get update -qq && apt-get install -y -qq curl unzip > /dev/null
           curl -sSfL -o swiftlint.zip \
             "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
+          echo "${SWIFTLINT_SHA256}  swiftlint.zip" | sha256sum -c -
           unzip -q swiftlint.zip swiftlint -d /usr/local/bin
           swiftlint lint --quiet --reporter github-actions-logging
 
   build-test:
     name: build-test
-    runs-on: macos-latest
+    # Free for public repositories like macos-latest, whose arm64 pool can leave a job waiting until
+    # GitHub cancels it. Pinned because Intel has no "latest" label.
+    runs-on: macos-26-intel
     needs: detect
-    if: needs.detect.outputs.has-swift == 'true'
+    if: needs.detect.outputs.has-swift == 'true' && needs.detect.outputs.code-changed == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Load build settings
@@ -130,26 +154,18 @@ jobs:
       - name: Generate Xcode project (ADR 0003)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: bash scripts/generate-project.sh
-      # The recording and the UI tests' screenshots are uploaded below, so the app can be
-      # reviewed on every PR without a Mac.
-      - name: Build and test while recording the Simulator, warnings as errors (C-05, T-*)
+      # The UI tests' screenshots are uploaded below, so the app can be reviewed on every PR
+      # without a Mac.
+      - name: Build and test, warnings as errors (C-05, T-*)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: |
-          set -o pipefail
           udid="$(bash scripts/simulator-udid.sh)"
           xcrun simctl bootstatus "$udid" -b
-          mkdir -p build/preview
-          xcrun simctl io "$udid" recordVideo --codec=h264 --force build/preview/ui-tests.mp4 &
-          recorder=$!
-          status=0
           xcodebuild test \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" \
             -destination "id=$udid" \
             -enableCodeCoverage YES -resultBundlePath build/ci.xcresult \
-            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES || status=$?
-          kill -INT "$recorder"
-          wait "$recorder" || echo "::warning::Simulator recording ended with an error."
-          exit "$status"
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
       - name: Export UI test screenshots
         if: always() && needs.detect.outputs.has-xcode-project == 'true'
         run: |
@@ -158,7 +174,7 @@ jobs:
           fi
           {
             echo "### App preview"
-            echo "Screenshots and a Simulator recording are in the **preview** artifact of this run."
+            echo "Screenshots are in the **preview** artifact of this run."
             echo
             find build/preview -type f ! -name manifest.json -exec basename {} \; | sed 's/^/- /'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -176,6 +192,10 @@ jobs:
       - name: Dead code (M-02)
         if: needs.detect.outputs.has-xcode-project == 'true'
         run: |
-          brew install periphery
-          periphery scan --project "$XCODE_PROJECT" --schemes "$XCODE_SCHEME" \
+          # Homebrew has no Intel build of Periphery and compiles it from source for 20 minutes.
+          curl -sSfL -o "$RUNNER_TEMP/periphery.zip" \
+            "https://github.com/peripheryapp/periphery/releases/download/${PERIPHERY_VERSION}/periphery-${PERIPHERY_VERSION}.zip"
+          echo "${PERIPHERY_SHA256}  $RUNNER_TEMP/periphery.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/periphery.zip" -d "$RUNNER_TEMP/periphery"
+          "$RUNNER_TEMP/periphery/periphery" scan --project "$XCODE_PROJECT" --schemes "$XCODE_SCHEME" \
             --retain-swift-ui-previews --retain-equatable-properties --strict --quiet

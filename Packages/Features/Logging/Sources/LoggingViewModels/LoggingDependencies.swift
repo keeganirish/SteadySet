@@ -3,8 +3,8 @@ import Foundation
 
 /// The alerts when a rest ends, kept behind a seam so tests can observe them.
 public protocol RestAlerts: Sendable {
-    /// Arranges an alert at `date` in case the app isn't on screen then.
-    func schedule(at date: Date) async
+    /// Arranges an alert for the end of `rest` in case the app isn't on screen then.
+    func schedule(_ rest: DateInterval) async
     /// Withdraws the scheduled alert, as when rest is skipped or changed.
     func cancel() async
     /// Plays the end-of-rest sound while the app is on screen.

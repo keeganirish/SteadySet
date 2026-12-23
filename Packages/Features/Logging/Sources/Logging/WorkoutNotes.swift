@@ -3,25 +3,23 @@ import Domain
 import LoggingViewModels
 import SwiftUI
 
-/// The workout's own note, saved when the field loses focus.
+/// The workout's own note, saved as it's typed so finishing right after typing keeps it.
 struct WorkoutNoteSection: View {
     let model: WorkoutLogModel
     @State private var text = ""
-    @FocusState private var isEditing: Bool
 
     var body: some View {
         Section {
             TextField(text: $text, axis: .vertical) {
                 Text("log.note.workout", bundle: .module)
             }
-            .focused($isEditing)
             .accessibilityIdentifier("log.note.workout")
         } header: {
             Text("log.note.header", bundle: .module)
         }
         .onAppear { text = model.workout?.note ?? "" }
-        .onChange(of: isEditing) { _, isNow in
-            if !isNow { Task { await model.updateWorkoutNote(to: text) } }
+        .onChange(of: text) { _, typed in
+            Task { await model.updateWorkoutNote(to: typed) }
         }
     }
 }

@@ -49,12 +49,13 @@ struct RootView: View {
             .tab("tab.history", icon: "clock.arrow.circlepath")
             SettingsView(
                 model: settings,
+                links: AppConfig.settingsLinks,
                 onEditTraining: { revisitSetup(at: .goal) },
                 onFindPlan: { revisitSetup(at: .plan) }
             )
             .tab("tab.settings", icon: "gearshape")
         }
-        .fullScreenCover(isPresented: .constant(log.isActive || log.recap != nil)) {
+        .fullScreenCover(isPresented: .constant(isCovered)) {
             WorkoutLogView(model: log) { onPick in
                 LogExercisePicker(dependencies: dependencies.routines, onPick: onPick)
             }
@@ -80,14 +81,42 @@ struct RootView: View {
                 await dependencies.widgets.publish()
             }
         }
-        .onOpenURL { url in
-            guard let routineID = WorkoutLink.routineID(in: url) else { return }
-            Task { await dependencies.startWorkout(routineID: routineID, in: log) }
+        .onChange(of: isCovered) { _, isCovered in
+            // The tab underneath doesn't reappear when the cover closes, so it would keep old
+            // targets, and an end time corrected in the recap can move the workout to another day.
+            if !isCovered { Task { await reloadAfterWorkout() } }
         }
-        .onChange(of: scenePhase) { _, phase in
-            // Routine edits reach the widgets when the person leaves the app.
-            if phase == .background { Task { await dependencies.widgets.publish() } }
+        .failureAlert(launchFailure)
+        .onChange(of: scenePhase) { _, phase in refresh(for: phase) }
+    }
+
+    /// Whether the workout or its recap is over the tabs.
+    private var isCovered: Bool { log.isActive || log.recap != nil }
+
+    /// A workout that couldn't start or be restored has no screen of its own to say so.
+    private var launchFailure: Binding<LoggingFailure?> {
+        Binding(get: { isCovered ? nil : log.failure }, set: { log.failure = $0 })
+    }
+
+    private func refresh(for phase: ScenePhase) {
+        switch phase {
+        // The day may have changed since the summary was worked out.
+        case .active: Task { await summary.load() }
+        // Routine edits reach the widgets when the person leaves the app.
+        case .background: Task { await dependencies.widgets.publish() }
+        default: break
         }
+    }
+
+    private func reloadAfterWorkout() async {
+        await reloadLists()
+        await summary.load()
+        await dependencies.widgets.publish()
+    }
+
+    private func reloadLists() async {
+        await routines.load()
+        await history.load()
     }
 
     private func revisitSetup(at step: OnboardingModel.Step) {
@@ -106,8 +135,7 @@ struct RootView: View {
         await settings.load()
         await summary.load()
         await bodyWeight.load()
-        await routines.load()
-        await history.load()
+        await reloadLists()
         await dependencies.widgets.publish()
         await dependencies.refreshPreferences(after: moment)
     }

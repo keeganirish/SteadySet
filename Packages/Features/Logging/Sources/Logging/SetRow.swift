@@ -26,20 +26,25 @@ struct SetRow: View {
 
     @State private var weight = 0.0
     @State private var reps = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isCompleted: Bool { loggedSet.completedAt != nil }
 
     var body: some View {
-        HStack(spacing: Spacing.medium) {
+        layout {
             heading
-            valueField(weight: true)
-            Text(verbatim: "×")
-                .foregroundStyle(Palette.secondaryText)
-                .accessibilityHidden(true)
-            valueField(weight: false)
-            if let onToggle {
-                CheckButton(isCompleted: isCompleted, number: number, action: onToggle)
+            HStack(spacing: Spacing.medium) {
+                valueField(weight: true)
+                Text(verbatim: "×")
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
+                valueField(weight: false)
+                if let onToggle {
+                    CheckButton(isCompleted: isCompleted, number: number, action: onToggle)
+                }
             }
+            // Without it the heading takes half the row and squeezes out the "×".
+            .layoutPriority(1)
         }
         .padding(.vertical, Spacing.xSmall)
         .listRowBackground(isCompleted ? Palette.completedSurface : Palette.surface)
@@ -48,6 +53,14 @@ struct SetRow: View {
         .sensoryFeedback(.success, trigger: isRecord) { _, isNow in isNow }
         .onAppear(perform: syncFromSet)
         .onChange(of: loggedSet) { syncFromSet() }
+        .onChange(of: focus.wrappedValue) { syncFromSet() }
+    }
+
+    /// Accessibility text sizes leave no room for the heading beside the values, so it goes above.
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xSmall))
+            : AnyLayout(HStackLayout(spacing: Spacing.medium))
     }
 
     @ViewBuilder private var recordBadge: some View {
@@ -118,7 +131,7 @@ struct SetRow: View {
                 }
                 .numberEntry(allowsDecimal: true)
                 .onChange(of: weight) { _, newValue in
-                    if newValue != loggedSet.weight.value(in: unit) { onWeight(newValue) }
+                    if Weight(newValue, unit) != loggedSet.weight { onWeight(newValue) }
                 }
             } else {
                 TextField(value: $reps, format: .number) {
@@ -130,17 +143,32 @@ struct SetRow: View {
                 }
             }
         }
-        .focused(focus, equals: SetField(setID: loggedSet.id, isWeight: isWeight))
+        .focused(focus, equals: field(isWeight: isWeight))
         .font(.setValue)
         .multilineTextAlignment(.center)
-        .frame(width: Size.valueField, height: Size.minimumTapTarget)
+        .frame(
+            minWidth: Size.valueField,
+            maxWidth: typeSize.isAccessibilitySize ? .infinity : Size.valueField,
+            minHeight: Size.minimumTapTarget
+        )
         .background(Palette.background, in: .rect(cornerRadius: Radius.small, style: .continuous))
     }
 
     /// Takes values from the stored set, so a reverted save also resets what's on screen.
+    ///
+    /// A field being typed in is left alone until it loses focus. Pounds don't convert to whole
+    /// grams and back exactly, so writing 2 lb back mid-typing would drop the point from "2.5".
     private func syncFromSet() {
-        weight = loggedSet.weight.value(in: unit)
-        reps = loggedSet.reps
+        if focus.wrappedValue != field(isWeight: true), Weight(weight, unit) != loggedSet.weight {
+            weight = loggedSet.weight.value(in: unit)
+        }
+        if focus.wrappedValue != field(isWeight: false) {
+            reps = loggedSet.reps
+        }
+    }
+
+    private func field(isWeight: Bool) -> SetField {
+        SetField(setID: loggedSet.id, isWeight: isWeight)
     }
 }
 

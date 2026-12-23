@@ -1,14 +1,15 @@
 # Canonical patterns (M-03)
 
-One reference implementation per kind of thing. New code copies these, not a neighbour.
-Each is added with the first real instance (build stage 4), reviewed, then frozen until an ADR changes it.
+The file to copy for each kind of code. Follow it, not a neighbour. An ADR is needed to change
+which file is canonical.
 
-| Pattern | File (added with first feature) |
+| Pattern | Copy from |
 |---|---|
-| ViewModel (`@Observable @MainActor final class`) | `view-model.md` |
-| Repository (soft delete, `ModelActor`, typed errors) | `repository.md` |
-| Domain error and user-facing mapping | `errors.md` |
-| SwiftUI view with tokens + accessibility | `view.md` |
-| Unit test (Swift Testing, injected clock) | `test.md` |
-| SwiftData schema version + migration test | `migration.md` |
-| Supabase migration + RLS + SQL test | `supabase-table.md` |
+| ViewModel (`@Observable @MainActor final class`) | [`RoutineListModel.swift`](../../Packages/Features/Routines/Sources/RoutinesViewModels/RoutineListModel.swift) |
+| Repository (soft delete, `ModelActor`, typed errors) | [`WorkoutRepository.swift`](../../Packages/Data/Persistence/Sources/Persistence/WorkoutRepository.swift) |
+| Typed error for a layer | [`PersistenceError.swift`](../../Packages/Data/Persistence/Sources/Persistence/PersistenceError.swift) |
+| SwiftUI view with tokens and accessibility | [`StreakCard.swift`](../../Packages/Features/Dashboard/Sources/Dashboard/StreakCard.swift) |
+| Unit test (Swift Testing, injected calendar and dates) | [`DailyStreakTests.swift`](../../Packages/Domain/Tests/DomainTests/Streaks/DailyStreakTests.swift) |
+| Versioned SwiftData schema | [`SchemaV1.swift`](../../Packages/Data/Persistence/Sources/Persistence/SchemaV1.swift) |
+
+The first schema migration and the first Supabase table each add a row here in the same PR.

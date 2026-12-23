@@ -12,6 +12,28 @@
         }
       }
     },
+    "privacy.age.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some places, such as California and Texas, require apps to ask iOS for an age range. SteadySet asks only there and does not use, keep or send the answer."
+          }
+        }
+      }
+    },
+    "privacy.age.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age Range"
+          }
+        }
+      }
+    },
     "privacy.backup.detail" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -40,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts, routines, exercises, body weight and settings are stored only on this iPhone. SteadySet has no account and sends nothing to a server."
+            "value" : "Workouts, routines, exercises, body weight and settings are stored on this iPhone. SteadySet has no account and sends nothing to a server. A backup of your whole iPhone, such as iCloud Backup, can include them."
           }
         }
       }
@@ -62,7 +84,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere are not affected."
+            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere and workouts already in Apple Health are not affected."
           }
         }
       }
@@ -122,6 +144,17 @@
         }
       }
     },
+    "privacy.policy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
     "privacy.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -161,7 +194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets read a short summary (routine names, streak and set counts) that SteadySet keeps on this iPhone for them."
+            "value" : "Widgets read a short summary that SteadySet keeps on this iPhone for them: your next routine, streak, workout days, latest record and weekly volume."
           }
         }
       }
@@ -474,6 +507,28 @@
         }
       }
     },
+    "settings.safety" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health and Safety"
+          }
+        }
+      }
+    },
+    "settings.support" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help and Support"
+          }
+        }
+      }
+    },
     "settings.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -513,7 +568,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changing your answers or adding a plan never changes your existing routines."
+            "value" : "Changing your answers never changes your routines. Starting a plan asks before replacing your current schedule."
           }
         }
       }

@@ -13,6 +13,8 @@ struct BackupRecords: Codable, Equatable {
     var workouts: [WorkoutRecord]
     /// Missing from files written before body weight was logged.
     var bodyWeights: [BodyWeightRecord]?
+    /// Missing from files written before schedule changes were kept.
+    var pastSchedules: [PastScheduleRecord]?
 }
 
 extension BackupRecords {
@@ -78,6 +80,14 @@ struct RoutineRecord: Codable, Equatable {
     var weekdays: [Int]
     var gymProfileID: UUID?
     var exercises: [RoutineExerciseRecord]
+    /// Missing from files written before deleted routines were included.
+    var deletedAt: Date?
+    var revision: String
+}
+
+struct PastScheduleRecord: Codable, Equatable {
+    var weekdays: [Int]
+    var endedAt: Date
     var revision: String
 }
 

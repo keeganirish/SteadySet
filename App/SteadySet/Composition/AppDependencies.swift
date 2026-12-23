@@ -42,7 +42,7 @@ struct AppDependencies {
         let (workouts, exercises, routines) = (
             WorkoutRepository(modelContainer: container),
             ExerciseRepository(modelContainer: container),
-            RoutineRepository(modelContainer: container)
+            RoutineRepository(modelContainer: container, now: now)
         )
         let preferences = ProfilePreferences(profiles: ProfileRepository(modelContainer: container))
         let revisions = StoredRevisions(defaults: defaults).clock()
@@ -165,7 +165,7 @@ extension LoggingDependencies {
         return Self(
             stores: stores,
             revisions: revisions,
-            alerts: RestAlertGroup(members: [NotificationRestAlerts(now: now), RestLiveActivity(now: now)]),
+            alerts: RestAlertGroup(members: [RestLiveActivity(), NotificationRestAlerts(now: now)]),
             time: (now: now, sleep: { try await Task.sleep(for: $0) }),
             makeID: AppDependencies.makeID,
             preferences: { preferences.current }
@@ -185,15 +185,19 @@ extension SettingsDependencies {
         let backupStores = BackupStores(
             profiles: preferences.profiles,
             exercises: ExerciseRepository(modelContainer: container),
-            routines: RoutineRepository(modelContainer: container),
+            routines: RoutineRepository(modelContainer: container, now: AppDependencies.now),
             logged: (WorkoutRepository(modelContainer: container), BodyMetricRepository(modelContainer: container))
         )
         return Self(
             stores: SettingsStores(
                 profiles: preferences.profiles,
                 eraser: StoreEraser(modelContainer: container),
-                exporter: BackupExporter(stores: backupStores, now: AppDependencies.now),
-                importer: BackupImporter(stores: backupStores)
+                exporter: BackupExporter(
+                    stores: backupStores,
+                    now: AppDependencies.now,
+                    timeZone: .autoupdatingCurrent
+                ),
+                importer: BackupImporter(stores: backupStores, revisions: revisions)
             ),
             revisions: revisions,
             makeID: AppDependencies.makeID,

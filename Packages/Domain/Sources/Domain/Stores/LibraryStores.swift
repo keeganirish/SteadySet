@@ -27,8 +27,19 @@ public protocol RoutineStore: Sendable {
     /// Every live routine.
     func routines() async throws -> [Routine]
 
+    /// Routines the person deleted, so past workouts keep their names.
+    func deletedRoutines() async throws -> [Routine]
+
     /// Saves a new or changed routine; a routine with `deletedAt` set is hidden from then on.
+    /// Once there are finished workouts to judge, a change to the plan's workout days also keeps
+    /// the schedule it replaced.
     func save(_ routine: Routine) async throws
+
+    /// The schedules the plan had before, in no particular order.
+    func pastSchedules() async throws -> [PastSchedule]
+
+    /// Saves a schedule read from a backup; one already stored is left as it is.
+    func save(_ schedule: PastSchedule) async throws
 }
 
 /// Reads and writes body measurements the person typed in, with the same guarantees as

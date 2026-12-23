@@ -45,7 +45,8 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
         public let planned: Int
     }
 
-    /// Today first, then each following midnight.
+    /// Today first, then each following midnight, and the moment a workout in progress past
+    /// midnight stops counting for the day before.
     public let entries: [Entry]
     /// The routine of the workout in progress, if one is.
     public let activeRoutineID: UUID?
@@ -53,20 +54,34 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
     public var progress: ProgressSnapshot?
 
     /// Builds `days` entries starting at `now`, assuming no further workouts are finished.
+    /// `active` is the workout in progress, if one is.
     public init(
         routines: [Routine],
+        pastSchedules: [PastSchedule],
         workouts: [Workout],
-        activeRoutineID: UUID?,
+        active: Workout?,
         now: Date,
         calendar: Calendar,
         days: Int
     ) {
         let today = calendar.startOfDay(for: now)
-        let dates = [now] + (1..<max(days, 1)).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        entries = dates.map { date in
-            Entry(DaySummary(routines: routines, workouts: workouts, now: date, calendar: calendar), at: date)
+        let midnights = (1..<max(days, 1)).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        let graceEnd = active.flatMap { calendar.endOfGrace(after: $0.startedAt) }
+        let changes = Set(midnights + [graceEnd].compactMap(\.self).filter { $0 > now }).sorted()
+        entries = ([now] + changes).map { date in
+            Entry(
+                DaySummary(
+                    routines: routines,
+                    pastSchedules: pastSchedules,
+                    workouts: workouts,
+                    active: active,
+                    now: date,
+                    calendar: calendar
+                ),
+                at: date
+            )
         }
-        self.activeRoutineID = activeRoutineID
+        activeRoutineID = active?.routineID
     }
 
     /// The entry that applies at `date`: the latest one starting at or before it.

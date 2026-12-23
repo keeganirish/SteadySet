@@ -43,7 +43,16 @@ extension RoutineRecord {
         weekdays = routine.weekdays.map(\.rawValue).sorted()
         gymProfileID = routine.gymProfileID
         exercises = routine.exercises.map(RoutineExerciseRecord.init)
+        deletedAt = routine.deletedAt
         revision = routine.revision.encoded
+    }
+}
+
+extension PastScheduleRecord {
+    init(_ schedule: PastSchedule) {
+        weekdays = schedule.weekdays.map(\.rawValue).sorted()
+        endedAt = schedule.endedAt
+        revision = schedule.revision.encoded
     }
 }
 

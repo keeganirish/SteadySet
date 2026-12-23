@@ -2,7 +2,6 @@ import XCTest
 
 /// The v1 loop end to end: create a routine, log a set, finish, see it on the summary and in history.
 final class CoreLoopTests: XCTestCase {
-    private let timeout: TimeInterval = 10
     private let exerciseName = "Barbell Bench Press"
 
     override func setUp() {
@@ -16,7 +15,7 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         createRoutine(named: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
@@ -39,7 +38,7 @@ final class CoreLoopTests: XCTestCase {
         save.tap()
         closeRecap(in: app)
 
-        app.tabBars.buttons["Summary"].tap()
+        openTab("Summary", in: app)
         XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
         XCTAssertTrue(app.descendants(matching: .any)["dashboard.muscles"].exists)
         attachScreenshot(of: app, named: "7 Summary after a workout")
@@ -50,7 +49,7 @@ final class CoreLoopTests: XCTestCase {
     /// Finds the workout in history, charts its exercise, then starts it again.
     @MainActor
     private func reviewHistory(in app: XCUIApplication) {
-        app.tabBars.buttons["History"].tap()
+        openTab("History", in: app)
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
         let calendarToggle = app.buttons["history.calendar.toggle"]
@@ -62,12 +61,18 @@ final class CoreLoopTests: XCTestCase {
         startAgain(in: app)
     }
 
-    /// Waits for the saved workout's recap and closes it.
+    /// Waits for the saved workout's recap, opens and saves its end time, and closes it.
     @MainActor
     private func closeRecap(in app: XCUIApplication) {
         let done = app.buttons["recap.done"]
         XCTAssertTrue(done.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6b Workout recap")
+        app.buttons["endTime"].tap()
+        let save = app.buttons["endTime.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "6c End time")
+        save.tap()
+        waitUntilGone(save)
         done.tap()
         waitUntilGone(done)
     }
@@ -91,9 +96,8 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: timeout))
         done.tap()
         waitUntilGone(done)
-        app.staticTexts["Push Day"].press(forDuration: 1)
         let again = app.buttons["history.repeat"]
-        XCTAssertTrue(again.waitForExistence(timeout: timeout))
+        openMenu(of: app.staticTexts["Push Day"], showing: again)
         again.tap()
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "10 Started again from history")
@@ -106,7 +110,7 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        app.tabBars.buttons["Routines"].tap()
+        openTab("Routines", in: app)
         let startEmpty = app.buttons["routines.startEmpty"]
         XCTAssertTrue(startEmpty.waitForExistence(timeout: timeout))
         startEmpty.tap()
@@ -118,6 +122,8 @@ final class CoreLoopTests: XCTestCase {
         let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
         XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
         exercise.tap()
+        // The set rows exist while the picker still covers them, and a long press then is lost.
+        waitUntilGone(app.searchFields.firstMatch)
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
@@ -142,9 +148,8 @@ final class CoreLoopTests: XCTestCase {
     /// Long-presses the first set of a barbell lift and opens its plates.
     @MainActor
     private func showPlates(in app: XCUIApplication) {
-        app.staticTexts["Set 1"].firstMatch.press(forDuration: 1)
         let show = app.buttons["Show Plates"]
-        XCTAssertTrue(show.waitForExistence(timeout: timeout))
+        openMenu(of: app.staticTexts["Set 1"].firstMatch, showing: show)
         show.tap()
         XCTAssertTrue(app.descendants(matching: .any)["plates"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Plates")

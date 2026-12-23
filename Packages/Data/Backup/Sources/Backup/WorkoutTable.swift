@@ -20,13 +20,15 @@ struct WorkoutTable {
     let routineNames: [UUID: String]
     let catalog: ExerciseCatalog
     let unit: WeightUnit
+    /// The person's zone, so an evening workout is dated the day they did it.
+    let timeZone: TimeZone
 
     /// The row for `set` of `workout`. Weights use the exercise's own unit, else the person's.
     func row(for set: WorkoutSet, in workout: Workout) -> [String] {
         let exercise = catalog[set.exerciseID]
         let unit = exercise?.weightUnit ?? unit
         return [
-            workout.startedAt.formatted(.iso8601),
+            workout.startedAt.formatted(Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: timeZone)),
             workout.routineID.flatMap { routineNames[$0] } ?? "",
             exercise?.name ?? "",
             set.kind.rawValue,

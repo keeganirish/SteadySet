@@ -32,6 +32,8 @@ Tick every box or explain why it doesn't apply. Rule IDs refer to ENGINEERING.md
 - [ ] Deletes are soft; sync writes are idempotent upserts (D-01, D-02)
 - [ ] No secrets, tokens or personal data in code, logs or fixtures (S-04, S-05, S-08)
 - [ ] New dependency? ADR added, verified real, pinned exactly (A-09, S-10)
+- [ ] Code, text, images and sounds are original, or their license allows this use and is credited (AI-12)
+- [ ] Privacy policy, in-app Privacy screen and App Store answers still match what the app does (S-14)
 
 ### Tests
 - [ ] New logic has tests that would fail if the logic broke (T-01)

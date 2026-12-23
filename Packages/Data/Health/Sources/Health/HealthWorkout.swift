@@ -9,6 +9,8 @@ struct HealthWorkout: Equatable, Sendable {
     // The 2024 Adult Compendium of Physical Activities, code 02054: weight training with
     // multiple exercises, 8 to 15 reps, at varied resistance.
     private static let metabolicEquivalent = 3.5
+    // The Compendium's value includes the 1 MET spent at rest, which Health counts as resting energy.
+    private static let restingEquivalent = 1.0
     private static let secondsPerHour = 3_600.0
 
     let start: Date
@@ -20,8 +22,8 @@ struct HealthWorkout: Equatable, Sendable {
     let kilocalories: Double?
 
     /// `nil` for a workout still in progress, deleted, or with no duration, none of which
-    /// belong in the health store. Energy is estimated as MET times body weight in kilograms
-    /// times hours, when `bodyMassKilograms` is known.
+    /// belong in the health store. Active energy is estimated as MET above rest times body
+    /// weight in kilograms times hours, when `bodyMassKilograms` is known.
     init?(_ workout: Workout, bodyMassKilograms: Double?) {
         guard let end = workout.endedAt, workout.deletedAt == nil, end > workout.startedAt else { return nil }
         start = workout.startedAt
@@ -29,7 +31,7 @@ struct HealthWorkout: Equatable, Sendable {
         syncIdentifier = Self.syncIdentifier(of: workout)
         syncVersion = Int(workout.revision.milliseconds)
         let hours = end.timeIntervalSince(workout.startedAt) / Self.secondsPerHour
-        kilocalories = bodyMassKilograms.map { Self.metabolicEquivalent * $0 * hours }
+        kilocalories = bodyMassKilograms.map { (Self.metabolicEquivalent - Self.restingEquivalent) * $0 * hours }
     }
 
     /// The identifier the health store files `workout`'s copy under.

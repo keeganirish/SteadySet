@@ -51,6 +51,9 @@ targets:
       - package: Settings
       - package: Snapshot
       - target: SteadySetWidgets
+      # Weak because iOS 17 to 18 don't have it; a normal link would stop the app from launching there.
+      - sdk: DeclaredAgeRange.framework
+        weak: true
   SteadySetWidgets:
     type: app-extension
     platform: iOS
@@ -79,6 +82,8 @@ schemes:
       targets:
         SteadySet: all
     test:
+      # Recording video of UI tests takes most of an Intel CI runner's CPU and stalls the app.
+      preferredScreenCaptureFormat: screenshots
       # The package unit tests run here too, on the iOS Simulator, so the coverage gate on this
       # result reflects them rather than only what the UI tests happen to touch.
       targets:

@@ -19,14 +19,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: largest-text, simulator: "^iPhone [0-9]+ Pro$" }
+          - { device: v1-final, simulator: "^iPhone [0-9]+ Pro$" }
     # Free standard runner; the arm64 pool is out of capacity.
     runs-on: macos-26-intel
     timeout-minutes: 90
     env:
       OUTPUT_BRANCH: claude/app-store-screenshots-output-${{ matrix.device }}
       SIMULATOR: ${{ matrix.simulator }}
-      TESTS: test_7_largestText
+      TESTS: test_4_privacy test_2_workout test_1_browse test_3_setup test_7_largestText
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

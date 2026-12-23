@@ -36,6 +36,11 @@ done
 expect "non-exempt encryption" false "$(plist_value "$app/Info.plist" ITSAppUsesNonExemptEncryption)"
 expect "privacy manifest tracking" false "$(plist_value "$app/PrivacyInfo.xcprivacy" NSPrivacyTracking)"
 expect "HealthKit entitlement" true "$(plist_value "$entitlements/app.plist" com.apple.developer.healthkit)"
+expect "age range entitlement" true \
+  "$(plist_value "$entitlements/app.plist" com.apple.developer.declared-age-range)"
+# A normal link to a framework iOS 17 doesn't have would stop the app from launching there.
+expect "age range framework links" weak \
+  "$(otool -L "$app/SteadySet" | awk '/DeclaredAgeRange/ { print (/weak/ ? "weak" : "required") }')"
 expect "app group" "$APP_GROUP" "$(plist_value "$entitlements/app.plist" com.apple.security.application-groups:0)"
 expect "widgets app group" "$APP_GROUP" \
   "$(plist_value "$entitlements/widgets.plist" com.apple.security.application-groups:0)"

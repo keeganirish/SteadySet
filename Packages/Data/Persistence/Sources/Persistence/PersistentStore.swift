@@ -2,6 +2,7 @@ import SwiftData
 
 typealias ExerciseEntity = SchemaV1.ExerciseEntity
 typealias RoutineEntity = SchemaV1.RoutineEntity
+typealias PastScheduleEntity = SchemaV1.PastScheduleEntity
 typealias WorkoutEntity = SchemaV1.WorkoutEntity
 typealias WorkoutSetEntity = SchemaV1.WorkoutSetEntity
 typealias BodyMetricEntity = SchemaV1.BodyMetricEntity
