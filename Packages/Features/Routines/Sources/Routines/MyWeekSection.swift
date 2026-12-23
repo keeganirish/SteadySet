@@ -21,17 +21,28 @@ struct MyWeekSection: View {
                     placeButton(for: weekday)
                 }
             }
-            Button(action: onAutofill) {
-                Text("week.autofill", bundle: .module)
-                    .frame(minHeight: Size.minimumTapTarget)
-            }
-            .tint(Palette.accent)
-            .accessibilityHint(Text("week.autofill.hint", bundle: .module))
-            .accessibilityIdentifier("week.autofill")
         } header: {
-            Text("week.title", bundle: .module)
+            header
         } footer: {
             Text("week.footer", bundle: .module)
+        }
+    }
+
+    // In the header rather than a row of its own, so the routines below stay within reach.
+    private var header: some View {
+        HStack {
+            Text("week.title", bundle: .module)
+            Spacer(minLength: Spacing.small)
+            Button(action: onAutofill) {
+                Text("week.autofill", bundle: .module)
+                    .font(.subheadline)
+                    .frame(minHeight: Size.minimumTapTarget)
+            }
+            .textCase(nil)
+            .tint(Palette.accent)
+            .accessibilityLabel(Text("week.autofill.label", bundle: .module))
+            .accessibilityHint(Text("week.autofill.hint", bundle: .module))
+            .accessibilityIdentifier("week.autofill")
         }
     }
 
