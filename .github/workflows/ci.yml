@@ -1,10 +1,10 @@
 name: hang probe (throwaway)
 concurrency:
-  group: hang-probe-b
+  group: hang-probe-c
   cancel-in-progress: true
 on:
   push:
-    branches: [claude/v1-hang-probe-b]
+    branches: [claude/v1-hang-probe-c]
 permissions:
   contents: read
 jobs:
@@ -12,8 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2, 3]
-    runs-on: macos-26-intel
+        os: [macos-26-intel, macos-latest]
+        copy: [1, 2]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,24 +28,31 @@ jobs:
           xcodebuild build-for-testing -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -destination "id=$udid" -derivedDataPath build/dd 2>&1 | grep -E "error:|\*\*"
       - run: |
           cat > watch.sh <<'S'
-          last=""; same=0; taken=0
+          pid0=""; t0=0; since=0; taken=0
           while true; do
             line="$(ps -axo pid=,%cpu=,time=,comm= | grep '/SteadySet.app/SteadySet$' | head -1)"
-            pid="$(echo "$line" | awk '{print $1}')"; key="$(echo "$line" | awk '{print $1" "$3}')"
-            echo "PS|$(date -u +%H:%M:%S)|$(echo "$line" | awk '{print $1,$2,$3}')|load $(sysctl -n vm.loadavg)"
-            if [ -n "$pid" ] && [ "$key" = "$last" ]; then same=$((same+1)); else same=0; fi
-            last="$key"
-            if [ "$same" -ge 6 ] && [ "$taken" -lt 2 ]; then
-              taken=$((taken+1)); same=0
+            pid="$(echo "$line" | awk '{print $1}')"
+            t="$(echo "$line" | awk '{n=split($3,a,":"); print (n==3? a[1]*3600+a[2]*60+a[3] : a[1]*60+a[2])}')"
+            now=$(date +%s)
+            echo "PS|$(date -u +%H:%M:%S)|$(echo "$line" | awk '{print $1,$2,$3}')|load $(sysctl -n vm.loadavg)|top $(ps -Aro %cpu=,comm= | head -3 | awk -F/ '{split($1,a," "); printf "%s %s; ", a[1], $NF}')"
+            if [ "$pid" != "$pid0" ] || awk "BEGIN{exit !(${t:-0}-${t0:-0}>0.5)}"; then pid0="$pid"; t0="$t"; since=$now; fi
+            if [ -n "$pid" ] && [ $((now-since)) -ge 60 ] && [ "$taken" -lt 3 ]; then
+              taken=$((taken+1)); since=$now
+              for k in 1 2; do
+                xcrun simctl io "$UDID" screenshot --type=png "f.png" >/dev/null 2>&1
+                sips -Z 900 -s format jpeg -s formatOptions 55 f.png --out f.jpg >/dev/null 2>&1
+                echo "SHOT|freeze-$taken-$k"; base64 -i f.jpg | fold -w 4000 | sed 's/^/B64|/'; sleep 3
+              done
               sample "$pid" 2 -mayDie -file "s$taken.txt" 2>&1 | tail -3
-              head -c 90000 "s$taken.txt" | sed 's/^/SAMPLE|/'
-              xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "SteadySet"' 2>/dev/null | tail -120 | cut -c1-300 | sed 's/^/LOG|/'
+              head -c 70000 "s$taken.txt" | sed 's/^/SAMPLE|/'
+              xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "SteadySet" OR (process == "SpringBoard" AND eventMessage CONTAINS "steadyset")' 2>/dev/null | tail -150 | cut -c1-300 | sed 's/^/LOG|/'
             fi
             sleep 10
           done
           S
           bash watch.sh & w=$!
-          for n in 1 2 3 4; do
+          for n in 1 2 3 4 5 6; do
+            if [ $SECONDS -gt 3000 ]; then break; fi
             if [ "$n" -gt 1 ]; then xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; fi
             xcrun simctl bootstatus "$UDID" -b >/dev/null || true
             xcrun simctl io "$UDID" recordVideo --force "v$n.mp4" >/dev/null 2>&1 & v=$!
