@@ -15,16 +15,6 @@ struct DailyStreakTests {
         return calendar
     }
 
-    private func routine(on weekdays: Set<Weekday>) throws -> Routine {
-        Routine(
-            id: Fixture.id(1),
-            name: "Full Body",
-            exercises: [],
-            weekdays: weekdays,
-            revision: try Fixture.timestamp()
-        )
-    }
-
     private func workout(daysAgo: Int) throws -> Workout {
         let ended = try #require(calendar.date(byAdding: .day, value: -daysAgo, to: now))
         return Workout(
@@ -42,7 +32,7 @@ struct DailyStreakTests {
         pastSchedules: [PastSchedule] = []
     ) throws -> DailyStreak {
         DailyStreak(
-            routines: [try routine(on: weekdays)],
+            workoutDays: weekdays,
             pastSchedules: pastSchedules,
             workouts: try trainedDaysAgo.map(workout(daysAgo:)),
             active: nil,
@@ -154,7 +144,7 @@ struct DailyStreakTests {
         }
         let last = try #require(workouts.last?.startedAt)
         let streak = DailyStreak(
-            routines: [try routine(on: Set(Weekday.allCases))],
+            workoutDays: Set(Weekday.allCases),
             pastSchedules: [],
             workouts: workouts,
             active: nil,

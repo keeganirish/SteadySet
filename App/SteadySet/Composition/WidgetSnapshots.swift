@@ -36,7 +36,7 @@ struct WidgetSnapshots: Sendable {
         do {
             let finished = try await sources.workouts.finishedWorkouts()
             var snapshot = SummarySnapshot(
-                routines: try await sources.routines.routines(),
+                plan: WeekPlan(routines: try await sources.routines.routines()),
                 pastSchedules: try await sources.routines.pastSchedules(),
                 workouts: finished,
                 active: try await sources.workouts.unfinishedWorkout(),

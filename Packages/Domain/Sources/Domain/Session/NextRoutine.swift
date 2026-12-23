@@ -9,22 +9,21 @@ public struct NextRoutine: Equatable, Sendable {
 }
 
 extension Routine {
-    /// What to do next: the soonest scheduled routine from today on, skipping any already done
-    /// today; or, when no routine has a schedule, the one trained longest ago.
+    /// What to do next: the soonest planned routine from today on, skipping today's once it's
+    /// done; or, when nothing is planned, the one trained longest ago.
     ///
     /// - Parameters:
-    ///   - routines: Candidates in display order, which breaks ties.
+    ///   - week: My Week, and the saved routines to rotate through when it's empty.
     ///   - workouts: Finished workouts in any order; ones without a routine are ignored.
     ///   - now: The current moment; days and weekdays come from `calendar`.
     public static func next(
-        from routines: [Routine],
+        from week: WeekPlan,
         after workouts: [Workout],
         now: Date,
         calendar: Calendar
     ) -> NextRoutine? {
-        let scheduled = routines.filter { !$0.weekdays.isEmpty }
-        guard !scheduled.isEmpty else {
-            return leastRecentlyTrained(routines, after: workouts).map { NextRoutine(routine: $0, day: nil) }
+        guard !week.workoutDays.isEmpty else {
+            return leastRecentlyTrained(week.routines, after: workouts).map { NextRoutine(routine: $0, day: nil) }
         }
         let today = calendar.startOfDay(for: now)
         let doneToday = Set(
@@ -34,12 +33,10 @@ extension Routine {
         for offset in 0..<daysToCheck {
             guard
                 let day = calendar.date(byAdding: .day, value: offset, to: today),
-                let weekday = Weekday(rawValue: calendar.component(.weekday, from: day))
+                let due = week.routine(on: day, calendar: calendar),
+                offset > 0 || !doneToday.contains(due.id)
             else { continue }
-            let due = scheduled.first { routine in
-                routine.weekdays.contains(weekday) && (offset > 0 || !doneToday.contains(routine.id))
-            }
-            if let due { return NextRoutine(routine: due, day: day) }
+            return NextRoutine(routine: due, day: day)
         }
         return nil
     }
