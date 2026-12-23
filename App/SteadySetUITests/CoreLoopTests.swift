@@ -20,7 +20,7 @@ final class CoreLoopTests: XCTestCase {
         planFirstDay(with: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
 
-        app.buttons["routines.start"].firstMatch.tap()
+        startFirstRoutine(in: app)
         let check = app.buttons["log.set.check"].firstMatch
         XCTAssertTrue(check.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "4 Workout – prefilled sets")
@@ -53,6 +53,14 @@ final class CoreLoopTests: XCTestCase {
     private func checkSpokenRest(in app: XCUIApplication) {
         let value = app.descendants(matching: .any)["Rest remaining"].firstMatch.value as? String ?? ""
         XCTAssertTrue(value.contains("minute") || value.contains("second"), "Rest countdown value: \(value)")
+    }
+
+    /// My Week fills most of a small screen, and the list only builds rows near the visible ones.
+    @MainActor
+    private func startFirstRoutine(in app: XCUIApplication) {
+        let start = app.buttons["routines.start"].firstMatch
+        if !start.exists { app.swipeUp() }
+        start.tap()
     }
 
     /// Gives the first day of My Week `routine`, so the week shows it.

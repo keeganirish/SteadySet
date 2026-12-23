@@ -736,7 +736,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autofill My Week"
+            "value" : "Autofill"
           }
         }
       }
@@ -748,6 +748,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suggests a week from your saved routines"
+          }
+        }
+      }
+    },
+    "week.autofill.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autofill My Week"
           }
         }
       }
