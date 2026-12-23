@@ -36,6 +36,8 @@ public final class OnboardingModel {
     public private(set) var plan: [PlannedRoutine] = []
     /// The week filled from saved routines, while the person uses them instead of the plan.
     public private(set) var autofill: AutofillDraft?
+    /// The week a filled one replaced, so the app can offer to undo it.
+    public private(set) var replacedWeek: ReplacedWeek?
     /// Set once the answers are saved, so the app can move on.
     public private(set) var isFinished = false
     /// Whether this is a return visit from Settings rather than first launch.
@@ -49,6 +51,7 @@ public final class OnboardingModel {
     // Fixed when the plan is built, so a retried save updates the same routines.
     private var routineIDs: [UUID] = []
     private var saved: SavedRoutines?
+    private var prefersRoutines = false
     // My Week's days win until the person answers the question about days again.
     private var hasChosenDays = false
 
@@ -121,8 +124,13 @@ public final class OnboardingModel {
 
     /// Opens setup again from Settings with the saved answers filled in: at `.plan` to find a
     /// plan for them, or at the first question to change them. With no saved answers, starts
-    /// at the first question.
-    public func revisit(_ training: TrainingProfile?, unit: WeightUnit, at step: Step) {
+    /// at the first question. `usingRoutines` turns on filling the week from saved routines.
+    public func revisit(
+        _ training: TrainingProfile?,
+        unit: WeightUnit,
+        at step: Step,
+        usingRoutines: Bool = false
+    ) {
         goal = training?.goal
         experience = training?.experience
         weekdays = training?.weekdays ?? Self.suggestedDays
@@ -132,6 +140,7 @@ public final class OnboardingModel {
         isRevisiting = true
         hasChosenDays = false
         autofill = nil
+        prefersRoutines = usingRoutines
         isFinished = false
         failure = nil
         guard training != nil, step == .plan else {
@@ -149,49 +158,17 @@ public final class OnboardingModel {
         buildPlan()
     }
 
-    /// Whether there are saved routines that could fill the week.
-    public var canUseRoutines: Bool { saved?.routines.isEmpty == false }
-
-    /// Reads the saved routines, so the plan screen can offer to use them. First launch has none.
-    public func loadRoutines() async {
-        guard isRevisiting else { return }
-        do {
-            let week = try await WeekPlan.load(from: dependencies.routines)
-            saved = SavedRoutines(
-                routines: week.routines.filter { $0.versionOf == nil },
-                workoutDays: week.workoutDays,
-                catalog: try await ExerciseCatalog.load(from: dependencies.exercises)
-            )
-        } catch {
-            failure = .loadFailed
-        }
-    }
-
-    /// Fills the week from saved routines, or goes back to the preset plan.
-    public func useRoutines(_ isOn: Bool) {
-        autofill = isOn ? makeDraft() : nil
-    }
-
-    /// Whether starting would plan at least one workout.
-    public var canStart: Bool { autofill.map { !$0.plan.week.isEmpty } ?? true }
-
-    /// Changes what one day of the filled week holds.
-    public func choose(_ choice: AutofillDraft.Choice, on weekday: Weekday) {
-        autofill?.set(choice, on: weekday)
-    }
-
-    /// Fills one day of the week with a workout from the preset plan.
-    public func suggestWorkout(on weekday: Weekday) {
-        autofill?.suggest(on: weekday, makeID: dependencies.makeID)
-    }
-
-    /// Starts the plan, asking first when My Week already has other workouts.
+    /// Starts the plan, asking first when My Week already has other workouts. A filled week was
+    /// chosen day by day and can be undone, so it starts right away.
     public func requestStart() async {
+        guard autofill == nil else {
+            await startPlan()
+            return
+        }
         do {
             let current = try await WeekPlan.load(from: dependencies.routines)
             // Leaves out this plan's own routines, which a failed first try may have saved.
-            let ownIDs = autofill.map { Array($0.plan.added.keys) } ?? routineIDs
-            if current.workoutDays.isSubset(of: Set(ownIDs.flatMap(current.weekdays(of:)))) {
+            if current.workoutDays.isSubset(of: Set(routineIDs.flatMap(current.weekdays(of:)))) {
                 await startPlan()
             } else {
                 asksToReplace = true
@@ -211,7 +188,9 @@ public final class OnboardingModel {
             Routine(id: id, name: dependencies.dayName(planned.day), exercises: planned.exercises, revision: revision)
         }
         do {
+            let previous = try await dependencies.routines.plannedDays()
             try await dependencies.routines.save(routines, days: PlannedDay.week(week, revision: revision))
+            replacedWeek = autofill == nil ? nil : ReplacedWeek(days: previous, added: routines)
         } catch {
             failure = .saveFailed
             return
@@ -234,12 +213,6 @@ public final class OnboardingModel {
             preset.added[planned.1] = planned.0
             for weekday in planned.0.weekdays { preset.week[weekday] = planned.1 }
         }
-    }
-
-    private func makeDraft() -> AutofillDraft? {
-        guard let saved, var training = training(goal: planGoal) else { return nil }
-        if !hasChosenDays, !saved.workoutDays.isEmpty { training.weekdays = saved.workoutDays }
-        return AutofillDraft(routines: saved.routines, for: training, catalog: saved.catalog)
     }
 
     private func training(goal: TrainingGoal?) -> TrainingProfile? {
@@ -277,6 +250,53 @@ public final class OnboardingModel {
             return
         }
         isFinished = true
+    }
+}
+
+/// Filling the week from the person's own routines instead of the preset plan.
+extension OnboardingModel {
+    /// Whether there are saved routines that could fill the week.
+    public var canUseRoutines: Bool { saved?.routines.isEmpty == false }
+
+    /// Reads the saved routines, so the plan screen can offer to use them. First launch has none.
+    public func loadRoutines() async {
+        guard isRevisiting else { return }
+        do {
+            let week = try await WeekPlan.load(from: dependencies.routines)
+            saved = SavedRoutines(
+                routines: week.routines.filter { $0.versionOf == nil },
+                workoutDays: week.workoutDays,
+                catalog: try await ExerciseCatalog.load(from: dependencies.exercises)
+            )
+            useRoutines(prefersRoutines && canUseRoutines)
+        } catch {
+            failure = .loadFailed
+        }
+    }
+
+    /// Fills the week from saved routines, or goes back to the preset plan.
+    public func useRoutines(_ isOn: Bool) {
+        prefersRoutines = isOn
+        autofill = isOn ? makeDraft() : nil
+    }
+
+    /// Whether starting would plan at least one workout.
+    public var canStart: Bool { autofill.map { !$0.plan.week.isEmpty } ?? true }
+
+    /// Changes what one day of the filled week holds.
+    public func choose(_ choice: AutofillDraft.Choice, on weekday: Weekday) {
+        autofill?.set(choice, on: weekday)
+    }
+
+    /// Fills one day of the week with a workout from the preset plan.
+    public func suggestWorkout(on weekday: Weekday) {
+        autofill?.suggest(on: weekday, makeID: dependencies.makeID)
+    }
+
+    private func makeDraft() -> AutofillDraft? {
+        guard let saved, var training = training(goal: planGoal) else { return nil }
+        if !hasChosenDays, !saved.workoutDays.isEmpty { training.weekdays = saved.workoutDays }
+        return AutofillDraft(routines: saved.routines, for: training, catalog: saved.catalog)
     }
 }
 

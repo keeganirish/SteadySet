@@ -13,17 +13,21 @@ public struct RoutineListView: View {
     @Environment(\.calendar) private var calendar
     private let onStart: (Routine?) -> Void
     private let onSwitchPlace: (Routine, Date) -> Void
+    private let onAutofill: () -> Void
 
     /// A list driven by `model`; `onStart` begins a workout from the chosen routine, or an
-    /// empty one when given `nil`. `onSwitchPlace` offers another place for a routine on a date.
+    /// empty one when given `nil`. `onSwitchPlace` offers another place for a routine on a date,
+    /// and `onAutofill` opens a week filled from saved routines.
     public init(
         model: RoutineListModel,
         onStart: @escaping (Routine?) -> Void,
-        onSwitchPlace: @escaping (Routine, Date) -> Void
+        onSwitchPlace: @escaping (Routine, Date) -> Void,
+        onAutofill: @escaping () -> Void
     ) {
         self.model = model
         self.onStart = onStart
         self.onSwitchPlace = onSwitchPlace
+        self.onAutofill = onAutofill
     }
 
     /// The list, or an invitation to create the first routine.
@@ -135,7 +139,8 @@ public struct RoutineListView: View {
             week: model.week,
             date: { model.date(of: $0, calendar: calendar) },
             onChange: { changingDay = $0 },
-            onSwitchPlace: onSwitchPlace
+            onSwitchPlace: onSwitchPlace,
+            onAutofill: onAutofill
         )
     }
 
@@ -188,6 +193,7 @@ public struct RoutineListView: View {
     private func message(for change: RoutineListModel.UndoableChange) -> Text {
         switch change {
         case .deleted: Text("routines.deleted", bundle: .module)
+        case .autofilled: Text("week.autofilled", bundle: .module)
         case .planned(let weekday, _): Text("week.changed \(weekday.name(in: calendar))", bundle: .module)
         }
     }
