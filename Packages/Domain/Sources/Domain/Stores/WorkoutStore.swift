@@ -14,6 +14,10 @@ public protocol WorkoutStore: Sendable {
     /// Sets of one workout in logging order.
     func sets(inWorkout workoutID: UUID) async throws -> [WorkoutSet]
 
+    /// Sets of every live workout in logging order, keyed by workout, so reading a whole history
+    /// takes one query. A workout without sets has no entry.
+    func setsByWorkout() async throws -> [UUID: [WorkoutSet]]
+
     /// Every set of one exercise outside deleted workouts, for records, overload suggestions
     /// and last-session values.
     func sets(ofExercise exerciseID: UUID) async throws -> [WorkoutSet]

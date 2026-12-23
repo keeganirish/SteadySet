@@ -21,10 +21,15 @@ final class WorkoutRepositoryTests {
         Workout(id: StoreFixture.workoutID, startedAt: start, endedAt: endedAt, revision: clock.tick(now: start))
     }
 
-    private func set(_ id: UInt8, position: Int, reps: Int = 5) throws -> WorkoutSet {
+    private func set(
+        _ id: UInt8,
+        position: Int,
+        reps: Int = 5,
+        workoutID: UUID = StoreFixture.workoutID
+    ) throws -> WorkoutSet {
         WorkoutSet(
             id: StoreFixture.id(id),
-            workoutID: StoreFixture.workoutID,
+            workoutID: workoutID,
             exerciseID: StoreFixture.exerciseID,
             position: position,
             reps: reps,
@@ -124,6 +129,29 @@ final class WorkoutRepositoryTests {
         let history = try await repository.finishedWorkouts()
 
         #expect(history.map(\.id) == [newer.id, older.id])
+    }
+
+    @Test("Sets grouped by workout keep logging order and leave out deleted sets and workouts")
+    func setsGroupedByWorkout() async throws {
+        let other = Workout(id: StoreFixture.id(40), startedAt: start, endedAt: start, revision: clock.tick(now: start))
+        var removed = try set(3, position: 2)
+        removed.deletedAt = start
+        try await repository.save(workout(), sets: [try set(1, position: 1), try set(2, position: 0), removed])
+        try await repository.save(other, sets: [try set(4, position: 0, workoutID: other.id)])
+
+        #expect(
+            try await repository.setsByWorkout().mapValues { $0.map(\.id) } == [
+                StoreFixture.workoutID: [StoreFixture.id(2), StoreFixture.id(1)],
+                other.id: [StoreFixture.id(4)],
+            ]
+        )
+
+        var deleted = other
+        deleted.deletedAt = start
+        deleted.revision = clock.tick(now: start)
+        try await repository.save(deleted, sets: [])
+
+        #expect(try await Array(repository.setsByWorkout().keys) == [StoreFixture.workoutID])
     }
 
     @Test("Sets of a deleted workout don't count towards an exercise's history")

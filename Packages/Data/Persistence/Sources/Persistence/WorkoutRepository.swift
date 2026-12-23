@@ -35,19 +35,36 @@ public actor WorkoutRepository: WorkoutStore {
         return try modelContext.fetchMapped(descriptor).map { set throws(PersistenceError) in try set.domainValue() }
     }
 
+    /// Live sets of every live workout, ordered by position.
+    public func setsByWorkout() throws(PersistenceError) -> [UUID: [WorkoutSet]] {
+        let hidden = try deletedWorkoutIDs()
+        let descriptor = FetchDescriptor<WorkoutSetEntity>(
+            predicate: #Predicate { $0.deletedAt == nil },
+            sortBy: [SortDescriptor(\.position)]
+        )
+        let sets = try modelContext.fetchMapped(descriptor)
+            .filter { !hidden.contains($0.workoutID) }
+            .map { set throws(PersistenceError) in try set.domainValue() }
+        return Dictionary(grouping: sets) { $0.workoutID }
+    }
+
     /// Live sets of an exercise across all live workouts.
     ///
     /// Deleting a workout doesn't touch its sets, so they're filtered here; otherwise a deleted
     /// session could still be offered as "last time".
     public func sets(ofExercise exerciseID: UUID) throws(PersistenceError) -> [WorkoutSet] {
-        let deletedWorkouts = FetchDescriptor<WorkoutEntity>(predicate: #Predicate { $0.deletedAt != nil })
-        let hidden = try Set(modelContext.fetchMapped(deletedWorkouts).map(\.id))
+        let hidden = try deletedWorkoutIDs()
         let descriptor = FetchDescriptor<WorkoutSetEntity>(
             predicate: #Predicate { $0.exerciseID == exerciseID && $0.deletedAt == nil }
         )
         return try modelContext.fetchMapped(descriptor)
             .filter { !hidden.contains($0.workoutID) }
             .map { set throws(PersistenceError) in try set.domainValue() }
+    }
+
+    private func deletedWorkoutIDs() throws(PersistenceError) -> Set<UUID> {
+        let descriptor = FetchDescriptor<WorkoutEntity>(predicate: #Predicate { $0.deletedAt != nil })
+        return try Set(modelContext.fetchMapped(descriptor).map(\.id))
     }
 
     /// Validates and saves the workout and its sets atomically; stale revisions are skipped.
