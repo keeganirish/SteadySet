@@ -8,6 +8,8 @@ import Observation
 public final class RoutineEditorModel: Identifiable {
     /// The routine's name as typed.
     public var name: String
+    /// The heading the person chose for it; `nil` follows the muscles it trains.
+    public var category: RoutineCategory?
     /// Exercises in the order they're performed.
     public var entries: [RoutineExercise]
     /// Exercise details for each entry.
@@ -24,6 +26,7 @@ public final class RoutineEditorModel: Identifiable {
     init(editing routine: Routine?, dependencies: RoutinesDependencies) {
         original = routine
         name = routine?.name ?? ""
+        category = routine?.category
         entries = routine?.exercises ?? []
         self.dependencies = dependencies
     }
@@ -34,6 +37,7 @@ public final class RoutineEditorModel: Identifiable {
     /// Whether anything differs from the stored routine, so a stray swipe can't throw it away.
     public var hasChanges: Bool {
         name != (original?.name ?? "") || entries != (original?.exercises ?? [])
+            || category != original?.category
     }
 
     /// A routine needs a name and at least one exercise.
@@ -125,6 +129,7 @@ public final class RoutineEditorModel: Identifiable {
         var routine =
             original ?? Routine(id: dependencies.makeID(), name: trimmedName, exercises: [], revision: revision)
         routine.name = trimmedName
+        routine.category = category
         routine.exercises = entries
         routine.revision = revision
         do {
