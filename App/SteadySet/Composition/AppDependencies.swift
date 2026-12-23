@@ -162,6 +162,7 @@ extension PlacesDependencies {
             stores: .init(
                 routines: stores.routines,
                 exercises: stores.exercises,
+                workouts: stores.workouts,
                 profiles: profiles
             ),
             revisions: revisions,

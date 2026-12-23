@@ -8,7 +8,7 @@ extension Workout {
     /// end of the grace hour counts for the day it started, so a late session isn't a missed day.
     /// The app never mentions the hour. Both are read from the clock where the workout ended, so
     /// changing time zone later doesn't move it to another day.
-    func planDay(in calendar: Calendar) -> Date? {
+    public func planDay(in calendar: Calendar) -> Date? {
         guard let endedAt else { return nil }
         let local = calendar.recorded(utcOffsetSeconds: utcOffsetSeconds, at: endedAt)
         let isWithinGrace = local.endOfGrace(after: startedAt).map { endedAt <= $0 } ?? false
