@@ -77,8 +77,12 @@ public struct RoutineListView: View {
                 Section {
                     emptyWorkoutButton
                 }
-                ForEach(model.week.routines) { routine in
-                    row(for: routine)
+                ForEach(model.week.groups(in: model.catalog), id: \.category) { group in
+                    Section {
+                        ForEach(group.routines) { row(for: $0) }
+                    } header: {
+                        Text(group.category.titleKey, bundle: .module)
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
