@@ -52,7 +52,8 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Privacy")
 
-        // The policy link is the last row, below the fold.
+        // The policy link is the last row, up to two screens down on a small iPhone.
+        app.swipeUp()
         app.swipeUp()
         XCTAssertTrue(app.descendants(matching: .any)["privacy.policy"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Privacy policy link")
