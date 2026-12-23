@@ -27,6 +27,11 @@ public enum ExerciseLibrary {
         exercises.firstIndex { $0.id == id }
     }
 
+    /// The built-in at `position`, if this version of the app has it.
+    static func id(atPosition position: Int) -> UUID? {
+        entries.indices.contains(position) ? id(at: position) : nil
+    }
+
     /// Whether `id` names a built-in, whose name and tags the person can't change.
     public static func contains(_ id: UUID) -> Bool {
         exercises.contains { $0.id == id }
