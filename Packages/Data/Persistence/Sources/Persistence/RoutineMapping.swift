@@ -96,6 +96,7 @@ private struct StoredRoutineExercise: Codable {
     var minReps: Int
     var maxReps: Int
     var targetGrams: Int?
+    var raisedAt: Date?
     var restSeconds: Int?
     var progression: Progression?
 
@@ -127,6 +128,7 @@ private struct StoredRoutineExercise: Codable {
         minReps = exercise.repRange.lowerBound
         maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
+        raisedAt = exercise.raisedAt
         restSeconds = exercise.rest?.wholeSeconds
         progression = exercise.progression.map {
             Progression(
@@ -149,6 +151,7 @@ private struct StoredRoutineExercise: Codable {
             targetWeight: try targetGrams.map { grams throws(PersistenceError) in
                 try Column.weight(grams, record: routine)
             },
+            raisedAt: raisedAt,
             rest: restSeconds.map { .seconds($0) },
             progression: try progression.map { rule throws(PersistenceError) in
                 ProgressionRule(

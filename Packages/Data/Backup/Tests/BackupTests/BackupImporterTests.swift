@@ -79,6 +79,28 @@ struct BackupImporterTests {
         #expect(await target.profile() == source.profile())
     }
 
+    @Test("An accepted increase and when it was accepted survive a restore")
+    func acceptedIncrease() async throws {
+        let source = InMemoryStores()
+        var raised = try routine(named: "Push", id: ids.make(), revision: Self.older)
+        raised.exercises = [
+            RoutineExercise(
+                id: ids.make(),
+                exerciseID: ids.make(),
+                targetSets: 3,
+                repRange: 5...8,
+                targetWeight: Weight(grams: 61_235),
+                raisedAt: Self.now
+            )
+        ]
+        try await source.save(raised)
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines() == [raised])
+    }
+
     @Test("Body weight entries round-trip, and a file without any restores as before")
     func bodyWeights() async throws {
         let source = InMemoryStores()
