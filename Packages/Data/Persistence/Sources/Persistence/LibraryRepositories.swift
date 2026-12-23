@@ -57,20 +57,32 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         }
     }
 
-    /// Validates and saves; a stale revision is skipped. The schedule a change replaces is kept
+    /// Days of My Week that were ever planned.
+    public func plannedDays() throws(PersistenceError) -> [PlannedDay] {
+        try modelContext.fetchMapped(FetchDescriptor<PlannedDayEntity>()).map { day throws(PersistenceError) in
+            try day.domainValue()
+        }
+    }
+
+    /// Validates and saves; stale revisions are skipped. The schedule a change replaces is kept
     /// in the same save, so every way of editing the plan preserves the streak earned under it.
-    public func save(_ routine: Routine) throws(PersistenceError) {
+    public func save(_ routines: [Routine], days: [PlannedDay]) throws(PersistenceError) {
         try modelContext.atomically { () throws(PersistenceError) in
-            let before = try plannedDays()
-            try modelContext.stage(routine, as: RoutineEntity.self)
-            guard try plannedDays() != before, try hasFinishedWorkouts() else { return }
+            let before = try workoutDays()
+            for routine in routines { try modelContext.stage(routine, as: RoutineEntity.self) }
+            for day in days { try modelContext.stage(day, as: PlannedDayEntity.self) }
+            guard let revision = (routines.map(\.revision) + days.map(\.revision)).max(),
+                try workoutDays() != before, try hasFinishedWorkouts()
+            else { return }
             let now = now()
             modelContext.insert(
                 PastScheduleEntity(
-                    revision: routine.revision.encoded,
-                    weekdays: before,
-                    endedAt: now,
-                    utcOffsetSeconds: timeZone.secondsFromGMT(for: now)
+                    PastSchedule(
+                        weekdays: before,
+                        endedAt: now,
+                        utcOffsetSeconds: timeZone.secondsFromGMT(for: now),
+                        revision: revision
+                    )
                 )
             )
         }
@@ -90,11 +102,11 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         }
     }
 
-    /// The live routines' days as one mask. Read from the column alone, so a routine whose
-    /// exercises are damaged can't block saving another.
-    private func plannedDays() throws(PersistenceError) -> Int {
+    /// The live routines' days. Read from the column alone, so a routine whose exercises are
+    /// damaged can't block saving another.
+    private func workoutDays() throws(PersistenceError) -> Set<Weekday> {
         let live = FetchDescriptor<RoutineEntity>(predicate: #Predicate { $0.deletedAt == nil })
-        return try modelContext.fetchMapped(live).reduce(0) { $0 | $1.weekdays }
+        return WeekdayMask.decode(try modelContext.fetchMapped(live).reduce(0) { $0 | $1.weekdays })
     }
 
     private func hasFinishedWorkouts() throws(PersistenceError) -> Bool {

@@ -12,6 +12,7 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
     private var storedExercises: [UUID: Exercise] = [:]
     private var storedProfiles: [UUID: UserProfile] = [:]
     private var storedRoutines: [UUID: Routine] = [:]
+    private var storedDays: [Weekday: PlannedDay] = [:]
     private var storedSchedules: Set<PastSchedule> = []
     private var storedWorkouts: [UUID: Workout] = [:]
     private var storedSets: [UUID: WorkoutSet] = [:]
@@ -35,6 +36,7 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedExercises = [:]
         storedProfiles = [:]
         storedRoutines = [:]
+        storedDays = [:]
         storedSchedules = []
         storedWorkouts = [:]
         storedSets = [:]
@@ -81,10 +83,21 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         storedRoutines.values.filter { $0.deletedAt != nil }
     }
 
-    /// Validates and stores, keeping the newer revision. Unlike the real store, it doesn't keep
-    /// the schedule a change replaces; tests save one themselves.
-    public func save(_ routine: Routine) throws {
-        try write(routine, into: &storedRoutines)
+    /// The days saved here.
+    public func plannedDays() -> [PlannedDay] {
+        Array(storedDays.values)
+    }
+
+    /// Validates everything first, then stores, keeping newer revisions. Unlike the real store, it
+    /// doesn't keep the schedule a change replaces; tests save one themselves.
+    public func save(_ routines: [Routine], days: [PlannedDay]) throws {
+        try routines.forEach { try $0.validate() }
+        for routine in routines {
+            try write(routine, into: &storedRoutines)
+        }
+        for day in days {
+            try write(day, into: &storedDays)
+        }
     }
 
     /// The schedules saved here.
@@ -142,9 +155,9 @@ public actor InMemoryStores: BodyMetricStore, DataEraser, ExerciseStore, Profile
         }
     }
 
-    private func write<Record: Identifiable<UUID> & Revisioned & Validatable>(
+    private func write<Record: Identifiable & Revisioned & Validatable>(
         _ record: Record,
-        into records: inout [UUID: Record]
+        into records: inout [Record.ID: Record]
     ) throws {
         guard !failsWrites else { throw WriteFailure() }
         try record.validate()

@@ -79,6 +79,22 @@ struct BackupImporterTests {
         #expect(await target.profile() == source.profile())
     }
 
+    @Test("My Week, rest days included, and a routine's category survive a restore")
+    func plannedWeek() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.older))
+        var pull = try routine(named: "Pull", id: ids.make(), revision: Self.older)
+        pull.category = .pull
+        let monday = PlannedDay(weekday: .monday, routineID: pull.id, revision: revision)
+        let friday = PlannedDay(weekday: .friday, routineID: nil, revision: revision)
+        let (source, target) = (InMemoryStores(), InMemoryStores())
+        try await source.save([pull], days: [monday, friday])
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines() == [pull])
+        #expect(Set(await target.plannedDays()) == [monday, friday])
+    }
+
     @Test("An accepted increase and when it was accepted survive a restore")
     func acceptedIncrease() async throws {
         let source = InMemoryStores()
