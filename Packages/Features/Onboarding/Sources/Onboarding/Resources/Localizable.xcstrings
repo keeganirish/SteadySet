@@ -986,7 +986,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteadySet gives general fitness information, not medical advice. If you are pregnant or have an injury or health condition, ask a doctor before you start. Stop if you have pain, dizziness or unusual shortness of breath."
+            "value" : "Arlis gives general fitness information, not medical advice. If you are pregnant or have an injury or health condition, ask a doctor before you start. Stop if you have pain, dizziness or unusual shortness of breath."
           }
         }
       }
@@ -1019,7 +1019,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to SteadySet"
+            "value" : "Welcome to Arlis"
           }
         }
       }

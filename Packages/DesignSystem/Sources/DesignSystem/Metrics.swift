@@ -54,7 +54,7 @@ public enum Size {
 }
 
 /// Type styles. Numbers use SF Pro Rounded with fixed-width digits, so values don't jitter
-/// as they change and read as SteadySet's own.
+/// as they change and read as Arlis's own.
 extension Font {
     /// A logged weight or rep count.
     public static let setValue = Font.system(.title3, design: .rounded, weight: .semibold).monospacedDigit()

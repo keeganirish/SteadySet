@@ -6,7 +6,7 @@ import UIKit
 import AppKit
 #endif
 
-/// SteadySet's colours. Feature code uses these, never literals (C-11), so light and dark
+/// Arlis's colours. Feature code uses these, never literals (C-11), so light and dark
 /// appearance stay consistent and a brand change is one file.
 public enum Palette {
     /// Deep blue: primary actions, checked-off sets, the streak ring. Lighter in dark mode
