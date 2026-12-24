@@ -21,7 +21,7 @@ public enum Radius {
     /// Rows and buttons.
     public static let medium: CGFloat = 12
     /// Cards and sheets.
-    public static let large: CGFloat = 20
+    public static let large: CGFloat = 24
 }
 
 /// Weights are shown with at most two decimals, enough for 2.5 lb or 1.25 kg plates.
@@ -37,18 +37,20 @@ public enum Size {
     public static let minimumTapTarget: CGFloat = 44
     /// Width of a reps or weight field, enough for "1000" or "999.5" at large type.
     public static let valueField: CGFloat = 76
-    /// Stroke of a ``ProgressRing``.
+    /// Stroke of a ``ProgressRing`` and of the border around a chosen option.
     public static let ringStroke: CGFloat = 4
+    /// Thickness of a bar that compares amounts or shows how much is done.
+    public static let bar: CGFloat = 8
     /// A day marker in a week row, before Dynamic Type scaling.
     public static let dayMarker: CGFloat = 28
     /// A day marker on a Lock Screen widget, where space is tight.
     public static let compactDayMarker: CGFloat = 12
     /// The dot under a calendar day that has a workout.
     public static let calendarDot: CGFloat = 6
-    /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
-    public static let compactTimer: CGFloat = 44
     /// The streak ring on the summary screen, before Dynamic Type scaling.
     public static let streakRing: CGFloat = 64
+    /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
+    public static let compactTimer: CGFloat = 44
     /// The plot area of an exercise's progress chart, tall enough to read a trend at a glance.
     public static let progressChart: CGFloat = 240
 }
