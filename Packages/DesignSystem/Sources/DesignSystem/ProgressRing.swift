@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// SteadySet's thin ring: rest countdowns now, the weekly streak later.
+/// Arlis's thin ring: rest countdowns now, the weekly streak later.
 public struct ProgressRing: View {
     private let progress: Double
     private let lineWidth = Size.ringStroke

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A body weight the person typed into SteadySet.
+/// A body weight the person typed into Arlis.
 ///
 /// Readings from Apple Health are never stored as a `BodyMetric`: they're read live in
 /// Data/Health, so nothing that came from Health can reach this model or a sync payload (S-06).

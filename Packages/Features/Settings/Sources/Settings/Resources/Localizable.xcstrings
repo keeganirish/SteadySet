@@ -18,7 +18,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some places, such as California and Texas, require apps to ask iOS for an age range. SteadySet asks only there and does not use, keep or send the answer."
+            "value" : "Some places, such as California and Texas, require apps to ask iOS for an age range. Arlis asks only there and does not use, keep or send the answer."
           }
         }
       }
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workouts, routines, places, exercises, body weight and settings are stored on this iPhone. SteadySet has no account and sends nothing to a server. A backup of your whole iPhone, such as iCloud Backup, can include them."
+            "value" : "Workouts, routines, places, exercises, body weight and settings are stored on this iPhone. Arlis has no account and sends nothing to a server. A backup of your whole iPhone, such as iCloud Backup, can include them."
           }
         }
       }
@@ -84,7 +84,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete All Data removes everything SteadySet stored on this iPhone. Backups you saved elsewhere and workouts already in Apple Health are not affected."
+            "value" : "Delete All Data removes everything Arlis stored on this iPhone. Backups you saved elsewhere and workouts already in Apple Health are not affected."
           }
         }
       }
@@ -106,7 +106,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off unless you turn on Save Workouts to Health. Then each finished workout's start and end time is added to Apple Health, with calories estimated from your latest body weight in Health. Body weight is the only thing SteadySet reads, and it stays on this iPhone."
+            "value" : "Off unless you turn on Save Workouts to Health. Then each finished workout's start and end time is added to Apple Health, with calories estimated from your latest body weight in Health. Body weight is the only thing Arlis reads, and it stays on this iPhone."
           }
         }
       }
@@ -216,7 +216,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widgets read a short summary that SteadySet keeps on this iPhone for them: your next routine, streak, workout days, latest record and weekly volume."
+            "value" : "Widgets read a short summary that Arlis keeps on this iPhone for them: your next routine, streak, workout days, latest record and weekly volume."
           }
         }
       }
@@ -326,7 +326,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteadySet Backup"
+            "value" : "Arlis Backup"
           }
         }
       }
@@ -381,7 +381,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteadySet Workouts"
+            "value" : "Arlis Workouts"
           }
         }
       }
@@ -469,7 +469,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteadySet isn't allowed to save workouts. To allow it, open the Health app, tap your profile, then Apps, then SteadySet."
+            "value" : "Arlis isn't allowed to save workouts. To allow it, open the Health app, tap your profile, then Apps, then Arlis."
           }
         }
       }
@@ -480,7 +480,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This backup was made by a newer version of SteadySet. Update the app, then try again. Nothing was changed."
+            "value" : "This backup was made by a newer version of Arlis. Update the app, then try again. Nothing was changed."
           }
         }
       }
@@ -502,7 +502,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This file isn't a SteadySet backup, or it's damaged. Nothing was changed."
+            "value" : "This file isn't an Arlis backup, or it's damaged. Nothing was changed."
           }
         }
       }

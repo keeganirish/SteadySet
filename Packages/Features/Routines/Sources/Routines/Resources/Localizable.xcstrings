@@ -581,7 +581,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Update SteadySet to Open This"
+            "value" : "Update Arlis to Open This"
           }
         }
       }
@@ -713,7 +713,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Someone sent you these workouts. SteadySet has not checked them."
+            "value" : "Someone sent you these workouts. Arlis has not checked them."
           }
         }
       }

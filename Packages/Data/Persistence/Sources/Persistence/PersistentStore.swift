@@ -16,7 +16,7 @@ enum MigrationPlan: SchemaMigrationPlan {
     static var stages: [MigrationStage] { [] }
 }
 
-/// Where SteadySet keeps its data on device.
+/// Where Arlis keeps its data on device.
 public enum PersistentStore {
     /// Where the store lives.
     public enum Location: Sendable {
