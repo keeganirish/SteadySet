@@ -2,7 +2,8 @@ import DesignSystem
 import LoggingViewModels
 import SwiftUI
 
-/// The rest countdown pinned above the bottom edge, with ±15 s and skip.
+/// The rest countdown pinned above the bottom edge, with ±15 s and skip. While it runs it is the
+/// screen's panel, since the rest is what matters until the next set.
 struct RestTimerBar: View {
     private static let longerKey: LocalizedStringKey = "rest.longer"
     private static let shorterKey: LocalizedStringKey = "rest.shorter"
@@ -47,9 +48,8 @@ struct RestTimerBar: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(Self.minimumScale)
-        .padding(.horizontal, Spacing.large)
-        .padding(.vertical, Spacing.small)
-        .background(.regularMaterial, in: .rect(cornerRadius: Radius.large, style: .continuous))
+        .padding(Spacing.medium)
+        .background(Palette.panel, in: .rect(cornerRadius: Radius.large, style: .continuous))
         .padding(.horizontal, Spacing.large)
         .padding(.bottom, Spacing.small)
     }
@@ -59,11 +59,9 @@ struct RestTimerBar: View {
             timer.skip()
         } label: {
             Text("rest.skip", bundle: .module)
-                .bold()
-                .frame(maxWidth: buttonWidth, minHeight: Size.minimumTapTarget)
+                .frame(maxWidth: buttonWidth)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Palette.accentFill)
+        .buttonStyle(.capsule(.panelPrimary, isCompact: true))
         .accessibilityIdentifier("rest.skip")
     }
 
@@ -76,7 +74,7 @@ struct RestTimerBar: View {
                 .frame(width: Size.minimumTapTarget, height: Size.minimumTapTarget)
             Text(left.formatted(.time(pattern: .minuteSecond)))
                 .font(.timer)
-                .foregroundStyle(Palette.primaryText)
+                .foregroundStyle(Palette.panelText)
                 .contentTransition(.numericText(countsDown: true))
         }
         .accessibilityElement(children: .combine)
@@ -91,10 +89,9 @@ struct RestTimerBar: View {
         } label: {
             Text(longer ? Self.longerKey : Self.shorterKey, bundle: .module)
                 .font(.setValue)
-                .frame(maxWidth: buttonWidth, minHeight: Size.minimumTapTarget)
+                .frame(maxWidth: buttonWidth)
         }
-        .buttonStyle(.bordered)
-        .tint(Palette.accent)
+        .buttonStyle(.capsule(.panelSecondary, isCompact: true))
         .accessibilityLabel(Text(longer ? Self.longerLabelKey : Self.shorterLabelKey, bundle: .module))
     }
 }

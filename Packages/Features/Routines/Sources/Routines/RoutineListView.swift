@@ -113,27 +113,29 @@ public struct RoutineListView: View {
                 } label: {
                     Text("routines.new", bundle: .module)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.accentFill)
+                .buttonStyle(.capsule(.primary))
                 emptyWorkoutButton
             }
         } else {
             List {
-                if !model.isSearching {
-                    myWeek
-                    Section {
-                        emptyWorkoutButton
+                Group {
+                    if !model.isSearching {
+                        myWeek
+                        Section {
+                            emptyWorkoutButton
+                        }
+                    }
+                    ForEach(model.results, id: \.category) { group in
+                        Section {
+                            ForEach(group.routines) { row(for: $0) }
+                        } header: {
+                            Text(group.category.titleKey, bundle: .module)
+                        }
                     }
                 }
-                ForEach(model.results, id: \.category) { group in
-                    Section {
-                        ForEach(group.routines) { row(for: $0) }
-                    } header: {
-                        Text(group.category.titleKey, bundle: .module)
-                    }
-                }
+                .listRowBackground(Palette.surface)
             }
-            .scrollContentBackground(.hidden)
+            .screenBackground()
             .overlay {
                 if model.isSearching && model.results.isEmpty {
                     ContentUnavailableView.search(text: model.query)
@@ -317,11 +319,8 @@ private struct RoutineRow: View {
     private var startButton: some View {
         Button(action: onStart) {
             Text("routines.start", bundle: .module)
-                .bold()
-                .frame(minHeight: Size.minimumTapTarget)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Palette.accentFill)
+        .buttonStyle(.capsule(.primary))
         .accessibilityLabel(Text("routines.start.label \(name)", bundle: .module))
         .accessibilityIdentifier("routines.start")
     }

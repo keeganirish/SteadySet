@@ -17,26 +17,32 @@ struct PlatesView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let load = PlateLoad(target: target.weight, unit: target.unit) {
-                    rows(for: load)
-                } else {
-                    Text("plates.tooLight \(amount(PlateLoad.bar(in: target.unit))) \(symbol)", bundle: .module)
-                        .foregroundStyle(Palette.secondaryText)
-                }
-            }
-            .accessibilityIdentifier("plates")
-            .navigationTitle(title)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("common.done", bundle: .module)
+                Group {
+                    if let load = PlateLoad(target: target.weight, unit: target.unit) {
+                        rows(for: load)
+                    } else {
+                        Text("plates.tooLight \(amount(PlateLoad.bar(in: target.unit))) \(symbol)", bundle: .module)
+                            .foregroundStyle(Palette.secondaryText)
                     }
                 }
+                .listRowBackground(Palette.surface)
             }
+            .accessibilityIdentifier("plates")
+            .screenBackground()
+            .navigationTitle(title)
+            .toolbar { toolbar }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .confirmationAction) {
+            Button {
+                dismiss()
+            } label: {
+                Text("common.done", bundle: .module)
+            }
+        }
     }
 
     @ViewBuilder private func rows(for load: PlateLoad) -> some View {

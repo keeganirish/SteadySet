@@ -18,22 +18,24 @@ struct ArrangeWeekView: View {
 
     var body: some View {
         List {
-            if let alternative = arrangement.alternative {
-                Toggle(isOn: $arrangement.usesAlternative.animation(Motion.smooth)) {
-                    title(of: alternative)
+            Group {
+                if let alternative = arrangement.alternative {
+                    Toggle(isOn: $arrangement.usesAlternative.animation(Motion.smooth)) {
+                        title(of: alternative)
+                    }
+                    .accessibilityIdentifier("arrange.alternative")
                 }
-                .accessibilityIdentifier("arrange.alternative")
+                Section {
+                    ForEach(Weekday.mondayFirst) { row(for: $0) }
+                } header: {
+                    Text("week.title", bundle: .module)
+                } footer: {
+                    footer
+                }
             }
-            Section {
-                ForEach(Weekday.mondayFirst) { row(for: $0) }
-            } header: {
-                Text("week.title", bundle: .module)
-            } footer: {
-                footer
-            }
+            .listRowBackground(Palette.surface)
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.background)
+        .screenBackground()
         .navigationTitle(Text("arrange.title", bundle: .module))
         .toolbar { saveButton }
         .sheet(item: $changingDay) { dayPicker(for: $0) }

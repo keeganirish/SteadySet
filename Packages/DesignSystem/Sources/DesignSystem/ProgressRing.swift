@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Arlis's thin ring: rest countdowns now, the weekly streak later.
+/// A thin ring that empties as a rest counts down, drawn on a ``Palette/panel``.
 public struct ProgressRing: View {
     private let progress: Double
     private let lineWidth = Size.ringStroke
@@ -14,10 +14,10 @@ public struct ProgressRing: View {
     public var body: some View {
         ZStack {
             Circle()
-                .stroke(Palette.accent.opacity(0.18), lineWidth: lineWidth)
+                .stroke(Palette.panelTrack, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(Palette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(Palette.panelText, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .padding(lineWidth / 2)

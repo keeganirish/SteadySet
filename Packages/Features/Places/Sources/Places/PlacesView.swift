@@ -18,14 +18,18 @@ public struct PlacesView: View {
     public var body: some View {
         NavigationStack {
             List {
-                Section {
-                    ForEach(model.places) { row(for: $0) }
-                    addButton
-                } footer: {
-                    Text("places.footer", bundle: .module)
+                Group {
+                    Section {
+                        ForEach(model.places) { row(for: $0) }
+                        addButton
+                    } footer: {
+                        Text("places.footer", bundle: .module)
+                    }
                 }
+                .listRowBackground(Palette.surface)
             }
             .tint(Palette.accent)
+            .screenBackground()
             .navigationTitle(Text("places.title", bundle: .module))
             .toolbar { toolbar }
             .sheet(item: $draft) { draft in

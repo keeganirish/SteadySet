@@ -38,16 +38,20 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             Form {
-                training
-                units
-                rest
-                appearancePicker
-                health
-                BackupSection(model: model)
-                about
-                erase
+                Group {
+                    training
+                    units
+                    rest
+                    appearancePicker
+                    health
+                    BackupSection(model: model)
+                    about
+                    erase
+                }
+                .listRowBackground(Palette.surface)
             }
             .tint(Palette.accent)
+            .screenBackground()
             .navigationTitle(Text("settings.title", bundle: .module))
             .failureAlert($model.failure)
             .restoredAlert(isPresented: $model.isRestored)

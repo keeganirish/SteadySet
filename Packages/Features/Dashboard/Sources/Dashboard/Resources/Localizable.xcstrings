@@ -200,6 +200,29 @@
         }
       }
     },
+    "dashboard.next.exercises %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "dashboard.next.place.hint" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -272,12 +295,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Streak"
+            "value" : "day streak"
           }
         }
       }
     },
-    "dashboard.streak.days %lld" : {
+    "dashboard.streak.label %lld" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -286,13 +309,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld day"
+                  "value" : "Streak: %lld day"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld days"
+                  "value" : "Streak: %lld days"
                 }
               }
             }
@@ -317,7 +340,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld/%2$lld"
+            "value" : "%1$lld of %2$lld"
           }
         }
       }
@@ -340,6 +363,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Week"
+          }
+        }
+      }
+    },
+    "dashboard.week.unit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workouts done"
           }
         }
       }

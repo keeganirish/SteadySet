@@ -227,30 +227,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Streak"
-          }
-        }
-      }
-    },
-    "widget.streak.days %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days"
-                }
-              }
-            }
+            "value" : "day streak"
           }
         }
       }
@@ -483,17 +460,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each day of this week: workouts done, due, missed and rest days."
-          }
-        }
-      }
-    },
-    "widget.week.fraction %lld %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld"
           }
         }
       }

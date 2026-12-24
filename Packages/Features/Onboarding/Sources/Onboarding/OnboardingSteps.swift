@@ -26,10 +26,8 @@ struct StepTitle: View {
 struct WelcomeStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.large) {
-            Image(systemName: "dumbbell.fill")
-                .font(.largeTitle)
-                .foregroundStyle(Palette.accent)
-                .accessibilityHidden(true)
+            WeekRing.mark
+                .frame(width: Size.welcomeRing, height: Size.welcomeRing)
             StepTitle(title: "onboarding.welcome.title", detail: "onboarding.welcome.detail")
             Text("onboarding.welcome.safety", bundle: .module)
                 .font(.subheadline)
@@ -48,10 +46,9 @@ struct WelcomeActions: View {
         VStack(spacing: Spacing.small) {
             Button(action: start) {
                 Text("onboarding.welcome.start", bundle: .module)
-                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accentFill)
+            .buttonStyle(.capsule(.primary))
             .accessibilityIdentifier("onboarding.start")
             Button {
                 Task { await skip() }

@@ -3,8 +3,8 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// The first tab: a missed routine to make up, the routine due next, the streak, this week, and
-/// this week's sets per muscle group, and body weight.
+/// The first tab: a missed routine to make up, the routine due next, this week with the
+/// streak, this week's sets per muscle group, and body weight.
 public struct DashboardView: View {
     @Bindable private var model: DashboardModel
     private let bodyWeight: BodyWeightModel
@@ -63,8 +63,7 @@ extension DashboardView {
             ) { routine in
                 if let day = model.nextPlace?.day { onSwitchPlace(routine, day) }
             }
-            StreakCard(streak: model.streak, progress: model.weekProgress)
-            WeekCard(week: model.week)
+            StreakCard(streak: model.streak, week: model.week, progress: model.weekProgress)
             if !model.muscleSets.isEmpty {
                 MuscleSetsCard(tally: model.muscleSets)
             }
@@ -73,14 +72,19 @@ extension DashboardView {
     }
 }
 
-/// The rounded surface every summary card sits on.
+/// The rounded surface every summary card sits on. `isPanel` marks the one to act on now.
 struct Card<Content: View>: View {
+    var isPanel = false
     @ViewBuilder let content: Content
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Spacing.large)
-            .background(Palette.surface, in: .rect(cornerRadius: Radius.large, style: .continuous))
+            .padding(isPanel ? Spacing.xLarge : Spacing.large)
+            .background(fill, in: .rect(cornerRadius: Radius.large, style: .continuous))
+    }
+
+    private var fill: AnyShapeStyle {
+        isPanel ? AnyShapeStyle(Palette.panel) : AnyShapeStyle(Palette.surface)
     }
 }

@@ -27,14 +27,18 @@ struct PrivacyView: View {
 
     var body: some View {
         List {
-            ForEach(Self.topics) { topic in
-                row(for: topic)
+            Group {
+                ForEach(Self.topics) { topic in
+                    row(for: topic)
+                }
+                Link(destination: policy) {
+                    Text("privacy.policy", bundle: .module)
+                }
+                .accessibilityIdentifier("privacy.policy")
             }
-            Link(destination: policy) {
-                Text("privacy.policy", bundle: .module)
-            }
-            .accessibilityIdentifier("privacy.policy")
+            .listRowBackground(Palette.surface)
         }
+        .screenBackground()
         .navigationTitle(Text("privacy.title", bundle: .module))
     }
 

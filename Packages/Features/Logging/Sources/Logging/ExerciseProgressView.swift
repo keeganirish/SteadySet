@@ -1,4 +1,3 @@
-import Charts
 import DesignSystem
 import Domain
 import LoggingViewModels
@@ -17,48 +16,46 @@ struct ExerciseProgressView: View {
 
     var body: some View {
         List {
-            Section {
-                Picker(selection: $model.metric) {
-                    ForEach(ProgressMetric.allCases, id: \.self) { metric in
-                        Text(metric.titleKey, bundle: .module).tag(metric)
-                    }
-                } label: {
-                    Text("progress.metric", bundle: .module)
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .accessibilityIdentifier("progress.metric")
-            }
+            metricPicker
             if !model.points.isEmpty {
                 Section {
                     chart
+                        .listRowBackground(Palette.surface)
                 } header: {
                     bestLabel
                 }
                 sessionList
+                    .listRowBackground(Palette.surface)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.background)
+        .screenBackground()
         .overlay { emptyState }
         .navigationTitle(Text(verbatim: title))
         .task { await model.load() }
         .failureAlert($model.failure)
     }
 
-    private var chart: some View {
-        Chart(model.points) { point in
-            LineMark(
-                x: .value(Text("progress.date", bundle: .module), point.date, unit: .day),
-                y: .value(Text(model.metric.titleKey, bundle: .module), point.value)
-            )
-            PointMark(
-                x: .value(Text("progress.date", bundle: .module), point.date, unit: .day),
-                y: .value(Text(model.metric.titleKey, bundle: .module), point.value)
-            )
+    private var metricPicker: some View {
+        Section {
+            Picker(selection: $model.metric) {
+                ForEach(ProgressMetric.allCases, id: \.self) { metric in
+                    Text(metric.titleKey, bundle: .module).tag(metric)
+                }
+            } label: {
+                Text("progress.metric", bundle: .module)
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .accessibilityIdentifier("progress.metric")
         }
-        .foregroundStyle(Palette.accent)
-        .frame(height: Size.progressChart)
+    }
+
+    private var chart: some View {
+        TrendChart(
+            points: model.points.map { TrendChart.Point(date: $0.date, value: $0.value) },
+            dateLabel: Text("progress.date", bundle: .module),
+            valueLabel: Text(model.metric.titleKey, bundle: .module)
+        )
         .padding(.vertical, Spacing.medium)
         .accessibilityIdentifier("progress.chart")
     }
@@ -72,7 +69,7 @@ struct ExerciseProgressView: View {
                     Text("progress.best \(best, format: WeightText.format) \(symbol)", bundle: .module)
                 }
             }
-            .font(.setValue)
+            .font(.statValue)
             .foregroundStyle(Palette.primaryText)
             .textCase(nil)
         }
