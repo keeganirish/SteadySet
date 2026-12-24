@@ -18,15 +18,13 @@ final class PlacesTests: XCTestCase {
         let add = app.buttons["places.add"]
         XCTAssertTrue(add.waitForExistence(timeout: timeout))
         add.tap()
-        let name = app.textFields["placeEditor.name"]
-        enter("Hotel", into: name, in: app)
+        enter("Hotel", into: app.textFields["placeEditor.name"], in: app)
         attachScreenshot(of: app, named: "New place")
-        app.buttons["placeEditor.save"].tap()
+        closeScreen(with: app.buttons["placeEditor.save"])
 
         let hotel = app.buttons.containing(.staticText, identifier: "Hotel").firstMatch
         XCTAssertTrue(hotel.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Places")
-        waitUntilGone(name)
         hotel.tap()
         let delete = app.buttons["placeEditor.delete"]
         app.swipeUp()
@@ -53,13 +51,11 @@ final class PlacesTests: XCTestCase {
         let addPlace = app.buttons["switchPlace.add"]
         XCTAssertTrue(addPlace.waitForExistence(timeout: timeout))
         addPlace.tap()
-        let name = app.textFields["placeEditor.name"]
-        enter("Hotel", into: name, in: app)
-        app.switches["placeEditor.equipment.dumbbell"].switches.firstMatch.tap()
-        app.buttons["placeEditor.save"].tap()
-        waitUntilGone(name)
+        enter("Hotel", into: app.textFields["placeEditor.name"], in: app)
+        turnOn(app.switches["placeEditor.equipment.dumbbell"].switches.firstMatch)
+        closeScreen(with: app.buttons["placeEditor.save"])
         attachScreenshot(of: app, named: "Review a version")
-        app.buttons["switchPlace.save"].tap()
+        closeScreen(with: app.buttons["switchPlace.save"])
 
         XCTAssertTrue(app.staticTexts["Dumbbell Bench Press"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Workout at the hotel")

@@ -45,7 +45,7 @@ extension XCTestCase {
         exercise.tap()
 
         XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
-        app.buttons["routineEditor.save"].tap()
+        closeScreen(with: app.buttons["routineEditor.save"])
     }
 
     /// Leaves first-launch setup for tests that start from an empty app.
@@ -71,8 +71,30 @@ extension XCTestCase {
     /// Waits for a screen to slide away; a tap during that animation is lost.
     @MainActor
     func waitUntilGone(_ element: XCUIElement) {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
+        XCTAssertTrue(becomesTrue("exists == false", of: element))
+    }
+
+    /// Taps the button that saves and closes a screen. A busy Simulator can lose the first tap.
+    @MainActor
+    func closeScreen(with button: XCUIElement) {
+        XCTAssertTrue(becomesTrue("exists == true AND isEnabled == true", of: button))
+        button.tap()
+        if !becomesTrue("exists == false", of: button) { button.tap() }
+        waitUntilGone(button)
+    }
+
+    /// Turns a switch on and checks that it is. A tap while the keyboard moves can be lost.
+    @MainActor
+    func turnOn(_ toggle: XCUIElement) {
+        toggle.tap()
+        if !becomesTrue("value == '1'", of: toggle) { toggle.tap() }
+        XCTAssertTrue(becomesTrue("value == '1'", of: toggle))
+    }
+
+    @MainActor
+    private func becomesTrue(_ condition: String, of element: XCUIElement) -> Bool {
+        let met = XCTNSPredicateExpectation(predicate: NSPredicate(format: condition), object: element)
+        return XCTWaiter().wait(for: [met], timeout: timeout) == .completed
     }
 
     /// Switches tabs. iOS 26 can list a tab's button twice, so this takes the first.
