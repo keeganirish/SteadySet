@@ -27,12 +27,12 @@
 	<key>ArlisAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
 	<key>ArlisPrivacyPolicyURL</key>
-	<string>https://steadyset.github.io/privacy/</string>
+	<string>https://arlisapp.github.io/privacy/</string>
 	<key>ArlisSafetyURL</key>
-	<string>https://steadyset.github.io/safety/</string>
+	<string>https://arlisapp.github.io/safety/</string>
 	<key>ArlisSharedWorkoutURL</key>
-	<string>https://steadyset.github.io/workout/</string>
+	<string>https://arlisapp.github.io/workout/</string>
 	<key>ArlisSupportURL</key>
-	<string>https://steadyset.github.io/support/</string>
+	<string>https://arlisapp.github.io/support/</string>
 </dict>
 </plist>
