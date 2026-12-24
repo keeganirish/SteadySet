@@ -38,7 +38,7 @@ public enum Size {
     /// Apple's minimum hit target; every tappable control is at least this big.
     public static let minimumTapTarget: CGFloat = 44
     /// Width of a reps or weight field, enough for "1000" or "999.5" at large type.
-    public static let valueField: CGFloat = 76
+    public static let valueField: CGFloat = 70
     /// Stroke of a ``ProgressRing`` and of the border around a chosen option.
     public static let ringStroke: CGFloat = 4
     /// Thickness of a ``WeekRing``'s segments, before Dynamic Type scaling.
