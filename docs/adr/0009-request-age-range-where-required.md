@@ -9,7 +9,7 @@ California's Digital Age Assurance Act (AB 1043, amended by AB 1856) applies fro
 2027. A developer must request an age signal when an app is downloaded and launched, and may not
 request one where no law requires it. The act has no exemption for free apps, and its open-source
 exemption covers operating system providers. Texas SB 2420 has similar duties and is in force while
-it is appealed. SteadySet has no feature that depends on age.
+it is appealed. Arlis has no feature that depends on age.
 
 ## Decision
 

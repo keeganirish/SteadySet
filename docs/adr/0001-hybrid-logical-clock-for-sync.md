@@ -5,7 +5,7 @@
 
 ## Context
 
-SteadySet is local-first: every edit lands in SwiftData on the device and syncs to Supabase
+Arlis is local-first: every edit lands in SwiftData on the device and syncs to Supabase
 later, possibly hours later from a gym with no signal. Two devices can edit or delete the
 same set while offline. The spec settles on last-writer-wins per record with soft deletes;
 A-08 requires the ordering to come from a hybrid logical clock (HLC) or a server timestamp,
