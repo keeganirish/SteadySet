@@ -5,19 +5,27 @@ import SwiftUI
 
 /// The workout in progress: every set prefilled, one tap to check off, rest timer in reach.
 ///
-/// Logging doesn't own an exercise picker, so the app supplies one for adding exercises.
-public struct WorkoutLogView<Picker: View>: View {
+/// Logging doesn't own an exercise picker or the places, so the app supplies the sheets for both.
+public struct WorkoutLogView<Picker: View, PlaceForm: View>: View {
     @Bindable private var model: WorkoutLogModel
     @State private var isFinishing = false
     @State private var isAddingExercise = false
     @State private var isReordering = false
+    @State private var isSwitchingPlace = false
     private let exercisePicker: (@escaping (Exercise) -> Void) -> Picker
+    private let placeForm: (Routine, Date) -> PlaceForm
 
     /// A screen for `model`'s workout in progress; `exercisePicker` builds the sheet that adds
-    /// an exercise, given what to do with the one picked.
-    public init(model: WorkoutLogModel, exercisePicker: @escaping (@escaping (Exercise) -> Void) -> Picker) {
+    /// an exercise, given what to do with the one picked. `placeForm` builds the sheet that moves
+    /// the routine to another place on the workout's date.
+    public init(
+        model: WorkoutLogModel,
+        exercisePicker: @escaping (@escaping (Exercise) -> Void) -> Picker,
+        placeForm: @escaping (Routine, Date) -> PlaceForm
+    ) {
         self.model = model
         self.exercisePicker = exercisePicker
+        self.placeForm = placeForm
     }
 
     /// Sets by exercise, the rest bar while resting, and Finish; once saved, the workout's recap.
@@ -44,10 +52,55 @@ public struct WorkoutLogView<Picker: View>: View {
                 .sensoryFeedback(.success, trigger: model.rest.finishedCount)
                 .finishDialog(isPresented: $isFinishing, model: model)
                 .sheet(isPresented: $isReordering) { ReorderExercisesView(model: model) }
+                .sheet(isPresented: $isSwitchingPlace) {
+                    if let routine = model.routine, let workout = model.workout {
+                        placeForm(routine, workout.startedAt)
+                    }
+                }
                 .sheet(isPresented: $isAddingExercise) {
                     exercisePicker { exercise in Task { await model.addExercise(exercise) } }
                 }
         }
+    }
+
+    private var canReorder: Bool { model.setList.exercises.count > 1 }
+
+    private var menu: some View {
+        Menu {
+            if canReorder {
+                menuItem("log.reorder", icon: "arrow.up.arrow.down", identifier: "log.reorder") {
+                    isReordering = true
+                }
+            }
+            if model.canTrainElsewhere {
+                menuItem("log.trainElsewhere", icon: "mappin.and.ellipse", identifier: "log.trainElsewhere") {
+                    isSwitchingPlace = true
+                }
+            }
+        } label: {
+            Label {
+                Text("log.more", bundle: .module)
+            } icon: {
+                Image(systemName: "ellipsis.circle")
+            }
+        }
+        .accessibilityIdentifier("log.more")
+    }
+
+    private func menuItem(
+        _ title: LocalizedStringKey,
+        icon: String,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label {
+                Text(title, bundle: .module)
+            } icon: {
+                Image(systemName: icon)
+            }
+        }
+        .accessibilityIdentifier(identifier)
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -63,19 +116,8 @@ public struct WorkoutLogView<Picker: View>: View {
             }
             .accessibilityIdentifier("log.addExercise")
         }
-        if model.setList.exercises.count > 1 {
-            ToolbarItem(placement: .navigation) {
-                Button {
-                    isReordering = true
-                } label: {
-                    Label {
-                        Text("log.reorder", bundle: .module)
-                    } icon: {
-                        Image(systemName: "arrow.up.arrow.down")
-                    }
-                }
-                .accessibilityIdentifier("log.reorder")
-            }
+        if canReorder || model.canTrainElsewhere {
+            ToolbarItem(placement: .navigation) { menu }
         }
         ToolbarItem(placement: .principal) {
             if let startedAt = model.workout?.startedAt {
@@ -109,7 +151,7 @@ public struct WorkoutLogView<Picker: View>: View {
                     Text("log.addExercise", bundle: .module)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Palette.accent)
+                .tint(Palette.accentFill)
             }
         }
     }

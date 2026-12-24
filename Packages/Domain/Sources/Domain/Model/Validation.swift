@@ -22,12 +22,13 @@ public struct ValidationError: Error, Equatable, Sendable {
         case rpe
         case position
         case endedAt
-        case circumference
+        case utcOffset
         case increment
         case increaseAfter
         case deloadAfter
         case deloadPercent
         case trainingDays
+        case weekdays
     }
 
     /// The offending field.
@@ -48,7 +49,9 @@ enum Limits {
     static let targetSets = 1...20
     static let targetReps = 1...100
     static let rpe = 1.0...10.0
-    static let circumferenceMillimetres = 1...3_000
+    // UTC-12 to UTC+14, the offsets in use.
+    static let utcOffsetSeconds = westernmostOffset...50_400
+    private static let westernmostOffset = -43_200
     static let progressionSessions = 1...10
     static let deloadPercent = 1...50
 }
@@ -65,6 +68,19 @@ extension ValidationError {
 
     static func checkNote(_ note: String?) throws(Self) {
         try check(Limits.noteLength.contains(note?.count ?? 0), .note)
+    }
+
+    static func checkUTCOffset(_ seconds: Int?) throws(Self) {
+        try check(seconds.map(Limits.utcOffsetSeconds.contains) ?? true, .utcOffset)
+    }
+
+    static func checkTargets(sets: Int, repRange: ClosedRange<Int>, rest: Duration?) throws(Self) {
+        try check(Limits.targetSets.contains(sets), .targetSets)
+        try check(
+            Limits.targetReps.contains(repRange.lowerBound) && Limits.targetReps.contains(repRange.upperBound),
+            .targetReps
+        )
+        try checkRest(rest)
     }
 
     static func checkRest(_ rest: Duration?) throws(Self) {

@@ -2,31 +2,54 @@ import Domain
 import Foundation
 import Observation
 
-/// The routines tab: the person's saved routines, with delete and undo.
+/// The routines tab: My Week and the saved routines it's made from, with undo for every change.
 @MainActor
 @Observable
 public final class RoutineListModel {
-    /// Live routines by name.
-    public private(set) var routines: [Routine] = []
+    /// A change that undo reverses.
+    public enum UndoableChange: Hashable, Sendable {
+        case deleted(Routine)
+        case planned(Weekday, previous: UUID?)
+        case autofilled(ReplacedWeek)
+        case received(ReplacedWeek)
+    }
+
+    /// My Week and every live routine by name.
+    public private(set) var week = WeekPlan(routines: [], days: [])
     /// Exercise names for each routine's summary line.
     public private(set) var catalog = ExerciseCatalog([])
-    /// The routine just deleted, while the person can still undo it.
-    public private(set) var recentlyDeleted: Routine?
+    /// When each routine was last finished; one never done has no entry.
+    public private(set) var lastDone: [UUID: Date] = [:]
+    /// Search text, matched against routine, exercise and place names.
+    public var query = ""
+    /// The last change, while the person can still undo it.
+    public private(set) var undoable: UndoableChange?
     /// The last error, until the screen shows it and clears it.
     public var failure: RoutinesFailure?
 
-    private let dependencies: RoutinesDependencies
+    let dependencies: RoutinesDependencies
 
     /// A list backed by `dependencies`.
     public init(dependencies: RoutinesDependencies) {
         self.dependencies = dependencies
     }
 
-    /// Reads routines and exercises from storage.
+    /// Whether ``query`` narrows the list.
+    public var isSearching: Bool { !trimmedQuery.isEmpty }
+
+    /// Routines matching ``query``, by category.
+    public var results: [(category: RoutineCategory, routines: [Routine])] {
+        week.groups(in: catalog, matching: trimmedQuery)
+    }
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
+
+    /// Reads routines, exercises and when each routine was last done from storage.
     public func load() async {
         do {
             catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
-            routines = try await dependencies.routines.routines()
+            week = try await WeekPlan.load(from: dependencies.routines)
+            lastDone = week.lastTrained(in: try await dependencies.workouts.finishedWorkouts())
         } catch {
             failure = .loadFailed
         }
@@ -34,30 +57,96 @@ public final class RoutineListModel {
 
     /// An editor for `routine`, or for a new routine when `nil`.
     public func makeEditor(for routine: Routine?) -> RoutineEditorModel {
-        RoutineEditorModel(editing: routine, dependencies: dependencies)
+        RoutineEditorModel(
+            editing: routine,
+            versions: routine.map { week.versions(of: $0.id) } ?? [],
+            dependencies: dependencies
+        )
     }
 
-    /// Soft-deletes `routine`; past workouts keep their link to it.
+    /// Routines to choose from for `weekday`, starting with the kind of workout it has now.
+    public func choices(for weekday: Weekday) -> [(category: RoutineCategory, routines: [Routine])] {
+        week.groups(in: catalog, startingWith: week[weekday]?.resolvedCategory(in: catalog))
+    }
+
+    /// Plans `routineID` for every `weekday`, or rest when `nil`.
+    public func plan(_ routineID: UUID?, on weekday: Weekday) async {
+        let previous = week[weekday]?.id
+        guard previous != routineID, await store(routineID, on: weekday) else { return }
+        undoable = .planned(weekday, previous: previous)
+    }
+
+    /// Whether any routine has exercises to send.
+    public var canShare: Bool { week.routines.contains { !$0.exercises.isEmpty } }
+
+    /// A choice of routines to send, starting with `routine` or, when `nil`, with all of My Week.
+    public func makeShare(of routine: Routine?) -> ShareRoutinesModel {
+        ShareRoutinesModel(week: week, catalog: catalog, only: routine, link: dependencies.shareLink)
+    }
+
+    /// Soft-deletes `routine`; past workouts keep their link to it, and its days become rest.
     public func remove(_ routine: Routine) async {
         var deleted = routine
         deleted.deletedAt = dependencies.now()
         guard await save(&deleted) else { return }
-        routines.removeAll { $0.id == routine.id }
-        recentlyDeleted = deleted
+        undoable = .deleted(deleted)
+        await load()
     }
 
-    /// Brings back the routine deleted last.
-    public func undoDelete() async {
-        guard var restored = recentlyDeleted else { return }
-        restored.deletedAt = nil
-        guard await save(&restored) else { return }
-        recentlyDeleted = nil
-        await load()
+    /// Offers to undo a change made on another screen.
+    public func offerUndo(of change: UndoableChange) {
+        undoable = change
+    }
+
+    /// Reverses the last change.
+    public func undo() async {
+        switch undoable {
+        case .deleted(var routine):
+            routine.deletedAt = nil
+            guard await save(&routine) else { return }
+            await load()
+        case .planned(let weekday, let previous):
+            guard await store(previous, on: weekday) else { return }
+        case .autofilled(let replaced), .received(let replaced):
+            guard await restore(replaced) else { return }
+        case nil:
+            return
+        }
+        undoable = nil
     }
 
     /// Stops offering undo, as when the person moves on.
     public func dismissUndo() {
-        recentlyDeleted = nil
+        undoable = nil
+    }
+
+    private func restore(_ replaced: ReplacedWeek) async -> Bool {
+        let revision = await dependencies.revisions.next()
+        do {
+            try await dependencies.routines.save(replaced.undo(at: dependencies.now(), revision: revision))
+        } catch {
+            failure = .saveFailed
+            return false
+        }
+        await load()
+        return true
+    }
+
+    private func store(_ routineID: UUID?, on weekday: Weekday) async -> Bool {
+        let day = PlannedDay(
+            weekday: weekday,
+            routineID: routineID,
+            gymProfileID: week.placeID(every: weekday),
+            revision: await dependencies.revisions.next()
+        )
+        do {
+            try await dependencies.routines.save([], days: [day])
+        } catch {
+            failure = .saveFailed
+            return false
+        }
+        await load()
+        return true
     }
 
     private func save(_ routine: inout Routine) async -> Bool {

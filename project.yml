@@ -26,6 +26,8 @@ packages:
     path: Packages/Features/Onboarding
   Settings:
     path: Packages/Features/Settings
+  Places:
+    path: Packages/Features/Places
   Snapshot:
     path: Packages/Data/Snapshot
 targets:
@@ -49,6 +51,7 @@ targets:
       - package: Dashboard
       - package: Onboarding
       - package: Settings
+      - package: Places
       - package: Snapshot
       - target: SteadySetWidgets
       # Weak because iOS 17 to 18 don't have it; a normal link would stop the app from launching there.
@@ -65,6 +68,21 @@ targets:
       Release: App/Config/SteadySetWidgets.xcconfig
     dependencies:
       - package: DesignSystem
+      - package: Snapshot
+  # Compiles the app files it tests, so it runs without launching the app and its real store.
+  SteadySetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: App/SteadySetTests
+      - path: App/SteadySet/AppChange.swift
+      - path: App/SteadySet/Composition/WidgetSnapshots.swift
+    configFiles:
+      Debug: App/Config/SteadySetTests.xcconfig
+      Release: App/Config/SteadySetTests.xcconfig
+    dependencies:
+      - package: Domain
+        products: [Domain, DomainTestDoubles]
       - package: Snapshot
   SteadySetUITests:
     type: bundle.ui-testing
@@ -87,6 +105,7 @@ schemes:
       # The package unit tests run here too, on the iOS Simulator, so the coverage gate on this
       # result reflects them rather than only what the UI tests happen to touch.
       targets:
+        - SteadySetTests
         - SteadySetUITests
         - package: Domain/DomainTests
         - package: DesignSystem/DesignSystemTests
@@ -98,6 +117,7 @@ schemes:
         - package: Dashboard/DashboardViewModelsTests
         - package: Onboarding/OnboardingViewModelsTests
         - package: Settings/SettingsViewModelsTests
+        - package: Places/PlacesViewModelsTests
         - package: Snapshot/SnapshotTests
   # Only the app and its UI tests, so a screenshot run skips building the package tests.
   Screenshots:

@@ -56,7 +56,7 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
     /// Builds `days` entries starting at `now`, assuming no further workouts are finished.
     /// `active` is the workout in progress, if one is.
     public init(
-        routines: [Routine],
+        plan: WeekPlan,
         pastSchedules: [PastSchedule],
         workouts: [Workout],
         active: Workout?,
@@ -71,7 +71,7 @@ public struct SummarySnapshot: Codable, Equatable, Sendable {
         entries = ([now] + changes).map { date in
             Entry(
                 DaySummary(
-                    routines: routines,
+                    plan: plan,
                     pastSchedules: pastSchedules,
                     workouts: workouts,
                     active: active,

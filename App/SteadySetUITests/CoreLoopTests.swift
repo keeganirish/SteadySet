@@ -17,9 +17,11 @@ final class CoreLoopTests: XCTestCase {
 
         openTab("Routines", in: app)
         createRoutine(named: "Push Day", in: app)
+        planFirstDay(with: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
+        copyShareLink(in: app)
 
-        app.buttons["routines.start"].firstMatch.tap()
+        startFirstRoutine(in: app)
         let check = app.buttons["log.set.check"].firstMatch
         XCTAssertTrue(check.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "4 Workout – prefilled sets")
@@ -27,6 +29,7 @@ final class CoreLoopTests: XCTestCase {
         check.tap()
         allowNotificationsIfAsked()
         XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        checkSpokenRest(in: app)
         attachScreenshot(of: app, named: "5 Set checked – resting")
 
         app.buttons["rest.skip"].tap()
@@ -44,6 +47,27 @@ final class CoreLoopTests: XCTestCase {
         attachScreenshot(of: app, named: "7 Summary after a workout")
 
         reviewHistory(in: app)
+    }
+
+    /// VoiceOver reads the time left from the countdown's value, since its label replaces the digits.
+    @MainActor
+    private func checkSpokenRest(in app: XCUIApplication) {
+        let value = app.descendants(matching: .any)["Rest remaining"].firstMatch.value as? String ?? ""
+        XCTAssertTrue(value.contains("minute") || value.contains("second"), "Rest countdown value: \(value)")
+    }
+
+    /// Gives the first day of My Week `routine`, so the week shows it.
+    @MainActor
+    private func planFirstDay(with routine: String, in app: XCUIApplication) {
+        let day = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'week.day.'")).firstMatch
+        XCTAssertTrue(day.waitForExistence(timeout: timeout))
+        day.tap()
+        let rest = app.buttons["dayPicker.rest"]
+        XCTAssertTrue(rest.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "3a Day choices")
+        app.buttons["dayPicker.routine"].firstMatch.tap()
+        waitUntilGone(rest)
+        XCTAssertTrue(day.label.contains(routine))
     }
 
     /// Finds the workout in history, charts its exercise, then starts it again.
@@ -123,7 +147,7 @@ final class CoreLoopTests: XCTestCase {
         XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
         exercise.tap()
         // The set rows exist while the picker still covers them, and a long press then is lost.
-        waitUntilGone(app.searchFields.firstMatch)
+        waitUntilGone(app.searchFields["Search exercises"])
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
@@ -175,40 +199,20 @@ final class CoreLoopTests: XCTestCase {
     }
 
     @MainActor
-    private func createRoutine(named name: String, in app: XCUIApplication) {
-        let newRoutine = app.buttons["routines.new"].firstMatch
-        XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
-        newRoutine.tap()
+    private func copyShareLink(in app: XCUIApplication) {
+        let share = app.buttons["routines.shareOne"].firstMatch
+        // My Week above the list names the routine too, so its exercise finds the right row.
+        let routine = app.staticTexts[exerciseName].firstMatch
+        if !routine.exists { app.swipeUp() }
+        openMenu(of: routine, showing: share)
+        share.tap()
 
-        let nameField = app.textFields["routineEditor.name"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
-        nameField.tap()
-        nameField.typeText(name)
-
-        app.buttons["routineEditor.addExercise"].tap()
-        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
-        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
-        attachScreenshot(of: app, named: "2 Exercise picker")
-        exercise.tap()
-
-        XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
-        app.buttons["routineEditor.save"].tap()
-    }
-
-    /// The workout screen slides away after saving; a tab tapped during that animation is lost.
-    @MainActor
-    private func waitUntilGone(_ element: XCUIElement) {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
-    }
-
-    /// The first rest asks for notification permission; the alert belongs to SpringBoard.
-    @MainActor
-    private func allowNotificationsIfAsked() {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let allow = springboard.buttons["Allow"]
-        if allow.waitForExistence(timeout: timeout) {
-            allow.tap()
-        }
+        let copy = app.buttons["share.copy"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: timeout))
+        copy.tap()
+        XCTAssertTrue(app.buttons["Link Copied"].firstMatch.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "3 Share routines")
+        app.buttons["share.done"].firstMatch.tap()
+        waitUntilGone(copy)
     }
 }

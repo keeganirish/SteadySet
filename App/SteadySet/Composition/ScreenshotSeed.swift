@@ -1,4 +1,5 @@
 import Backup
+import Domain
 import Foundation
 import OSLog
 import Persistence
@@ -13,12 +14,13 @@ extension AppDependencies {
         let stores = BackupStores(
             profiles: preferences.profiles,
             exercises: ExerciseRepository(modelContainer: container),
-            routines: RoutineRepository(modelContainer: container),
+            routines: RoutineRepository(modelContainer: container, now: Self.now, timeZone: .autoupdatingCurrent),
             logged: (WorkoutRepository(modelContainer: container), BodyMetricRepository(modelContainer: container))
         )
+        let revisions = RevisionClock(resuming: nil, node: Self.makeID(), now: Self.now, persist: { _ in })
         do {
             let data = try Data(contentsOf: URL(fileURLWithPath: path))
-            try await BackupImporter(stores: stores).importAll(from: data)
+            try await BackupImporter(stores: stores, revisions: revisions).importAll(from: data)
         } catch {
             Self.seedLogger.fault("Seed not imported: \(String(describing: error), privacy: .public)")
         }

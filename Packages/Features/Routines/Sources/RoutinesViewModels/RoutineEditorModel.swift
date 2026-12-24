@@ -8,10 +8,10 @@ import Observation
 public final class RoutineEditorModel: Identifiable {
     /// The routine's name as typed.
     public var name: String
+    /// The heading the person chose for it; `nil` follows the muscles it trains.
+    public var category: RoutineCategory?
     /// Exercises in the order they're performed.
     public var entries: [RoutineExercise]
-    /// The days it's planned for; none leaves it off the schedule.
-    public private(set) var weekdays: Set<Weekday>
     /// Exercise details for each entry.
     public private(set) var catalog = ExerciseCatalog([])
     /// The last error, until the screen shows it and clears it.
@@ -21,23 +21,30 @@ public final class RoutineEditorModel: Identifiable {
     private static let defaultRepRange = 8...12
 
     private let original: Routine?
+    /// The routine's versions for other places, which share its name.
+    private let versions: [Routine]
     private let dependencies: RoutinesDependencies
 
-    init(editing routine: Routine?, dependencies: RoutinesDependencies) {
+    init(editing routine: Routine?, versions: [Routine] = [], dependencies: RoutinesDependencies) {
         original = routine
+        self.versions = versions
         name = routine?.name ?? ""
+        category = routine?.category
         entries = routine?.exercises ?? []
-        weekdays = routine?.weekdays ?? []
         self.dependencies = dependencies
     }
 
     /// Whether this creates a routine rather than changing one.
     public var isNew: Bool { original == nil }
 
+    /// Whether this is a version for another place, which takes its name and category from the
+    /// routine it belongs to.
+    public var isVersion: Bool { original?.versionOf != nil }
+
     /// Whether anything differs from the stored routine, so a stray swipe can't throw it away.
     public var hasChanges: Bool {
         name != (original?.name ?? "") || entries != (original?.exercises ?? [])
-            || weekdays != (original?.weekdays ?? [])
+            || category != original?.category
     }
 
     /// A routine needs a name and at least one exercise.
@@ -74,11 +81,6 @@ public final class RoutineEditorModel: Identifiable {
                 repRange: Self.defaultRepRange
             )
         )
-    }
-
-    /// Adds `day` to the schedule, or takes it off if it's already there.
-    public func toggle(_ day: Weekday) {
-        if weekdays.remove(day) == nil { weekdays.insert(day) }
     }
 
     /// Removes the entries at `offsets` from the routine.
@@ -130,20 +132,29 @@ public final class RoutineEditorModel: Identifiable {
     /// Validates and stores the routine; returns whether it was saved.
     public func save() async -> Bool {
         guard canSave else { return false }
-        let routine = Routine(
-            id: original?.id ?? dependencies.makeID(),
-            name: trimmedName,
-            exercises: entries,
-            weekdays: weekdays,
-            gymProfileID: original?.gymProfileID,
-            revision: await dependencies.revisions.next()
-        )
+        let revision = await dependencies.revisions.next()
+        var routine =
+            original ?? Routine(id: dependencies.makeID(), name: trimmedName, exercises: [], revision: revision)
+        routine.name = trimmedName
+        routine.category = category
+        routine.exercises = entries
+        routine.revision = revision
         do {
-            try await dependencies.routines.save(routine)
+            try await dependencies.routines.save([routine] + renamedVersions(revision: revision), days: [])
             return true
         } catch {
             failure = .saveFailed
             return false
+        }
+    }
+
+    private func renamedVersions(revision: HybridTimestamp) -> [Routine] {
+        guard trimmedName != original?.name else { return [] }
+        return versions.map { version in
+            var version = version
+            version.name = trimmedName
+            version.revision = revision
+            return version
         }
     }
 }

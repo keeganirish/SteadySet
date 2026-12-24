@@ -7,6 +7,7 @@ source ci.env
 swift format lint --strict --recursive --configuration .swift-format App Packages
 swiftlint lint --quiet
 scripts/check-rls.sh
+scripts/test-check-coverage.sh
 scripts/test-packages.sh
 
 if [[ ! -f "$XCODE_SPEC" ]]; then

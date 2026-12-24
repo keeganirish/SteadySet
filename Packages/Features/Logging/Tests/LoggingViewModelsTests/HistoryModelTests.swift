@@ -33,6 +33,19 @@ struct HistoryModelTests {
         #expect(entry.setCount == 2)
     }
 
+    @Test("A longer history doesn't take more reads of the stored sets")
+    func readsSetsOnce() async throws {
+        let history = HistoryModel(dependencies: fixture.dependencies)
+        let routine = try await fixture.routine(sets: 2)
+        for _ in 0..<3 { _ = try await logWorkout(routine) }
+        let readsBefore = await fixture.stores.setReads
+
+        await history.load()
+
+        #expect(await fixture.stores.setReads == readsBefore + 1)
+        #expect(history.results.map(\.setCount) == [2, 2, 2])
+    }
+
     @Test("A deleted routine still names its past workouts, in the list and when opened")
     func keepsDeletedRoutineName() async throws {
         var routine = try await fixture.routine(sets: 1)

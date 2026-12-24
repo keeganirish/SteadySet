@@ -22,7 +22,7 @@ In the Apple Developer account:
 | Item | Value |
 |---|---|
 | App Group | `group.com.keeganirish.steadyset` |
-| App ID for the app | `com.keeganirish.steadyset`, with App Groups (the group above), HealthKit and Declared Age Range |
+| App ID for the app | `com.keeganirish.steadyset`, with App Groups (the group above), HealthKit, Declared Age Range and Associated Domains |
 | App ID for the widgets | `com.keeganirish.steadyset.widgets`, with App Groups (the group above) |
 
 In App Store Connect: an app record for `com.keeganirish.steadyset`, and a team API key with the

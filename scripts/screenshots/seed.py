@@ -85,12 +85,13 @@ def workout(name, plans, start, week):
 def main(path):
     today = datetime.now().replace(hour=17, minute=40, second=0, microsecond=0)
     created = today - timedelta(weeks=WEEKS + 1)
-    routines, workouts, days = [], [], []
+    routines, workouts, days, planned = [], [], [], []
     for name, offset, plans in ROUTINES:
         weekday = (today + timedelta(days=offset)).isoweekday() % 7 + 1
         days.append(weekday)
+        planned.append({"weekday": weekday, "routineID": identifier("routine", name), "revision": revision(created)})
         routines.append({
-            "id": identifier("routine", name), "name": name, "weekdays": [weekday],
+            "id": identifier("routine", name), "name": name,
             "exercises": [{
                 "id": identifier("entry", name, index), "exerciseID": exercise_id(index),
                 "targetSets": sets, "minReps": low, "maxReps": high, "restSeconds": rest,
@@ -114,7 +115,8 @@ def main(path):
                          "equipment": "fullGym", "hasPullUpBar": True},
             "hasFinishedOnboarding": True, "revision": revision(created),
         },
-        "exercises": [], "routines": routines, "workouts": workouts, "bodyWeights": weights,
+        "exercises": [], "routines": routines, "plannedDays": planned,
+        "switchedDays": [], "places": [], "workouts": workouts, "bodyWeights": weights,
     }
     with open(path, "w", encoding="utf-8") as file:
         json.dump(backup, file, indent=1)

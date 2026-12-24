@@ -9,8 +9,6 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     public let id: UUID
     /// Unit for display and input, unless an exercise overrides it.
     public var weightUnit: WeightUnit
-    /// The gym profile applied to new workouts.
-    public var activeGymProfileID: UUID?
     /// Rest between sets when neither the routine nor the exercise sets one; `nil` for the app's.
     public var defaultRest: Duration?
     /// The onboarding answers; nil if the person skipped onboarding.
@@ -24,7 +22,6 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     public init(
         id: UUID,
         weightUnit: WeightUnit,
-        activeGymProfileID: UUID? = nil,
         defaultRest: Duration? = nil,
         training: TrainingProfile? = nil,
         hasFinishedOnboarding: Bool = false,
@@ -32,7 +29,6 @@ public struct UserProfile: Identifiable, Hashable, Sendable, Revisioned {
     ) {
         self.id = id
         self.weightUnit = weightUnit
-        self.activeGymProfileID = activeGymProfileID
         self.defaultRest = defaultRest
         self.training = training
         self.hasFinishedOnboarding = hasFinishedOnboarding
@@ -49,9 +45,13 @@ extension UserProfile: Validatable {
 }
 
 extension UserProfile {
-    /// The unit and rest features fall back on.
+    /// The unit and rest features fall back on, and the equipment the person has.
     public var preferences: Preferences {
-        Preferences(unit: weightUnit, rest: defaultRest ?? RoutineExercise.fallbackRest)
+        Preferences(
+            unit: weightUnit,
+            rest: defaultRest ?? RoutineExercise.fallbackRest,
+            equipment: training?.equipment
+        )
     }
 }
 
@@ -64,10 +64,13 @@ public struct Preferences: Equatable, Sendable {
     public var unit: WeightUnit
     /// Rest between sets.
     public var rest: Duration
+    /// What the person can train with; `nil` until they answer that question in setup.
+    public var equipment: Set<Equipment>?
 
-    /// Defaults of `unit` and `rest`.
-    public init(unit: WeightUnit, rest: Duration) {
+    /// Defaults of `unit` and `rest`, with the person's `equipment` if known.
+    public init(unit: WeightUnit, rest: Duration, equipment: Set<Equipment>? = nil) {
         self.unit = unit
         self.rest = rest
+        self.equipment = equipment
     }
 }

@@ -28,6 +28,7 @@ longer than the request takes. Data processed only on the device does not count.
 | Apple Health body weight | Read on the device to estimate calories; not stored (ADR 0007) | No |
 | Workouts saved to Apple Health | Written to the on-device Health store when the person turns it on | No |
 | Backup and CSV files | Saved where the person chooses; the developer has no access | No |
+| Routines sent as a link | Packed into the link by the app; the person sends it, and browsers don't send the packed part to the web page's host (ADR 0010) | No |
 | Age range, where the law makes apps ask | Requested from iOS once per version and dropped at once | No |
 | Widget summary, rest alerts | App Group file and local notifications | No |
 | Logs | On-device OSLog; nothing uploads them | No |

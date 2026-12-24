@@ -10,6 +10,9 @@ struct BackupRecords: Codable, Equatable {
     var profile: ProfileRecord?
     var exercises: [ExerciseRecord]
     var routines: [RoutineRecord]
+    var plannedDays: [PlannedDayRecord]
+    var switchedDays: [SwitchedDayRecord]
+    var places: [PlaceRecord]
     var workouts: [WorkoutRecord]
     /// Missing from files written before body weight was logged.
     var bodyWeights: [BodyWeightRecord]?
@@ -48,7 +51,6 @@ extension BackupRecords {
 struct ProfileRecord: Codable, Equatable {
     var id: UUID
     var weightUnit: String
-    var activeGymProfileID: UUID?
     var defaultRestSeconds: Int?
     var training: TrainingRecord?
     var hasFinishedOnboarding: Bool
@@ -77,17 +79,44 @@ struct ExerciseRecord: Codable, Equatable {
 struct RoutineRecord: Codable, Equatable {
     var id: UUID
     var name: String
-    var weekdays: [Int]
+    var category: String?
     var gymProfileID: UUID?
+    var versionOf: UUID?
     var exercises: [RoutineExerciseRecord]
     /// Missing from files written before deleted routines were included.
     var deletedAt: Date?
     var revision: String
 }
 
+struct PlannedDayRecord: Codable, Equatable {
+    /// 1 for Sunday.
+    var weekday: Int
+    /// Missing on a rest day.
+    var routineID: UUID?
+    /// Missing at the default place.
+    var gymProfileID: UUID?
+    var revision: String
+}
+
+struct SwitchedDayRecord: Codable, Equatable {
+    /// A date such as "2026-12-23".
+    var day: String
+    /// Missing once switched back.
+    var gymProfileID: UUID?
+    var revision: String
+}
+
+struct PlaceRecord: Codable, Equatable {
+    var id: UUID
+    var name: String
+    var equipment: [String]
+    var revision: String
+}
+
 struct PastScheduleRecord: Codable, Equatable {
     var weekdays: [Int]
     var endedAt: Date
+    var utcOffsetSeconds: Int
     var revision: String
 }
 
@@ -98,8 +127,9 @@ struct RoutineExerciseRecord: Codable, Equatable {
     var minReps: Int
     var maxReps: Int
     var targetGrams: Int?
+    /// Missing when no increase was accepted, and from files written before it was kept.
+    var raisedAt: Date?
     var restSeconds: Int?
-    var supersetGroup: Int?
     var progression: ProgressionRecord?
 }
 
@@ -116,6 +146,8 @@ struct WorkoutRecord: Codable, Equatable {
     var gymProfileID: UUID?
     var startedAt: Date
     var endedAt: Date?
+    /// Missing while in progress.
+    var utcOffsetSeconds: Int?
     var note: String?
     var sets: [SetRecord]
     var revision: String

@@ -51,12 +51,12 @@ struct OnboardingModelTests {
         let fixture = OnboardingFixture()
         fixture.answer()
 
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
 
         let routines = await fixture.stores.routines()
         let profile = try #require(await fixture.stores.profile())
         #expect(routines.map(\.name).sorted() == ["fullBodyA", "fullBodyB", "fullBodyC"])
-        #expect(Set(routines.flatMap(\.weekdays)) == OnboardingModel.suggestedDays)
+        #expect(try await WeekPlan.load(from: fixture.stores).workoutDays == OnboardingModel.suggestedDays)
         #expect(profile.training?.goal == .muscle)
         #expect(profile.weightUnit == .kilograms)
         #expect(profile.hasFinishedOnboarding)
@@ -69,7 +69,7 @@ struct OnboardingModelTests {
         fixture.answer(.muscle)
 
         fixture.model.showPlan(for: .athletic)
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
 
         let profile = try #require(await fixture.stores.profile())
         #expect(profile.training?.goal == .athletic)
@@ -81,12 +81,12 @@ struct OnboardingModelTests {
         fixture.answer()
         await fixture.stores.setFailsWrites(true)
 
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
         #expect(fixture.model.failure == .saveFailed)
         #expect(!fixture.model.isFinished)
 
         await fixture.stores.setFailsWrites(false)
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
         #expect(await fixture.stores.routines().count == fixture.model.plan.count)
         #expect(fixture.model.isFinished)
     }
@@ -115,24 +115,24 @@ struct OnboardingModelTests {
         #expect(await fixture.stores.routines().isEmpty)
     }
 
-    @Test("Revisiting from Settings shows the saved answers' plan, and adding it keeps existing routines")
+    @Test("Revisiting from Settings shows the saved answers' plan, and starting it keeps existing routines")
     func revisitFindsPlan() async throws {
         let fixture = OnboardingFixture()
         fixture.answer()
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
         let saved = try #require(await fixture.stores.profile()?.training)
 
         fixture.model.revisit(saved, unit: .kilograms, at: .plan)
         #expect(fixture.model.step == .plan)
         #expect(!fixture.model.isFinished)
         fixture.model.showPlan(for: .strength)
-        await fixture.model.startPlan(replacing: false)
+        await fixture.model.startPlan()
 
         #expect(await fixture.stores.routines().count == 6)
         #expect(await fixture.stores.profile()?.training?.goal == .strength)
     }
 
-    @Test("With routines already scheduled, starting a plan asks; replacing clears their days but keeps them")
+    @Test("With workouts already in My Week, starting a plan asks; replacing keeps the old routines saved")
     func replacesSchedule() async throws {
         let fixture = OnboardingFixture()
         fixture.answer()
@@ -145,11 +145,12 @@ struct OnboardingModelTests {
         await fixture.model.requestStart()
         #expect(fixture.model.asksToReplace)
         #expect(await fixture.stores.routines().count == old.count)
-        await fixture.model.startPlan(replacing: true)
+        await fixture.model.startPlan()
 
         let routines = await fixture.stores.routines()
         #expect(routines.count == old.count * 2)
-        #expect(routines.allSatisfy { $0.weekdays.isEmpty == old.contains($0.id) })
+        let week = try await WeekPlan.load(from: fixture.stores)
+        #expect(routines.allSatisfy { week.weekdays(of: $0.id).isEmpty == old.contains($0.id) })
     }
 
     @Test("Changing answers starts at the first question and never goes back to the welcome screen")

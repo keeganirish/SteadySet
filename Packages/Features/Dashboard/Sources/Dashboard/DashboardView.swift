@@ -9,14 +9,21 @@ public struct DashboardView: View {
     @Bindable private var model: DashboardModel
     private let bodyWeight: BodyWeightModel
     private let onStart: (Routine) -> Void
+    private let onSwitchPlace: (Routine, Date) -> Void
     @State private var isLoggingWeight = false
 
     /// A summary driven by `model` and `bodyWeight`; `onStart` begins a workout from the routine
-    /// the person picked.
-    public init(model: DashboardModel, bodyWeight: BodyWeightModel, onStart: @escaping (Routine) -> Void) {
+    /// the person picked, and `onSwitchPlace` offers another place for a routine on a date.
+    public init(
+        model: DashboardModel,
+        bodyWeight: BodyWeightModel,
+        onStart: @escaping (Routine) -> Void,
+        onSwitchPlace: @escaping (Routine, Date) -> Void
+    ) {
         self.model = model
         self.bodyWeight = bodyWeight
         self.onStart = onStart
+        self.onSwitchPlace = onSwitchPlace
     }
 
     /// The cards, in the order a person acts on them.
@@ -48,7 +55,14 @@ extension DashboardView {
                 }
                 .transition(.opacity)
             }
-            NextRoutineCard(next: model.next, daysUntil: model.daysUntilNext, onStart: onStart)
+            NextRoutineCard(
+                next: model.next,
+                daysUntil: model.daysUntilNext,
+                place: model.nextPlace?.place,
+                onStart: onStart
+            ) { routine in
+                if let day = model.nextPlace?.day { onSwitchPlace(routine, day) }
+            }
             StreakCard(streak: model.streak, progress: model.weekProgress)
             WeekCard(week: model.week)
             if !model.muscleSets.isEmpty {

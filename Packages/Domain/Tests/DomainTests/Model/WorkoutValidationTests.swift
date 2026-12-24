@@ -55,6 +55,21 @@ struct WorkoutValidationTests {
         #expect(throws: ValidationError(field: .endedAt)) { try workout.validate() }
     }
 
+    @Test("A UTC offset no clock uses is rejected", arguments: [-43_201, 50_401])
+    func rejectsImpossibleOffset(seconds: Int) throws {
+        var workout = Workout(id: Fixture.id(1), startedAt: start, revision: try Fixture.timestamp())
+        workout.utcOffsetSeconds = seconds
+        let schedule = PastSchedule(
+            weekdays: [],
+            endedAt: start,
+            utcOffsetSeconds: seconds,
+            revision: try Fixture.timestamp()
+        )
+
+        #expect(throws: ValidationError(field: .utcOffset)) { try workout.validate() }
+        #expect(throws: ValidationError(field: .utcOffset)) { try schedule.validate() }
+    }
+
     @Test("A workout still in progress is valid")
     func acceptsOpenWorkout() throws {
         let workout = Workout(id: Fixture.id(1), startedAt: start, revision: try Fixture.timestamp())

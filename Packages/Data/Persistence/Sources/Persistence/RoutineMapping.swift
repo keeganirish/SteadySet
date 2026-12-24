@@ -40,8 +40,9 @@ extension RoutineEntity {
     func update(from routine: Routine) throws(PersistenceError) {
         name = routine.name
         exercises = try StoredRoutineExercise.encode(routine.exercises)
-        weekdays = WeekdayMask.encode(routine.weekdays)
+        category = routine.category?.rawValue
         gymProfileID = routine.gymProfileID
+        versionOf = routine.versionOf
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
     }
@@ -51,8 +52,9 @@ extension RoutineEntity {
             id: id,
             name: name,
             exercises: try StoredRoutineExercise.decode(exercises, routine: id),
-            weekdays: WeekdayMask.decode(weekdays),
+            category: try Column.decodeIfPresent(category, as: RoutineCategory.self, record: id),
             gymProfileID: gymProfileID,
+            versionOf: versionOf,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)
         )
@@ -64,13 +66,19 @@ extension PastScheduleEntity {
         self.init(
             revision: schedule.revision.encoded,
             weekdays: WeekdayMask.encode(schedule.weekdays),
-            endedAt: schedule.endedAt
+            endedAt: schedule.endedAt,
+            utcOffsetSeconds: schedule.utcOffsetSeconds
         )
     }
 
     func domainValue() throws(PersistenceError) -> PastSchedule {
         guard let revision = HybridTimestamp(encoded: revision) else { throw .storeFailed }
-        return PastSchedule(weekdays: WeekdayMask.decode(weekdays), endedAt: endedAt, revision: revision)
+        return PastSchedule(
+            weekdays: WeekdayMask.decode(weekdays),
+            endedAt: endedAt,
+            utcOffsetSeconds: utcOffsetSeconds,
+            revision: revision
+        )
     }
 }
 
@@ -90,8 +98,8 @@ private struct StoredRoutineExercise: Codable {
     var minReps: Int
     var maxReps: Int
     var targetGrams: Int?
+    var raisedAt: Date?
     var restSeconds: Int?
-    var supersetGroup: Int?
     var progression: Progression?
 
     static func encode(_ exercises: [RoutineExercise]) throws(PersistenceError) -> Data {
@@ -122,8 +130,8 @@ private struct StoredRoutineExercise: Codable {
         minReps = exercise.repRange.lowerBound
         maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
+        raisedAt = exercise.raisedAt
         restSeconds = exercise.rest?.wholeSeconds
-        supersetGroup = exercise.supersetGroup
         progression = exercise.progression.map {
             Progression(
                 increaseAfter: $0.increaseAfter,
@@ -145,8 +153,8 @@ private struct StoredRoutineExercise: Codable {
             targetWeight: try targetGrams.map { grams throws(PersistenceError) in
                 try Column.weight(grams, record: routine)
             },
+            raisedAt: raisedAt,
             rest: restSeconds.map { .seconds($0) },
-            supersetGroup: supersetGroup,
             progression: try progression.map { rule throws(PersistenceError) in
                 ProgressionRule(
                     increaseAfter: rule.increaseAfter,

@@ -5,7 +5,6 @@ extension ProfileRecord {
     init(_ profile: UserProfile) {
         id = profile.id
         weightUnit = profile.weightUnit.rawValue
-        activeGymProfileID = profile.activeGymProfileID
         defaultRestSeconds = profile.defaultRest?.wholeSeconds
         training = profile.training.map(TrainingRecord.init)
         hasFinishedOnboarding = profile.hasFinishedOnboarding
@@ -40,11 +39,38 @@ extension RoutineRecord {
     init(_ routine: Routine) {
         id = routine.id
         name = routine.name
-        weekdays = routine.weekdays.map(\.rawValue).sorted()
+        category = routine.category?.rawValue
         gymProfileID = routine.gymProfileID
+        versionOf = routine.versionOf
         exercises = routine.exercises.map(RoutineExerciseRecord.init)
         deletedAt = routine.deletedAt
         revision = routine.revision.encoded
+    }
+}
+
+extension PlannedDayRecord {
+    init(_ day: PlannedDay) {
+        weekday = day.weekday.rawValue
+        routineID = day.routineID
+        gymProfileID = day.gymProfileID
+        revision = day.revision.encoded
+    }
+}
+
+extension SwitchedDayRecord {
+    init(_ switched: SwitchedDay) {
+        day = switched.day.encoded
+        gymProfileID = switched.gymProfileID
+        revision = switched.revision.encoded
+    }
+}
+
+extension PlaceRecord {
+    init(_ place: GymProfile) {
+        id = place.id
+        name = place.name
+        equipment = place.equipment.map(\.rawValue).sorted()
+        revision = place.revision.encoded
     }
 }
 
@@ -52,6 +78,7 @@ extension PastScheduleRecord {
     init(_ schedule: PastSchedule) {
         weekdays = schedule.weekdays.map(\.rawValue).sorted()
         endedAt = schedule.endedAt
+        utcOffsetSeconds = schedule.utcOffsetSeconds
         revision = schedule.revision.encoded
     }
 }
@@ -64,8 +91,8 @@ extension RoutineExerciseRecord {
         minReps = exercise.repRange.lowerBound
         maxReps = exercise.repRange.upperBound
         targetGrams = exercise.targetWeight?.grams
+        raisedAt = exercise.raisedAt
         restSeconds = exercise.rest?.wholeSeconds
-        supersetGroup = exercise.supersetGroup
         progression = exercise.progression.map {
             ProgressionRecord(
                 increaseAfter: $0.increaseAfter,
@@ -84,6 +111,7 @@ extension WorkoutRecord {
         gymProfileID = workout.gymProfileID
         startedAt = workout.startedAt
         endedAt = workout.endedAt
+        utcOffsetSeconds = workout.utcOffsetSeconds
         note = workout.note
         self.sets = sets.map(SetRecord.init)
         revision = workout.revision.encoded
@@ -106,11 +134,9 @@ extension SetRecord {
 }
 
 extension BodyWeightRecord {
-    /// `nil` for a measurement other than body weight.
-    init?(_ metric: BodyMetric) {
-        guard case .bodyWeight(let weight) = metric.measurement else { return nil }
+    init(_ metric: BodyMetric) {
         id = metric.id
-        grams = weight.grams
+        grams = metric.weight.grams
         measuredAt = metric.measuredAt
         revision = metric.revision.encoded
     }

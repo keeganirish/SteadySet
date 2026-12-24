@@ -50,7 +50,7 @@ struct RoutineMappingTests {
         )
     }
 
-    @Test("A routine with its schedule and exercises, rules included, survives a round trip")
+    @Test("A routine with its exercises, rules included, survives a round trip")
     func routineRoundTrips() throws {
         let rule = try progressionRule()
         let routine = Routine(
@@ -63,8 +63,8 @@ struct RoutineMappingTests {
                     targetSets: 3,
                     repRange: 3...5,
                     targetWeight: Weight(grams: 102_058),
+                    raisedAt: start,
                     rest: .seconds(180),
-                    supersetGroup: 1,
                     progression: rule
                 ),
                 RoutineExercise(
@@ -74,7 +74,6 @@ struct RoutineMappingTests {
                     repRange: 10...15
                 ),
             ],
-            weekdays: [.sunday, .thursday, .saturday],
             revision: try revision()
         )
 

@@ -25,10 +25,10 @@ struct RoutineEditorModelTests {
         let editor = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
         #expect(!editor.hasChanges)
 
-        editor.toggle(.monday)
+        editor.name = "Push"
         #expect(editor.hasChanges)
 
-        editor.toggle(.monday)
+        editor.name = ""
         #expect(!editor.hasChanges)
     }
 
@@ -63,21 +63,43 @@ struct RoutineEditorModelTests {
         #expect(await fixture.stores.routines().map(\.name) == ["Push A"])
     }
 
-    @Test("Tapping a day adds it to the schedule, tapping again takes it off, and edits keep it")
-    func schedulesWeekdays() async throws {
+    @Test("A chosen category is saved, and automatic clears it")
+    func choosesCategory() async throws {
         let creator = RoutineEditorModel(editing: nil, dependencies: fixture.dependencies)
         creator.name = "Push"
         creator.add(try fixture.bench)
-        creator.toggle(.monday)
-        creator.toggle(.thursday)
-        creator.toggle(.monday)
-        _ = await creator.save()
+        creator.category = .fullBody
+        #expect(await creator.save())
         let saved = try #require(await fixture.stores.routines().first)
+        #expect(saved.category == .fullBody)
 
         let editor = RoutineEditorModel(editing: saved, dependencies: fixture.dependencies)
+        editor.category = nil
+        #expect(editor.hasChanges)
+        #expect(await editor.save())
+        #expect(await fixture.stores.routines().first?.category == nil)
+    }
 
-        #expect(saved.weekdays == [.thursday])
-        #expect(editor.weekdays == [.thursday])
+    @Test("Editing keeps what the editor doesn't show, such as the category and place")
+    func editKeepsOtherFields() async throws {
+        var stored = Routine(
+            id: fixture.ids.make(),
+            name: "Push",
+            exercises: [],
+            category: .push,
+            gymProfileID: fixture.ids.make(),
+            versionOf: fixture.ids.make(),
+            revision: await fixture.dependencies.revisions.next()
+        )
+        let editor = RoutineEditorModel(editing: stored, dependencies: fixture.dependencies)
+        editor.add(try fixture.bench)
+
+        #expect(await editor.save())
+
+        let saved = try #require(await fixture.stores.routines().first)
+        stored.exercises = editor.entries
+        stored.revision = saved.revision
+        #expect(saved == stored)
     }
 
     @Test("Starting weights are optional per exercise and saved in the person's unit")

@@ -27,12 +27,15 @@ public actor RoutineRepository: ModelActor, RoutineStore {
     /// Runs its work on its own model context.
     nonisolated public let modelExecutor: any ModelExecutor
     private let now: @Sendable () -> Date
+    private let timeZone: TimeZone
 
-    /// Reads and writes `modelContainer`; `now` dates the end of a schedule a change replaces.
-    public init(modelContainer: ModelContainer, now: @escaping @Sendable () -> Date) {
+    /// Reads and writes `modelContainer`; `now` and `timeZone` date the end of a schedule a change
+    /// replaces.
+    public init(modelContainer: ModelContainer, now: @escaping @Sendable () -> Date, timeZone: TimeZone) {
         self.modelContainer = modelContainer
         modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
         self.now = now
+        self.timeZone = timeZone
     }
 
     /// Live routines by name.
@@ -54,15 +57,50 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         }
     }
 
-    /// Validates and saves; a stale revision is skipped. The schedule a change replaces is kept
+    /// Days of My Week that were ever planned.
+    public func plannedDays() throws(PersistenceError) -> [PlannedDay] {
+        try modelContext.fetchMapped(FetchDescriptor<PlannedDayEntity>()).map { day throws(PersistenceError) in
+            try day.domainValue()
+        }
+    }
+
+    /// Dates that were ever switched to another place.
+    public func switchedDays() throws(PersistenceError) -> [SwitchedDay] {
+        try modelContext.fetchMapped(FetchDescriptor<SwitchedDayEntity>()).map { day throws(PersistenceError) in
+            try day.domainValue()
+        }
+    }
+
+    /// Live places by name.
+    public func places() throws(PersistenceError) -> [GymProfile] {
+        let descriptor = FetchDescriptor<GymProfileEntity>(
+            predicate: #Predicate { $0.deletedAt == nil },
+            sortBy: [SortDescriptor(\.name)]
+        )
+        return try modelContext.fetchMapped(descriptor).map { place throws(PersistenceError) in
+            try place.domainValue()
+        }
+    }
+
+    /// Validates and saves; stale revisions are skipped. The schedule a change replaces is kept
     /// in the same save, so every way of editing the plan preserves the streak earned under it.
-    public func save(_ routine: Routine) throws(PersistenceError) {
+    public func save(_ changes: PlanChanges) throws(PersistenceError) {
         try modelContext.atomically { () throws(PersistenceError) in
-            let before = try plannedDays()
-            try modelContext.stage(routine, as: RoutineEntity.self)
-            guard try plannedDays() != before, try hasFinishedWorkouts() else { return }
+            let before = try workoutDays()
+            try stage(changes)
+            guard let revision = (changes.routines.map(\.revision) + changes.days.map(\.revision)).max(),
+                try workoutDays() != before, try hasFinishedWorkouts()
+            else { return }
+            let now = now()
             modelContext.insert(
-                PastScheduleEntity(revision: routine.revision.encoded, weekdays: before, endedAt: now())
+                PastScheduleEntity(
+                    PastSchedule(
+                        weekdays: before,
+                        endedAt: now,
+                        utcOffsetSeconds: timeZone.secondsFromGMT(for: now),
+                        revision: revision
+                    )
+                )
             )
         }
     }
@@ -81,11 +119,20 @@ public actor RoutineRepository: ModelActor, RoutineStore {
         }
     }
 
-    /// The live routines' days as one mask. Read from the column alone, so a routine whose
+    private func stage(_ changes: PlanChanges) throws(PersistenceError) {
+        for routine in changes.routines { try modelContext.stage(routine, as: RoutineEntity.self) }
+        for day in changes.days { try modelContext.stage(day, as: PlannedDayEntity.self) }
+        for switched in changes.switchedDays { try modelContext.stage(switched, as: SwitchedDayEntity.self) }
+        for place in changes.places { try modelContext.stage(place, as: GymProfileEntity.self) }
+        for exercise in changes.exercises { try modelContext.stage(exercise, as: ExerciseEntity.self) }
+    }
+
+    /// The weekdays planned with a live routine. Routines are read by ID alone, so one whose
     /// exercises are damaged can't block saving another.
-    private func plannedDays() throws(PersistenceError) -> Int {
+    private func workoutDays() throws(PersistenceError) -> Set<Weekday> {
         let live = FetchDescriptor<RoutineEntity>(predicate: #Predicate { $0.deletedAt == nil })
-        return try modelContext.fetchMapped(live).reduce(0) { $0 | $1.weekdays }
+        let liveIDs = Set(try modelContext.fetchMapped(live).map(\.id))
+        return Set(try plannedDays().filter { $0.routineID.map(liveIDs.contains) == true }.map(\.weekday))
     }
 
     private func hasFinishedWorkouts() throws(PersistenceError) -> Bool {
@@ -102,9 +149,8 @@ public actor RoutineRepository: ModelActor, RoutineStore {
 public actor BodyMetricRepository: BodyMetricStore {
     /// Live body weight entries, newest first.
     public func bodyWeights() throws(PersistenceError) -> [BodyMetric] {
-        let bodyWeight = BodyMetricEntity.bodyWeightKind
         let descriptor = FetchDescriptor<BodyMetricEntity>(
-            predicate: #Predicate { $0.deletedAt == nil && $0.kind == bodyWeight },
+            predicate: #Predicate { $0.deletedAt == nil },
             sortBy: [SortDescriptor(\.measuredAt, order: .reverse)]
         )
         return try modelContext.fetchMapped(descriptor).map { metric throws(PersistenceError) in

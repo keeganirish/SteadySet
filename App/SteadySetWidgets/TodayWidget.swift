@@ -90,7 +90,7 @@ private struct RoutineSummary: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Palette.accent)
+            .tint(Palette.accentFill)
             .invalidatableContent()
         }
     }

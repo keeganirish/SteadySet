@@ -2,7 +2,7 @@ import XCTest
 
 /// Captures the App Store screenshots from the real app, filled with sample training.
 final class AppStoreScreenshots: XCTestCase {
-    private let timeout: TimeInterval = 60
+    private let patience: TimeInterval = 60
     private static let seedPath = "/tmp/steadyset-seed.json"
     private static let outputRoot = "/tmp/steadyset-shots"
 
@@ -13,23 +13,28 @@ final class AppStoreScreenshots: XCTestCase {
     @MainActor
     func test_1_browse() throws {
         let app = launch(inMemory: true, seeded: true)
-        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: patience))
         try capture("summary")
-        app.tabBars.buttons["Routines"].tap()
-        XCTAssertTrue(app.staticTexts["Push Day"].firstMatch.waitForExistence(timeout: timeout))
+        openTab("Routines", in: app)
+        XCTAssertTrue(app.staticTexts["Push Day"].firstMatch.waitForExistence(timeout: patience))
         try capture("routines")
-        app.tabBars.buttons["History"].tap()
-        XCTAssertTrue(app.staticTexts["Push Day"].firstMatch.waitForExistence(timeout: timeout))
+        tap(app.buttons["routines.share"].firstMatch)
+        XCTAssertTrue(app.buttons["share.copy"].firstMatch.waitForExistence(timeout: patience))
+        try capture("share")
+        tap(app.buttons["share.done"].firstMatch)
+        waitUntilGone(app.buttons["share.copy"].firstMatch)
+        openTab("History", in: app)
+        XCTAssertTrue(app.staticTexts["Push Day"].firstMatch.waitForExistence(timeout: patience))
         try capture("history")
         app.buttons["history.calendar.toggle"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["history.calendar"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["history.calendar"].waitForExistence(timeout: patience))
         try capture("calendar")
         app.buttons["history.calendar.toggle"].tap()
         app.staticTexts["Push Day"].firstMatch.tap()
         let progress = app.buttons["progress.open"].firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: timeout))
+        XCTAssertTrue(progress.waitForExistence(timeout: patience))
         progress.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: patience))
         app.buttons["Top Set"].tap()
         try capture("progress")
     }
@@ -39,7 +44,7 @@ final class AppStoreScreenshots: XCTestCase {
         let app = launch(inMemory: true, seeded: true)
         tap(app.buttons["dashboard.next.start"])
         let apply = app.buttons["log.increase.apply"].firstMatch
-        XCTAssertTrue(apply.waitForExistence(timeout: timeout))
+        XCTAssertTrue(apply.waitForExistence(timeout: patience))
         try capture("increase")
         apply.tap()
         let checks = app.buttons.matching(identifier: "log.set.check")
@@ -50,7 +55,7 @@ final class AppStoreScreenshots: XCTestCase {
         checkOffEverySet(in: app)
         tap(app.buttons["log.finish"])
         tap(app.buttons["Save Workout"])
-        XCTAssertTrue(app.buttons["recap.done"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["recap.done"].waitForExistence(timeout: patience))
         try capture("recap")
     }
 
@@ -64,18 +69,20 @@ final class AppStoreScreenshots: XCTestCase {
         tap(app.buttons["onboarding.equipment.fullGym"])
         tap(app.buttons["onboarding.continue"])
         tap(app.buttons["onboarding.units.lb"])
-        XCTAssertTrue(app.buttons["onboarding.plan.start"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["onboarding.plan.start"].waitForExistence(timeout: patience))
         try capture("plan")
     }
 
     @MainActor
     func test_4_privacy() throws {
         let app = launch(inMemory: true, seeded: true)
-        tap(app.tabBars.buttons["Settings"])
-        XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
-        app.swipeUp()
-        tap(app.buttons["settings.privacy"])
-        XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: patience))
+        openTab("Settings", in: app)
+        XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: patience))
+        let privacy = app.buttons["settings.privacy"]
+        for _ in 0..<5 where !(privacy.exists && privacy.isHittable) { app.swipeUp() }
+        tap(privacy)
+        XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: patience))
         try capture("privacy")
     }
 
@@ -83,7 +90,7 @@ final class AppStoreScreenshots: XCTestCase {
     @MainActor
     func test_5_widgets() throws {
         let app = launch(inMemory: false, seeded: true)
-        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: patience))
         XCUIDevice.shared.press(.home)
         pause(3)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -98,12 +105,12 @@ final class AppStoreScreenshots: XCTestCase {
     @MainActor
     func test_6_liveActivity() throws {
         let app = launch(inMemory: false, seeded: true)
-        if app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout) {
+        if app.buttons["dashboard.next.start"].waitForExistence(timeout: patience) {
             app.buttons["dashboard.next.start"].tap()
         }
         tap(app.buttons.matching(identifier: "log.set.check").firstMatch)
         allowIfAsked()
-        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: patience))
         try capture("debug-live-app")
         XCUIDevice.shared.press(.home)
         pause(5)
@@ -136,7 +143,7 @@ final class AppStoreScreenshots: XCTestCase {
         for _ in 0..<5 where !(check.exists && check.isHittable) { app.swipeUp() }
         tap(check)
         allowIfAsked()
-        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: patience))
         try capture("largest-text-rest")
     }
 
@@ -153,7 +160,7 @@ final class AppStoreScreenshots: XCTestCase {
 
     @MainActor
     private func tap(_ element: XCUIElement) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout))
+        XCTAssertTrue(element.waitForExistence(timeout: patience))
         element.tap()
     }
 

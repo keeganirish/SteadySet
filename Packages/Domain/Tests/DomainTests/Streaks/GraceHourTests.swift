@@ -8,16 +8,6 @@ struct GraceHourTests {
     private static let half = 30
     private let calendar = Calendar.gregorian(firstWeekday: 2)
 
-    private func routine(on weekdays: Set<Weekday>) throws -> Routine {
-        Routine(
-            id: Fixture.id(1),
-            name: "Full Body",
-            exercises: [],
-            weekdays: weekdays,
-            revision: try Fixture.timestamp()
-        )
-    }
-
     private func workout(from start: Date, to end: Date?) throws -> Workout {
         Workout(
             id: Fixture.workoutID,
@@ -30,10 +20,9 @@ struct GraceHourTests {
 
     /// A daily plan with `last` and a workout two days before it, so the day between can be missed.
     private func streak(_ last: Workout, calendar: Calendar) throws -> DailyStreak {
-        let everyDay = try routine(on: Set(Weekday.allCases))
         let earlier = try #require(calendar.date(byAdding: .day, value: -2, to: last.startedAt))
         return DailyStreak(
-            routines: [everyDay],
+            workoutDays: Set(Weekday.allCases),
             pastSchedules: [],
             workouts: [try workout(from: earlier, to: earlier), last],
             active: nil,
@@ -77,7 +66,7 @@ struct GraceHourTests {
             to: nil
         )
         let streak = DailyStreak(
-            routines: [try routine(on: [.monday, .wednesday])],
+            workoutDays: [.monday, .wednesday],
             pastSchedules: [],
             workouts: [try workout(from: monday, to: monday)],
             active: active,
@@ -120,9 +109,9 @@ struct GraceHourTests {
             try workout(from: start, to: try calendar.at(2026, 12, 17, hour: 0, minute: Self.half)),
         ]
 
-        let wednesdayOnly = [try routine(on: [.wednesday])]
+        let wednesdayOnly = try Fixture.week([(Fixture.routine(1), [.wednesday])])
         #expect(Routine.missed(from: (wednesdayOnly, []), after: workouts, now: thursday, calendar: calendar) == nil)
-        let both = [try routine(on: [.wednesday, .thursday])]
+        let both = try Fixture.week([(Fixture.routine(1), [.wednesday, .thursday])])
         let next = Routine.next(from: both, after: workouts, now: thursday, calendar: calendar)
         #expect(next?.day == calendar.startOfDay(for: thursday))
     }

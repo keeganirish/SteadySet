@@ -7,10 +7,13 @@ import LoggingViewModels
 import Onboarding
 import OnboardingViewModels
 import Persistence
+import Places
+import PlacesViewModels
 import RoutinesViewModels
 import SettingsViewModels
 import Snapshot
 import SwiftData
+import WidgetKit
 
 /// The composition root: the one place that creates stores, clocks and IDs and hands them to
 /// features, so everything below it is injected and testable (C-08).
@@ -19,6 +22,7 @@ struct AppDependencies {
     let dashboard: DashboardDependencies
     let bodyWeight: BodyWeightDependencies
     let routines: RoutinesDependencies
+    let places: PlacesDependencies
     let logging: LoggingDependencies
     let onboarding: OnboardingDependencies
     let settings: SettingsDependencies
@@ -42,7 +46,7 @@ struct AppDependencies {
         let (workouts, exercises, routines) = (
             WorkoutRepository(modelContainer: container),
             ExerciseRepository(modelContainer: container),
-            RoutineRepository(modelContainer: container, now: now)
+            RoutineRepository(modelContainer: container, now: now, timeZone: .autoupdatingCurrent)
         )
         let preferences = ProfilePreferences(profiles: ProfileRepository(modelContainer: container))
         let revisions = StoredRevisions(defaults: defaults).clock()
@@ -53,18 +57,14 @@ struct AppDependencies {
         return Self(
             dashboard: .live(stores: summaryStores, defaults: defaults, now: now),
             bodyWeight: .live(container: container, revisions: revisions, preferences: preferences),
-            routines: .live(stores: (exercises, routines), revisions: revisions, preferences: preferences),
+            routines: .live(stores: widgetSources, revisions: revisions, preferences: preferences),
+            places: .live(stores: widgetSources, profiles: preferences.profiles, revisions: revisions),
             logging: .live(
                 stores: .init(workouts: workouts, exercises: exercises, routines: routines, health: health),
                 revisions: revisions,
                 preferences: preferences
             ),
-            onboarding: .live(
-                profiles: preferences.profiles,
-                routines: routines,
-                revisions: revisions,
-                makeID: makeID
-            ),
+            onboarding: .live(stores: widgetSources, profiles: preferences.profiles, revisions: revisions),
             settings: .live(container: container, preferences: preferences, revisions: revisions, health: health),
             widgets: .live(sources: widgetSources, preferences: preferences, isEnabled: !useMemory),
             routineStore: routines,
@@ -124,16 +124,16 @@ extension BodyWeightDependencies {
 extension OnboardingDependencies {
     /// Setup saves to the app's stores and names preset routines in the person's language.
     static func live(
+        stores: WidgetSnapshots.Sources,
         profiles: any ProfileStore,
-        routines: any RoutineStore,
-        revisions: RevisionClock,
-        makeID: @escaping @Sendable () -> UUID
+        revisions: RevisionClock
     ) -> Self {
         Self(
             profiles: profiles,
-            routines: routines,
+            exercises: stores.exercises,
+            routines: stores.routines,
             revisions: revisions,
-            makeID: makeID,
+            makeID: AppDependencies.makeID,
             dayName: { $0.localizedName }
         )
     }
@@ -142,17 +142,41 @@ extension OnboardingDependencies {
 extension RoutinesDependencies {
     /// Routines read and write the live stores and follow the person's defaults as they change.
     static func live(
-        stores: (exercises: any ExerciseStore, routines: any RoutineStore),
+        stores: WidgetSnapshots.Sources,
         revisions: RevisionClock,
         preferences: ProfilePreferences
     ) -> Self {
         Self(
             exercises: stores.exercises,
             routines: stores.routines,
+            workouts: stores.workouts,
             revisions: revisions,
             now: AppDependencies.now,
             makeID: AppDependencies.makeID,
-            preferences: { preferences.current }
+            preferences: { preferences.current },
+            shareLink: SharedWorkoutLink(page: AppConfig.sharedWorkoutPage)
+        )
+    }
+}
+
+extension PlacesDependencies {
+    /// Places read and write the live stores; the default is named in the person's language.
+    static func live(
+        stores: WidgetSnapshots.Sources,
+        profiles: any ProfileStore,
+        revisions: RevisionClock
+    ) -> Self {
+        Self(
+            stores: .init(
+                routines: stores.routines,
+                exercises: stores.exercises,
+                workouts: stores.workouts,
+                profiles: profiles
+            ),
+            revisions: revisions,
+            time: (AppDependencies.now, .autoupdatingCurrent),
+            makeID: AppDependencies.makeID,
+            defaultName: { PlacesView.defaultName(for: $0) }
         )
     }
 }
@@ -166,7 +190,7 @@ extension LoggingDependencies {
             stores: stores,
             revisions: revisions,
             alerts: RestAlertGroup(members: [RestLiveActivity(), NotificationRestAlerts(now: now)]),
-            time: (now: now, sleep: { try await Task.sleep(for: $0) }),
+            time: .init(now: now, timeZone: .autoupdatingCurrent, sleep: { try await Task.sleep(for: $0) }),
             makeID: AppDependencies.makeID,
             preferences: { preferences.current }
         )
@@ -185,7 +209,11 @@ extension SettingsDependencies {
         let backupStores = BackupStores(
             profiles: preferences.profiles,
             exercises: ExerciseRepository(modelContainer: container),
-            routines: RoutineRepository(modelContainer: container, now: AppDependencies.now),
+            routines: RoutineRepository(
+                modelContainer: container,
+                now: AppDependencies.now,
+                timeZone: .autoupdatingCurrent
+            ),
             logged: (WorkoutRepository(modelContainer: container), BodyMetricRepository(modelContainer: container))
         )
         return Self(
@@ -217,7 +245,8 @@ extension WidgetSnapshots {
             unit: { preferences.current.unit },
             file: isEnabled ? container.map(SnapshotFile.init(directory:)) : nil,
             calendar: .autoupdatingCurrent,
-            now: AppDependencies.now
+            now: AppDependencies.now,
+            reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() }
         )
     }
 }

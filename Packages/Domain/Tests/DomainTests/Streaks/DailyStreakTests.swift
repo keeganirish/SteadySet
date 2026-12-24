@@ -15,16 +15,6 @@ struct DailyStreakTests {
         return calendar
     }
 
-    private func routine(on weekdays: Set<Weekday>) throws -> Routine {
-        Routine(
-            id: Fixture.id(1),
-            name: "Full Body",
-            exercises: [],
-            weekdays: weekdays,
-            revision: try Fixture.timestamp()
-        )
-    }
-
     private func workout(daysAgo: Int) throws -> Workout {
         let ended = try #require(calendar.date(byAdding: .day, value: -daysAgo, to: now))
         return Workout(
@@ -42,7 +32,7 @@ struct DailyStreakTests {
         pastSchedules: [PastSchedule] = []
     ) throws -> DailyStreak {
         DailyStreak(
-            routines: [try routine(on: weekdays)],
+            workoutDays: weekdays,
             pastSchedules: pastSchedules,
             workouts: try trainedDaysAgo.map(workout(daysAgo:)),
             active: nil,
@@ -91,7 +81,7 @@ struct DailyStreakTests {
     private func past(_ weekdays: Set<Weekday>, endedDaysAgo days: Int) throws -> PastSchedule {
         var clock = HybridLogicalClock(node: Fixture.id(1))
         let ended = try #require(calendar.date(byAdding: .day, value: -days, to: now))
-        return PastSchedule(weekdays: weekdays, endedAt: ended, revision: clock.tick(now: ended))
+        return PastSchedule(weekdays: weekdays, endedAt: ended, utcOffsetSeconds: 0, revision: clock.tick(now: ended))
     }
 
     @Test("Adding workout days keeps the streak earned under the old ones")
@@ -154,7 +144,7 @@ struct DailyStreakTests {
         }
         let last = try #require(workouts.last?.startedAt)
         let streak = DailyStreak(
-            routines: [try routine(on: Set(Weekday.allCases))],
+            workoutDays: Set(Weekday.allCases),
             pastSchedules: [],
             workouts: workouts,
             active: nil,

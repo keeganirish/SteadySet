@@ -67,19 +67,17 @@ public final class HistoryModel {
             let catalog = try await ExerciseCatalog.load(from: dependencies.exercises)
             let routines = try await dependencies.routines.routines() + dependencies.routines.deletedRoutines()
             let routineNames = Dictionary(routines.map { ($0.id, $0.name) }) { first, _ in first }
-            var loaded: [HistoryEntry] = []
-            for workout in try await dependencies.workouts.finishedWorkouts() {
-                let sets = SetList(try await dependencies.workouts.sets(inWorkout: workout.id))
-                loaded.append(
-                    HistoryEntry(
-                        workout: workout,
-                        routineName: workout.routineID.flatMap { routineNames[$0] },
-                        exerciseNames: sets.exercises.compactMap { catalog[$0.exerciseID]?.name },
-                        setCount: sets.sets.count
-                    )
+            let finished = try await dependencies.workouts.finishedWorkouts()
+            let setsByWorkout = try await dependencies.workouts.setsByWorkout()
+            entries = finished.map { workout in
+                let sets = SetList(setsByWorkout[workout.id, default: []])
+                return HistoryEntry(
+                    workout: workout,
+                    routineName: workout.routineID.flatMap { routineNames[$0] },
+                    exerciseNames: sets.exercises.compactMap { catalog[$0.exerciseID]?.name },
+                    setCount: sets.sets.count
                 )
             }
-            entries = loaded
         } catch {
             failure = .loadFailed
         }

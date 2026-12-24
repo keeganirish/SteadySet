@@ -12,6 +12,7 @@ extension WorkoutEntity {
         gymProfileID = workout.gymProfileID
         startedAt = workout.startedAt
         endedAt = workout.endedAt
+        utcOffsetSeconds = workout.utcOffsetSeconds
         note = workout.note
         deletedAt = workout.deletedAt
         revision = workout.revision.encoded
@@ -24,6 +25,7 @@ extension WorkoutEntity {
             gymProfileID: gymProfileID,
             startedAt: startedAt,
             endedAt: endedAt,
+            utcOffsetSeconds: utcOffsetSeconds,
             note: note,
             deletedAt: deletedAt,
             revision: try Column.revision(revision, record: id)

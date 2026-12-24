@@ -22,7 +22,7 @@ jobs:
           - { device: v1-final, simulator: "^iPhone [0-9]+ Pro$" }
     # Free standard runner; the arm64 pool is out of capacity.
     runs-on: macos-26-intel
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       OUTPUT_BRANCH: claude/app-store-screenshots-output-${{ matrix.device }}
       SIMULATOR: ${{ matrix.simulator }}

@@ -76,16 +76,22 @@ struct DashboardFixture {
         )
     }
 
-    /// Saves a routine with no exercises, scheduled on `weekdays`.
+    /// Adds a gym and a hotel, and moves today to the hotel.
+    func switchTodayToHotel() async throws {
+        let revision = await revisions.next()
+        let gym = GymProfile.standard(named: "Gym", for: nil, revision: revision)
+        let hotel = GymProfile(id: ids.make(), name: "Hotel", equipment: [], revision: revision)
+        let today = CalendarDay(containing: Self.now, in: calendar)
+        let switched = SwitchedDay(day: today, gymProfileID: hotel.id, revision: revision)
+        try await stores.save(PlanChanges(switchedDays: [switched], places: [gym, hotel]))
+    }
+
+    /// Saves a routine with no exercises, planned for `weekdays`.
     func saveRoutine(_ name: String, on weekdays: Set<Weekday> = []) async throws -> Routine {
-        let routine = Routine(
-            id: ids.make(),
-            name: name,
-            exercises: [],
-            weekdays: weekdays,
-            revision: await revisions.next()
-        )
-        try await stores.save(routine)
+        let revision = await revisions.next()
+        let routine = Routine(id: ids.make(), name: name, exercises: [], revision: revision)
+        let days = weekdays.map { PlannedDay(weekday: $0, routineID: routine.id, revision: revision) }
+        try await stores.save([routine], days: days)
         return routine
     }
 }

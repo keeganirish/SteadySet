@@ -12,14 +12,9 @@ struct RoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField(text: $model.name, prompt: Text("routineEditor.name.prompt", bundle: .module)) {
-                        Text("routineEditor.name", bundle: .module)
-                    }
-                    .accessibilityIdentifier("routineEditor.name")
-                }
-                schedule
+                if !model.isVersion { name }
                 exercises
+                if !model.isVersion { categoryPicker }
             }
             .tint(Palette.accent)
             .navigationTitle(title)
@@ -34,18 +29,17 @@ struct RoutineEditorView: View {
     }
 
     private var title: Text {
-        model.isNew ? Text("routineEditor.newTitle", bundle: .module) : Text("routineEditor.editTitle", bundle: .module)
+        if model.isVersion { return Text(verbatim: model.name) }
+        return model.isNew
+            ? Text("routineEditor.newTitle", bundle: .module) : Text("routineEditor.editTitle", bundle: .module)
     }
 
-    private var schedule: some View {
+    private var name: some View {
         Section {
-            WeekdayPicker(selection: Set(model.weekdays.map(\.rawValue)), identifier: "routineEditor.day") { day in
-                if let weekday = Weekday(rawValue: day) { model.toggle(weekday) }
+            TextField(text: $model.name, prompt: Text("routineEditor.name.prompt", bundle: .module)) {
+                Text("routineEditor.name", bundle: .module)
             }
-        } header: {
-            Text("routineEditor.schedule", bundle: .module)
-        } footer: {
-            Text("routineEditor.schedule.footer", bundle: .module)
+            .accessibilityIdentifier("routineEditor.name")
         }
     }
 
@@ -68,6 +62,22 @@ struct RoutineEditorView: View {
             .accessibilityIdentifier("routineEditor.addExercise")
         } header: {
             Text("routineEditor.exercises", bundle: .module)
+        }
+    }
+
+    private var categoryPicker: some View {
+        Section {
+            Picker(selection: $model.category) {
+                Text("routineEditor.category.automatic", bundle: .module).tag(RoutineCategory?.none)
+                ForEach(RoutineCategory.allCases, id: \.self) { category in
+                    Text(category.titleKey, bundle: .module).tag(RoutineCategory?.some(category))
+                }
+            } label: {
+                Text("routineEditor.category", bundle: .module)
+            }
+            .accessibilityIdentifier("routineEditor.category")
+        } footer: {
+            Text("routineEditor.category.footer", bundle: .module)
         }
     }
 

@@ -26,9 +26,9 @@ struct SummarySnapshotTests {
             id: Self.routineID,
             name: "Full Body",
             exercises: [],
-            weekdays: [.monday, .wednesday, .friday],
             revision: revision
         )
+        let week: [Weekday: UUID] = [.monday: routine.id, .wednesday: routine.id, .friday: routine.id]
         let ended = try #require(calendar.date(byAdding: .day, value: -2, to: self.now))
         let workout = Workout(
             id: Self.workoutID,
@@ -38,7 +38,7 @@ struct SummarySnapshotTests {
             revision: revision
         )
         return SummarySnapshot(
-            routines: [routine],
+            plan: WeekPlan(routines: [routine], days: PlannedDay.week(week, revision: revision)),
             pastSchedules: [],
             workouts: [workout],
             active: active,

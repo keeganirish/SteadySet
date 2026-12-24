@@ -144,7 +144,7 @@ public final class WorkoutLogModel: Identifiable {
         workout = started
     }
 
-    private func plannedSets(of routine: Routine, in workout: Workout) -> [WorkoutSet] {
+    func plannedSets(of routine: Routine, in workout: Workout) -> [WorkoutSet] {
         routine.plannedSets(
             workoutID: workout.id,
             lastSessions: lastSessions,

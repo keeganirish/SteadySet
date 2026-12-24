@@ -24,9 +24,32 @@ final class LaunchTests: XCTestCase {
 extension XCTestCase {
     private static let longestWait: TimeInterval = 30
     private static let longPress: TimeInterval = 2
+    private static let screenChange: TimeInterval = 5
 
     /// How long to wait for the app to react. CI's Intel Simulator can stall for over 10 seconds.
     var timeout: TimeInterval { Self.longestWait }
+
+    /// Creates a routine with one exercise from the Routines tab.
+    @MainActor
+    func createRoutine(named name: String, with exerciseName: String = "Barbell Bench Press", in app: XCUIApplication) {
+        let newRoutine = app.buttons["routines.new"].firstMatch
+        XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
+        newRoutine.tap()
+
+        let nameField = app.textFields["routineEditor.name"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
+        nameField.tap()
+        nameField.typeText(name)
+
+        app.buttons["routineEditor.addExercise"].tap()
+        let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
+        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
+        attachScreenshot(of: app, named: "2 Exercise picker")
+        exercise.tap()
+
+        XCTAssertTrue(app.staticTexts[exerciseName].waitForExistence(timeout: timeout))
+        app.buttons["routineEditor.save"].tap()
+    }
 
     /// Leaves first-launch setup for tests that start from an empty app.
     @MainActor
@@ -35,7 +58,23 @@ extension XCTestCase {
         XCTAssertTrue(skip.waitForExistence(timeout: timeout))
         skip.tap()
         // Tab bar queries can match the app's screen twice while setup is fading out.
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: skip)
+        waitUntilGone(skip)
+    }
+
+    /// The first rest asks for notification permission; the alert belongs to SpringBoard.
+    @MainActor
+    func allowNotificationsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: timeout) {
+            allow.tap()
+        }
+    }
+
+    /// Waits for a screen to slide away; a tap during that animation is lost.
+    @MainActor
+    func waitUntilGone(_ element: XCUIElement) {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: timeout), .completed)
     }
 
@@ -43,6 +82,15 @@ extension XCTestCase {
     @MainActor
     func openTab(_ title: String, in app: XCUIApplication) {
         app.tabBars.buttons[title].firstMatch.tap()
+    }
+
+    /// Starts the first routine listed. My Week can fill the screen, and the list only builds rows near it.
+    @MainActor
+    func startFirstRoutine(in app: XCUIApplication) {
+        let start = app.buttons["routines.start"].firstMatch
+        if !start.waitForExistence(timeout: Self.screenChange) { app.swipeUp() }
+        XCTAssertTrue(start.waitForExistence(timeout: timeout))
+        start.tap()
     }
 
     /// Long-presses an element until its menu shows the item. A busy Simulator can lose the first press.

@@ -10,6 +10,7 @@ struct BackupImporterTests {
     private static let now = Date(timeIntervalSince1970: 1_797_672_600)
     private static let older = "000000000000001-000000000-00000000-0000-0000-0000-000000000001"
     private static let newer = "000000000000002-000000000-00000000-0000-0000-0000-000000000001"
+    private static let tokyoOffset = 32_400
     private let ids = SequentialIDs()
 
     private func backup(of stores: InMemoryStores) async throws -> Data {
@@ -36,11 +37,21 @@ struct BackupImporterTests {
         UserProfile(id: ids.make(), weightUnit: unit, revision: try #require(HybridTimestamp(encoded: revision)))
     }
 
+    private func pastSchedule(revision: HybridTimestamp) -> PastSchedule {
+        PastSchedule(
+            weekdays: [.monday, .friday],
+            endedAt: Self.now,
+            utcOffsetSeconds: Self.tokyoOffset,
+            revision: revision
+        )
+    }
+
     @Test("A backup restores into an empty install, leaving out a workout still in progress")
     func roundTrip() async throws {
         let revision = try #require(HybridTimestamp(encoded: Self.older))
         let source = InMemoryStores()
-        let finished = Workout(id: ids.make(), startedAt: Self.now, endedAt: Self.now, revision: revision)
+        var finished = Workout(id: ids.make(), startedAt: Self.now, revision: revision)
+        finished.end(at: Self.now, in: try #require(TimeZone(secondsFromGMT: Self.tokyoOffset)))
         let set = WorkoutSet(
             id: ids.make(),
             workoutID: finished.id,
@@ -54,7 +65,7 @@ struct BackupImporterTests {
         try await source.save(Workout(id: ids.make(), startedAt: Self.now, revision: revision), sets: [])
         try await source.save(try routine(named: "Pull", id: ids.make(), revision: Self.older))
         try await source.save(try profile(.kilograms, revision: Self.older))
-        let schedule = PastSchedule(weekdays: [.monday, .friday], endedAt: Self.now, revision: revision)
+        let schedule = pastSchedule(revision: revision)
         try await source.save(schedule)
         let target = InMemoryStores()
 
@@ -68,12 +79,34 @@ struct BackupImporterTests {
         #expect(await target.profile() == source.profile())
     }
 
+    @Test("An accepted increase and when it was accepted survive a restore")
+    func acceptedIncrease() async throws {
+        let source = InMemoryStores()
+        var raised = try routine(named: "Push", id: ids.make(), revision: Self.older)
+        raised.exercises = [
+            RoutineExercise(
+                id: ids.make(),
+                exerciseID: ids.make(),
+                targetSets: 3,
+                repRange: 5...8,
+                targetWeight: Weight(grams: 61_235),
+                raisedAt: Self.now
+            )
+        ]
+        try await source.save(raised)
+        let target = InMemoryStores()
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines() == [raised])
+    }
+
     @Test("Body weight entries round-trip, and a file without any restores as before")
     func bodyWeights() async throws {
         let source = InMemoryStores()
         let weight = BodyMetric(
             id: ids.make(),
-            measurement: .bodyWeight(try #require(Weight(grams: 81_250))),
+            weight: try #require(Weight(grams: 81_250)),
             measuredAt: Self.now,
             revision: try #require(HybridTimestamp(encoded: Self.older))
         )
@@ -196,5 +229,30 @@ struct BackupImporterTests {
         let blank = text.replacingOccurrences(of: "\"name\" : \"Legs\"", with: "\"name\" : \"\"")
         await #expect(throws: DataImportError.unreadable) { try await restore(Data(blank.utf8), into: target) }
         #expect(await target.routines().isEmpty)
+    }
+}
+
+extension BackupImporterTests {
+    @Test("My Week, rest days included, and a routine's category survive a restore")
+    func plannedWeek() async throws {
+        let revision = try #require(HybridTimestamp(encoded: Self.older))
+        var pull = try routine(named: "Pull", id: ids.make(), revision: Self.older)
+        pull.category = .pull
+        let hotel = GymProfile(id: ids.make(), name: "Hotel", equipment: [.dumbbell, .bench], revision: revision)
+        let monday = PlannedDay(weekday: .monday, routineID: pull.id, gymProfileID: hotel.id, revision: revision)
+        let friday = PlannedDay(weekday: .friday, routineID: nil, revision: revision)
+        let (source, target) = (InMemoryStores(), InMemoryStores())
+        let day = try #require(CalendarDay(encoded: "2026-12-23"))
+        let switched = SwitchedDay(day: day, gymProfileID: hotel.id, revision: revision)
+        try await source.save(
+            PlanChanges(routines: [pull], days: [monday, friday], switchedDays: [switched], places: [hotel])
+        )
+
+        try await restore(try await backup(of: source), into: target)
+
+        #expect(await target.routines() == [pull])
+        #expect(Set(await target.plannedDays()) == [monday, friday])
+        #expect(await target.switchedDays() == [switched])
+        #expect(await target.places() == [hotel])
     }
 }

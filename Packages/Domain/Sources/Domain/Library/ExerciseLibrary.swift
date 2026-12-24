@@ -22,6 +22,16 @@ public enum ExerciseLibrary {
         entries.firstIndex { $0.name == name }.map(id(at:))
     }
 
+    /// Where the built-in with `id` sits in the library, which never changes.
+    static func position(of id: UUID) -> Int? {
+        exercises.firstIndex { $0.id == id }
+    }
+
+    /// The built-in at `position`, if this version of the app has it.
+    static func id(atPosition position: Int) -> UUID? {
+        entries.indices.contains(position) ? id(at: position) : nil
+    }
+
     /// Whether `id` names a built-in, whose name and tags the person can't change.
     public static func contains(_ id: UUID) -> Bool {
         exercises.contains { $0.id == id }
@@ -30,7 +40,7 @@ public enum ExerciseLibrary {
     /// Whether `id` names a built-in single-joint lift, such as a curl, which moves up in
     /// smaller steps than a compound lift. The person's own exercises count as compound.
     public static func isIsolation(_ id: UUID) -> Bool {
-        guard let index = exercises.firstIndex(where: { $0.id == id }) else { return false }
+        guard let index = position(of: id) else { return false }
         return entries[index].rest == .short
     }
 

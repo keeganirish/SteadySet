@@ -16,13 +16,7 @@ struct DaySummaryTests {
     }
 
     private func summary(trainedDaysAgo: [Int]) throws -> DaySummary {
-        let routine = Routine(
-            id: Fixture.id(1),
-            name: "Full Body",
-            exercises: [],
-            weekdays: [.monday, .wednesday, .friday],
-            revision: try Fixture.timestamp()
-        )
+        let routine = try Fixture.routine(1)
         let workouts = try trainedDaysAgo.map { daysAgo in
             let ended = try #require(calendar.date(byAdding: .day, value: -daysAgo, to: now))
             return Workout(
@@ -34,7 +28,7 @@ struct DaySummaryTests {
             )
         }
         return DaySummary(
-            routines: [routine],
+            plan: try Fixture.week([(routine, [.monday, .wednesday, .friday])]),
             pastSchedules: [],
             workouts: workouts,
             active: nil,

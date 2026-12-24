@@ -14,6 +14,16 @@ public enum MuscleGroup: String, CaseIterable, Sendable {
     case fullBody
 }
 
+/// The heading a routine is filed under in the saved list.
+public enum RoutineCategory: String, CaseIterable, Sendable {
+    case push
+    case pull
+    case upperBody
+    case lowerBody
+    case fullBody
+    case other
+}
+
 /// What an exercise needs, so gym profiles can filter suggestions to what's available.
 public enum Equipment: String, CaseIterable, Sendable {
     case barbell

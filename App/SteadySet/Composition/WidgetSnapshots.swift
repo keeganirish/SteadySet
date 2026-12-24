@@ -2,9 +2,8 @@ import Domain
 import Foundation
 import OSLog
 import Snapshot
-import WidgetKit
 
-/// Writes the summary snapshot widgets read (ADR 0005) and asks WidgetKit to reload them.
+/// Writes the summary snapshot widgets read (ADR 0005) and reloads the widgets.
 struct WidgetSnapshots: Sendable {
     /// Where the snapshot's data comes from.
     struct Sources: Sendable {
@@ -27,6 +26,8 @@ struct WidgetSnapshots: Sendable {
     let file: SnapshotFile?
     let calendar: Calendar
     let now: @Sendable () -> Date
+    /// Tells the system to draw the widgets again.
+    let reloadWidgets: @Sendable () -> Void
 
     /// Rebuilds the snapshot from the stores. Widgets are a convenience, so a failure is logged
     /// and the stale snapshot stays until the next write.
@@ -35,7 +36,7 @@ struct WidgetSnapshots: Sendable {
         do {
             let finished = try await sources.workouts.finishedWorkouts()
             var snapshot = SummarySnapshot(
-                routines: try await sources.routines.routines(),
+                plan: try await WeekPlan.load(from: sources.routines),
                 pastSchedules: try await sources.routines.pastSchedules(),
                 workouts: finished,
                 active: try await sources.workouts.unfinishedWorkout(),
@@ -45,7 +46,7 @@ struct WidgetSnapshots: Sendable {
             )
             snapshot.progress = try await progress(finished)
             try file.write(snapshot)
-            WidgetCenter.shared.reloadAllTimelines()
+            reloadWidgets()
         } catch {
             Self.logger.error("Widget snapshot not written: \(error.localizedDescription, privacy: .public)")
         }

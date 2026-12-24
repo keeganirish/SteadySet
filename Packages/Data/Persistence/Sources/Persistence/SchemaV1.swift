@@ -13,6 +13,8 @@ enum SchemaV1: VersionedSchema {
         [
             ExerciseEntity.self,
             RoutineEntity.self,
+            PlannedDayEntity.self,
+            SwitchedDayEntity.self,
             PastScheduleEntity.self,
             WorkoutEntity.self,
             WorkoutSetEntity.self,
@@ -48,9 +50,9 @@ enum SchemaV1: VersionedSchema {
         var name: String
         /// JSON, because a routine's exercises sync and resolve as one record with it.
         var exercises: Data
-        /// One bit per weekday, bit 0 for Sunday, so a schedule is a single column on the server too.
-        var weekdays: Int = 0
+        var category: String?
         var gymProfileID: UUID?
+        var versionOf: UUID?
         var deletedAt: Date?
         var revision: String
 
@@ -63,17 +65,46 @@ enum SchemaV1: VersionedSchema {
     }
 
     @Model
+    final class PlannedDayEntity {
+        /// Numbered as `Weekday` numbers them, 1 for Sunday.
+        @Attribute(.unique) var weekday: Int
+        var routineID: UUID?
+        var gymProfileID: UUID?
+        var revision: String
+
+        init(weekday: Int, revision: String) {
+            self.weekday = weekday
+            self.revision = revision
+        }
+    }
+
+    @Model
+    final class SwitchedDayEntity {
+        /// `CalendarDay` text, such as "2026-12-23".
+        @Attribute(.unique) var day: String
+        var gymProfileID: UUID?
+        var revision: String
+
+        init(day: String, revision: String) {
+            self.day = day
+            self.revision = revision
+        }
+    }
+
+    @Model
     final class PastScheduleEntity {
         /// Written once and never changed, so its revision identifies it.
         @Attribute(.unique) var revision: String
-        /// Same bit layout as `RoutineEntity.weekdays`.
+        /// One bit per weekday, bit 0 for Sunday, so a schedule is a single column on the server too.
         var weekdays: Int
         var endedAt: Date
+        var utcOffsetSeconds: Int
 
-        init(revision: String, weekdays: Int, endedAt: Date) {
+        init(revision: String, weekdays: Int, endedAt: Date, utcOffsetSeconds: Int) {
             self.revision = revision
             self.weekdays = weekdays
             self.endedAt = endedAt
+            self.utcOffsetSeconds = utcOffsetSeconds
         }
     }
 
@@ -84,6 +115,7 @@ enum SchemaV1: VersionedSchema {
         var gymProfileID: UUID?
         var startedAt: Date
         var endedAt: Date?
+        var utcOffsetSeconds: Int?
         var note: String?
         var deletedAt: Date?
         var revision: String
@@ -125,18 +157,14 @@ enum SchemaV1: VersionedSchema {
     @Model
     final class BodyMetricEntity {
         @Attribute(.unique) var id: UUID
-        /// `bodyWeight`, or the ``BodySite`` raw value for a circumference.
-        var kind: String
-        /// Grams for body weight, millimetres for a circumference.
-        var value: Int
+        var grams: Int
         var measuredAt: Date
         var deletedAt: Date?
         var revision: String
 
-        init(id: UUID, kind: String, value: Int, measuredAt: Date, revision: String) {
+        init(id: UUID, grams: Int, measuredAt: Date, revision: String) {
             self.id = id
-            self.kind = kind
-            self.value = value
+            self.grams = grams
             self.measuredAt = measuredAt
             self.revision = revision
         }
@@ -163,12 +191,11 @@ enum SchemaV1: VersionedSchema {
     final class UserProfileEntity {
         @Attribute(.unique) var id: UUID
         var weightUnit: String
-        var activeGymProfileID: UUID?
         var defaultRestSeconds: Int?
         var trainingGoal: String?
         var trainingExperience: String?
         var trainingTier: String?
-        /// Same bit layout as `RoutineEntity.weekdays`.
+        /// Same bit layout as `PastScheduleEntity.weekdays`.
         var trainingWeekdays: Int = 0
         var hasPullUpBar = false
         var hasFinishedOnboarding = false

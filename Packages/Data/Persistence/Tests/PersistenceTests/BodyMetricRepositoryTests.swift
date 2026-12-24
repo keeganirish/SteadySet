@@ -17,22 +17,21 @@ final class BodyMetricRepositoryTests {
         container = try PersistentStore.makeContainer(at: .inMemory)
     }
 
-    private func metric(_ id: UInt8, _ measurement: BodyMeasurement, later steps: Double) -> BodyMetric {
+    private func metric(_ id: UInt8, _ weight: Weight, later steps: Double) -> BodyMetric {
         BodyMetric(
             id: StoreFixture.id(id),
-            measurement: measurement,
+            weight: weight,
             measuredAt: start.addingTimeInterval(steps * Self.gap),
             revision: clock.tick(now: start)
         )
     }
 
-    @Test("Body weights come back newest first, without circumferences or deleted entries")
+    @Test("Body weights come back newest first, without deleted entries")
     func listsBodyWeights() async throws {
-        let older = metric(1, .bodyWeight(try #require(Weight(80, .kilograms))), later: 0)
-        let newer = metric(2, .bodyWeight(try #require(Weight(79.5, .kilograms))), later: 1)
-        var removed = metric(3, .bodyWeight(try #require(Weight(81, .kilograms))), later: 2)
-        let waist = metric(4, .circumference(.waist, millimetres: 820), later: 3)
-        for entry in [older, newer, removed, waist] {
+        let older = metric(1, try #require(Weight(80, .kilograms)), later: 0)
+        let newer = metric(2, try #require(Weight(79.5, .kilograms)), later: 1)
+        var removed = metric(3, try #require(Weight(81, .kilograms)), later: 2)
+        for entry in [older, newer, removed] {
             try await metrics.save(entry)
         }
 
@@ -41,14 +40,5 @@ final class BodyMetricRepositoryTests {
         try await metrics.save(removed)
 
         #expect(try await metrics.bodyWeights() == [newer, older])
-    }
-
-    @Test("An impossible circumference is rejected")
-    func rejectsInvalid() async {
-        let waist = metric(1, .circumference(.waist, millimetres: 0), later: 0)
-
-        await #expect(throws: PersistenceError.self) {
-            try await self.metrics.save(waist)
-        }
     }
 }

@@ -21,7 +21,7 @@ struct BackupRecordsTests {
         )
     }
 
-    @Test("Routines keep their schedule, rep range, weights and progression")
+    @Test("Routines keep their rep range, weights and progression")
     func routine() throws {
         let revision = try #require(HybridTimestamp(encoded: Self.revisionText))
         let rule = try Self.rule()
@@ -35,10 +35,9 @@ struct BackupRecordsTests {
             progression: rule
         )
         let routine = RoutineRecord(
-            Routine(id: ids.make(), name: "Push", exercises: [item], weekdays: [.friday, .monday], revision: revision)
+            Routine(id: ids.make(), name: "Push", exercises: [item], revision: revision)
         )
 
-        #expect(routine.weekdays == [Weekday.monday.rawValue, Weekday.friday.rawValue])
         #expect(routine.revision == Self.revisionText)
         let exercise = try #require(routine.exercises.first)
         #expect(

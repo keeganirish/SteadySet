@@ -200,6 +200,17 @@
         }
       }
     },
+    "dashboard.next.place.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches this workout to another place"
+          }
+        }
+      }
+    },
     "dashboard.next.start" : {
       "extractionState" : "manual",
       "localizations" : {

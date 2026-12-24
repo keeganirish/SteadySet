@@ -27,10 +27,27 @@ a `.package(` line is added, and the decisions below need a record regardless.
   updates it instead of duplicating it (D-02).
 - A routine's exercises are one JSON column on the routine, matching how they sync (as one
   record, ADR 0001). Workout sets are their own entity because they sync one by one.
+- My Week is one record per weekday instead of days stored on each routine. "Save and Update
+  Routine" rewrites a whole routine, so with sync a phone that was offline could undo a day
+  swapped on another phone. One record per weekday also allows only one routine per day.
+- A date switched to another place is its own record, identified by the date as text
+  ("2026-12-23") so it stays the same day in every time zone.
+- Records of release 1.1 were added to `SchemaV1` instead of a `SchemaV2`, because no build
+  with `SchemaV1` had been installed outside development. The freeze starts with the first
+  TestFlight build.
 - When the plan's workout days change, the replaced schedule is kept as its own append-only row,
   so each past day of the streak is judged by the schedule in effect then. The row is written in
   the same save as the routine and is identified by that routine's revision.
   It stores its own end date, because revision times stay ahead once the phone's date was set ahead.
+- A finished workout and a replaced schedule store the UTC offset the phone had at that moment.
+  Their day is read with that offset, so changing time zone later can't move a workout to
+  another day and break the streak. The offset is enough to name the day; a zone identifier would
+  also record the person's region.
+- The schema holds only fields the app uses, because removing one after release needs a
+  migration. Superset groups and circumference measurements had no planned use and were removed
+  before the first release.
+- The default place has the same ID in every install, as built-in exercises do, so a restore or
+  sync merges it instead of adding a second one.
 - No SwiftData relationships. Records refer to each other by ID, as they will on the server, so
   a sync can arrive in any order without dangling or cascading deletes.
 - CloudKit mirroring is explicitly off (`cloudKitDatabase: .none`).
