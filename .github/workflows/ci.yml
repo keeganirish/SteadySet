@@ -166,6 +166,8 @@ jobs:
     # Free for public repositories like macos-latest, whose arm64 pool can leave a job waiting until
     # GitHub cancels it. Pinned because Intel has no "latest" label.
     runs-on: macos-26-intel
+    # A slow run takes up to two hours. A frozen runner would hold one of five Mac slots for six.
+    timeout-minutes: 150
     needs: detect
     if: >-
       needs.detect.outputs.has-swift == 'true' && needs.detect.outputs.code-changed == 'true'
