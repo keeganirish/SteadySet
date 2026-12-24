@@ -81,22 +81,25 @@ public struct ReceivedWorkoutsView: View {
 
     private func list(of workouts: ReceivedWorkouts) -> some View {
         List {
-            Section {
-                Text("received.source", bundle: .module)
-                    .foregroundStyle(Palette.primaryText)
-                Link(destination: safetyPage) {
-                    Text("received.safety", bundle: .module)
+            Group {
+                Section {
+                    Text("received.source", bundle: .module)
+                        .foregroundStyle(Palette.primaryText)
+                    Link(destination: safetyPage) {
+                        Text("received.safety", bundle: .module)
+                    }
+                    ReceivedNotes(newExercises: workouts.newExercises, missingEquipment: model.missingEquipment)
                 }
-                ReceivedNotes(newExercises: workouts.newExercises, missingEquipment: model.missingEquipment)
+                ForEach(workouts.routines, id: \.routine.id) { received in
+                    ReceivedRoutineSection(received: received, catalog: model.catalog)
+                }
+                if typeSize.isAccessibilitySize {
+                    actions
+                }
             }
-            ForEach(workouts.routines, id: \.routine.id) { received in
-                ReceivedRoutineSection(received: received, catalog: model.catalog)
-            }
-            if typeSize.isAccessibilitySize {
-                actions
-            }
+            .listRowBackground(Palette.surface)
         }
-        .scrollContentBackground(.hidden)
+        .screenBackground()
     }
 
     private var actions: some View {
@@ -110,10 +113,9 @@ public struct ReceivedWorkoutsView: View {
                     Task { await model.save() }
                 } label: {
                     Text("received.save", bundle: .module)
-                        .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.accentFill)
+                .buttonStyle(.capsule(.primary))
                 .accessibilityIdentifier("received.save")
             }
             // Side by side while both titles fit.
@@ -130,9 +132,9 @@ public struct ReceivedWorkoutsView: View {
                 suggestion = model.arrangement(for: placement)
             } label: {
                 Text(placement.titleKey, bundle: .module)
-                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.capsule(.secondary, isCompact: true))
             .accessibilityIdentifier("received.\(placement)")
         }
     }
