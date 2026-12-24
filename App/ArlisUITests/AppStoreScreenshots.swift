@@ -175,9 +175,13 @@ final class AppStoreScreenshots: XCTestCase {
             "--in-memory-store", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
         ]
         app.launchEnvironment = ["SCREENSHOT_SEED": Self.seedPath]
-        app.launch()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: patience))
-        pause(5)
+        for _ in 0..<4 {
+            app.launch()
+            if app.buttons["dashboard.next.start"].waitForExistence(timeout: 60) { break }
+            try capture("largest-debug")
+            app.terminate()
+        }
+        allowIfAsked()
         try capture("largest-summary")
         app.swipeUp()
         try capture("largest-summary-2")

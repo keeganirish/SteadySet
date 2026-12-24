@@ -68,7 +68,7 @@ public struct TrendChart: View {
 
     /// The values with room above and below. It doesn't start at zero, where a few pounds of
     /// progress on a heavy lift would look flat.
-    static func range(of values: [Double]) -> ClosedRange<Double> {
+    nonisolated static func range(of values: [Double]) -> ClosedRange<Double> {
         let low = values.min() ?? 0
         let high = values.max() ?? 0
         let spread = max(high - low, high * minimumSpread, 1)
@@ -76,8 +76,8 @@ public struct TrendChart: View {
     }
 
     // Without a minimum, one pound of difference would fill the whole chart.
-    private static let minimumSpread = 0.1
-    private static let margin = 0.25
+    nonisolated private static let minimumSpread = 0.1
+    nonisolated private static let margin = 0.25
 
     private static let fill = LinearGradient(
         colors: [Palette.accent.opacity(0.25), Palette.accent.opacity(0)],
