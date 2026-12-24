@@ -42,7 +42,7 @@ not a signature: a link proves nothing about who made it.
 | Option | Why not |
 |---|---|
 | Compressed JSON | In a size test with made-up routines, a five-day week took 224 characters instead of 286, but one day took 88 instead of 66. Both fit, and expanding untrusted compressed data needs its own limits and a compression library in the app. |
-| A short link to workouts stored on a server | Needs a backend and makes SteadySet the host of other people's content. |
+| A short link to workouts stored on a server | Needs a backend and makes Arlis the host of other people's content. |
 | A file attachment | Takes more taps to open, and does nothing for someone without the app. |
 
 ## Consequences

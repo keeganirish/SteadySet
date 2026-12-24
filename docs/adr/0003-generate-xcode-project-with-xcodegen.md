@@ -13,7 +13,7 @@ build, test and preview the app on macOS runners from whatever is in the repo.
 
 ## Decision
 
-Describe the project in `project.yml` and generate `SteadySet.xcodeproj` with
+Describe the project in `project.yml` and generate `Arlis.xcodeproj` with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) (MIT), pinned to an exact release whose
 checksum CI verifies (`ci.env`). The generated project is git-ignored. Build settings live in
 `App/Config/*.xcconfig` (C-13), not in the spec or the project. Feature code stays in Swift

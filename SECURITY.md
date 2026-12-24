@@ -1,6 +1,6 @@
 # Security Policy
 
-Security in SteadySet covers protection, privacy and data integrity. Rules: [`ENGINEERING.md` §4](ENGINEERING.md#4-security-protection-s-privacy-p-data-integrity-d).
+Security in Arlis covers protection, privacy and data integrity. Rules: [`ENGINEERING.md` §4](ENGINEERING.md#4-security-protection-s-privacy-p-data-integrity-d).
 
 ## Reporting a vulnerability
 
