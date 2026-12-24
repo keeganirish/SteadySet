@@ -1,0 +1,148 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_1_browse"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-24 22:33:53.093382+0000 ArlisUITests-Runner[12921:42349] [Default] Running tests...
+2026-12-24 22:33:53.228307+0000 ArlisUITests-Runner[12921:43670] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-24 22:33:53.273046+0000 ArlisUITests-Runner[12921:43675] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[12921]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106f94310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10703c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 22:34:04.283.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-24 22:34:04.286.
+Test Suite 'AppStoreScreenshots' started at 2026-12-24 22:34:04.286.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_1_browse]' started.
+    t =     0.01s Start Test at 2026-12-24 22:34:04.293
+    t =     0.94s Set Up
+    t =     0.96s Open com.keeganirish.arlis
+    t =     0.96s     Launch com.keeganirish.arlis
+2026-12-24 22:34:06.998 xcodebuild[11514:38395] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 22:34:06.998 xcodebuild[11514:38395] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.89s         Setting up automation session
+    t =    13.02s         Wait for com.keeganirish.arlis to idle
+    t =    14.92s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    15.93s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    15.93s         Checking existence of `"dashboard.next.start" Button`
+    t =    20.94s Waiting 60.0s for "Routines" Button to exist
+    t =    21.94s     Checking `Expect predicate `existsNoRetry == 1` for object "Routines" Button`
+    t =    21.95s         Checking existence of `"Routines" Button`
+    t =    22.05s Tap "Routines" Button
+    t =    22.05s     Wait for com.keeganirish.arlis to idle
+    t =    22.06s     Find the "Routines" Button
+    t =    22.10s     Check for interrupting elements affecting "dumbbell" Button
+    t =    22.21s     Synthesize event
+    t =    22.64s     Wait for com.keeganirish.arlis to idle
+    t =    26.46s Waiting 60.0s for "Push Day" StaticText to exist
+    t =    27.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    27.48s         Checking existence of `"Push Day" StaticText`
+    t =    29.73s Waiting 60.0s for "routines.share" Button to exist
+    t =    30.79s     Checking `Expect predicate `existsNoRetry == 1` for object "routines.share" Button`
+    t =    30.79s         Checking existence of `"routines.share" Button`
+    t =    30.91s Tap "routines.share" Button
+    t =    30.91s     Wait for com.keeganirish.arlis to idle
+    t =    30.91s     Find the "routines.share" Button
+    t =    31.02s     Check for interrupting elements affecting "routines.share" Button
+    t =    31.16s     Synthesize event
+    t =    31.50s     Wait for com.keeganirish.arlis to idle
+    t =    37.24s Waiting 60.0s for "share.copy" Button to exist
+    t =    38.31s     Checking `Expect predicate `existsNoRetry == 1` for object "share.copy" Button`
+    t =    38.31s         Checking existence of `"share.copy" Button`
+    t =    40.30s Waiting 60.0s for "share.done" Button to exist
+    t =    41.35s     Checking `Expect predicate `existsNoRetry == 1` for object "share.done" Button`
+    t =    41.35s         Checking existence of `"share.done" Button`
+    t =    41.51s Tap "share.done" Button
+    t =    41.51s     Wait for com.keeganirish.arlis to idle
+    t =    41.52s     Find the "share.done" Button
+    t =    41.65s     Check for interrupting elements affecting "share.done" Button
+    t =    41.90s     Synthesize event
+    t =    42.25s     Wait for com.keeganirish.arlis to idle
+    t =    43.48s Waiting 60.0s for "share.copy" Button to not exist
+    t =    44.51s     Checking `Expect predicate `existsNoRetry == 0` for object "share.copy" Button`
+    t =    44.51s         Checking existence of `"share.copy" Button`
+    t =    45.21s Waiting 60.0s for "History" Button to exist
+    t =    46.28s     Checking `Expect predicate `existsNoRetry == 1` for object "History" Button`
+    t =    46.28s         Checking existence of `"History" Button`
+    t =    46.35s Tap "History" Button
+    t =    46.35s     Wait for com.keeganirish.arlis to idle
+    t =    46.36s     Find the "History" Button
+    t =    46.41s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    46.53s     Synthesize event
+    t =    46.86s     Wait for com.keeganirish.arlis to idle
+    t =    51.44s Waiting 60.0s for "Push Day" StaticText to exist
+    t =    52.48s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    52.49s         Checking existence of `"Push Day" StaticText`
+    t =    54.70s Tap "history.calendar.toggle" Button
+    t =    54.70s     Wait for com.keeganirish.arlis to idle
+    t =    54.71s     Find the "history.calendar.toggle" Button
+    t =    55.07s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    55.32s     Synthesize event
+    t =    55.70s     Wait for com.keeganirish.arlis to idle
+    t =    57.46s Waiting 60.0s for "history.calendar" Any to exist
+    t =    58.51s     Checking `Expect predicate `existsNoRetry == 1` for object "history.calendar" Any`
+    t =    58.51s         Checking existence of `"history.calendar" Any`
+    t =    60.53s Tap "history.calendar.toggle" Button
+    t =    60.53s     Wait for com.keeganirish.arlis to idle
+    t =    60.54s     Find the "history.calendar.toggle" Button
+    t =    60.72s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    60.87s     Synthesize event
+    t =    61.20s     Wait for com.keeganirish.arlis to idle
+    t =    62.09s Tap "Push Day" StaticText
+    t =    62.09s     Wait for com.keeganirish.arlis to idle
+    t =    62.09s     Find the "Push Day" StaticText
+    t =    62.58s     Check for interrupting elements affecting "Push Day" StaticText
+    t =    62.69s     Synthesize event
+    t =    63.03s     Wait for com.keeganirish.arlis to idle
+    t =    63.33s Waiting 60.0s for "progress.open" Button to exist
+    t =    64.33s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.open" Button`
+    t =    64.34s         Checking existence of `"progress.open" Button`
+    t =    67.99s Tap "progress.open" Button
+    t =    67.99s     Wait for com.keeganirish.arlis to idle
+    t =    68.01s     Find the "progress.open" Button
+    t =    68.91s     Check for interrupting elements affecting "progress.open" Button
+    t =    69.13s     Synthesize event
+    t =    69.48s     Wait for com.keeganirish.arlis to idle
+    t =    69.71s Waiting 60.0s for "progress.chart" Any to exist
+    t =    70.78s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.chart" Any`
+    t =    70.78s         Checking existence of `"progress.chart" Any`
+    t =    72.78s Tap "Top Set" Button
+    t =    72.78s     Wait for com.keeganirish.arlis to idle
+    t =    72.79s     Find the "Top Set" Button
+    t =    72.97s     Check for interrupting elements affecting "Top Set" Button
+    t =    73.13s     Synthesize event
+    t =    73.45s     Wait for com.keeganirish.arlis to idle
+    t =    76.22s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_1_browse]' passed (76.634 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-24 22:35:20.928.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.634 (76.642) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-24 22:35:20.930.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.634 (76.644) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 22:35:20.930.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.634 (76.647) seconds
+2026-12-24 22:36:07.223 xcodebuild[11514:38395] [MT] IDETestOperationsObserverDebug: 186.198 elapsed -- Testing started completed.
+2026-12-24 22:36:07.226 xcodebuild[11514:38395] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 22:36:07.226 xcodebuild[11514:38395] [MT] IDETestOperationsObserverDebug: 186.198 sec, +186.198 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.24_22-32-55-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
