@@ -1,0 +1,113 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_8_moreScreens"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+
+2026-12-24 21:39:06.923356+0000 SteadySetUITests-Runner[50095:141133] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 21:39:12.485.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-24 21:39:12.489.
+Test Suite 'AppStoreScreenshots' started at 2026-12-24 21:39:12.491.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_8_moreScreens]' started.
+    t =     0.01s Start Test at 2026-12-24 21:39:12.500
+    t =     0.09s Set Up
+    t =     0.19s Open com.keeganirish.steadyset
+    t =     0.19s     Launch com.keeganirish.steadyset
+2026-12-24 21:39:12.881 xcodebuild[48734:137940] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 21:39:12.881 xcodebuild[48734:137940] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.74s         Setting up automation session
+    t =    13.97s         Wait for com.keeganirish.steadyset to idle
+    t =    17.52s Waiting 60.0s for "onboarding.start" Button to exist
+    t =    18.52s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.start" Button`
+    t =    18.52s         Checking existence of `"onboarding.start" Button`
+    t =    20.71s Waiting 60.0s for "onboarding.start" Button to exist
+    t =    21.73s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.start" Button`
+    t =    21.74s         Checking existence of `"onboarding.start" Button`
+    t =    21.90s Tap "onboarding.start" Button
+    t =    21.90s     Wait for com.keeganirish.steadyset to idle
+    t =    21.90s     Find the "onboarding.start" Button
+    t =    22.31s     Check for interrupting elements affecting "onboarding.start" Button
+    t =    22.39s     Synthesize event
+    t =    22.91s     Wait for com.keeganirish.steadyset to idle
+    t =    23.06s Waiting 60.0s for "onboarding.goal.muscle" Button to exist
+    t =    24.07s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.goal.muscle" Button`
+    t =    24.08s         Checking existence of `"onboarding.goal.muscle" Button`
+    t =    26.70s Terminate com.keeganirish.steadyset:50448
+    t =    28.71s Open com.keeganirish.steadyset
+    t =    28.71s     Launch com.keeganirish.steadyset
+2026-12-24 21:39:41.611 xcodebuild[48734:137940] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 21:39:41.611 xcodebuild[48734:137940] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    30.30s         Setting up automation session
+    t =    36.84s         Wait for com.keeganirish.steadyset to idle
+    t =    39.76s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    40.77s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    40.77s         Checking existence of `"dashboard.next.start" Button`
+    t =    43.04s         Capturing element debug description
+    t =    43.78s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    43.78s         Checking existence of `"dashboard.next.start" Button`
+    t =    45.17s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    45.17s     Wait for com.keeganirish.steadyset to idle
+    t =    45.23s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    45.54s     Check for interrupting elements affecting "SteadySet" Application
+    t =    46.53s     Synthesize event
+    t =    46.99s     Wait for com.keeganirish.steadyset to idle
+    t =    49.75s Waiting 60.0s for "Settings" Button to exist
+    t =    50.79s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    50.79s         Checking existence of `"Settings" Button`
+    t =    50.88s Tap "Settings" Button
+    t =    50.88s     Wait for com.keeganirish.steadyset to idle
+    t =    50.89s     Find the "Settings" Button
+    t =    51.13s     Check for interrupting elements affecting "gearshape" Button
+    t =    51.33s     Synthesize event
+    t =    51.70s     Wait for com.keeganirish.steadyset to idle
+    t =    56.85s Waiting 60.0s for "settings.units" SegmentedControl to exist
+    t =    57.87s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.units" SegmentedControl`
+    t =    57.87s         Checking existence of `"settings.units" SegmentedControl`
+    t =    60.20s Waiting 60.0s for "Routines" Button to exist
+    t =    61.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Routines" Button`
+    t =    61.20s         Checking existence of `"Routines" Button`
+    t =    61.28s Tap "Routines" Button
+    t =    61.29s     Wait for com.keeganirish.steadyset to idle
+    t =    61.29s     Find the "Routines" Button
+    t =    61.37s     Check for interrupting elements affecting "dumbbell" Button
+    t =    61.61s     Synthesize event
+    t =    61.98s     Wait for com.keeganirish.steadyset to idle
+    t =    68.86s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    68.86s     Wait for com.keeganirish.steadyset to idle
+    t =    68.88s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    69.28s     Check for interrupting elements affecting "SteadySet" Application
+    t =    69.61s     Synthesize event
+    t =    70.08s     Wait for com.keeganirish.steadyset to idle
+    t =    74.98s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_8_moreScreens]' passed (76.580 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-24 21:40:29.078.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.580 (76.587) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-24 21:40:29.079.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.580 (76.591) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 21:40:29.081.
+	 Executed 1 test, with 0 failures (0 unexpected) in 76.580 (76.595) seconds
+2026-12-24 21:40:30.668 xcodebuild[48734:137940] [MT] IDETestOperationsObserverDebug: 93.879 elapsed -- Testing started completed.
+2026-12-24 21:40:30.670 xcodebuild[48734:137940] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 21:40:30.670 xcodebuild[48734:137940] [MT] IDETestOperationsObserverDebug: 93.879 sec, +93.879 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.24_21-38-55-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
