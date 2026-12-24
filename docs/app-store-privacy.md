@@ -1,17 +1,19 @@
 # App Store privacy answers
 
 What to enter in App Store Connect for v1, and what would change it. Update this file, the
-[privacy policy](../site/privacy/index.html), the in-app Privacy screen and the privacy
-manifest in the same PR as any change to data handling (S-14).
+in-app Privacy screen and the privacy manifest in the same PR as any change to data handling
+(S-14). Publish the matching [privacy policy](https://steadyset.github.io/privacy/) before that
+version is released; it is in the
+[website's repository](https://github.com/steadyset/steadyset.github.io).
 
 ## Entries
 
 | Field | Where | Value |
 |---|---|---|
-| Privacy Policy URL | App Privacy, Privacy Policy, Edit | `https://keeganirish.github.io/SteadySet/privacy/` |
+| Privacy Policy URL | App Privacy, Privacy Policy, Edit | `https://steadyset.github.io/privacy/` |
 | User Privacy Choices URL | Same dialog, optional | Leave blank |
 | Data collection | App Privacy, Get Started | No, we do not collect data from this app |
-| Support URL | Version page | `https://keeganirish.github.io/SteadySet/support/` |
+| Support URL | Version page | `https://steadyset.github.io/support/` |
 
 Click Publish on the App Privacy page afterwards. The product page then shows "Data Not
 Collected". The app does no tracking, so it needs no App Tracking Transparency prompt.
@@ -50,9 +52,6 @@ version is submitted, update the App Privacy answers and the policy, add the fie
 
 ## Hosting
 
-`.github/workflows/pages.yml` publishes `site/` to GitHub Pages on each push to `main` that
-changes it. The URLs contain the account and repository names, so renaming either breaks the
-links in the App Store and in released versions of the app.
-
-A `keeganirish.github.io` repository can be added later for universal links, which need a file
-at the domain root. A project site keeps its own path beside it, so these URLs stay the same.
+The [steadyset.github.io repository](https://github.com/steadyset/steadyset.github.io) holds the
+website, and GitHub Pages publishes its `main` branch. Renaming the organization or moving a page
+breaks the links in the App Store and in released versions of the app.
