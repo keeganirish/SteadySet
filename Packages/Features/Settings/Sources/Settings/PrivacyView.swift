@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// What SteadySet stores and where it goes, in plain language. Update it in the same change as
+/// What Arlis stores and where it goes, in plain language. Update it in the same change as
 /// anything that alters where data goes, such as sync or Apple Health.
 struct PrivacyView: View {
     private struct Topic: Identifiable {
