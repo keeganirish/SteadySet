@@ -59,6 +59,8 @@ public enum Size {
     public static let compactDayMarker: CGFloat = 12
     /// The day number and weekday beside a past workout, before Dynamic Type scaling.
     public static let dateTile: CGFloat = 40
+    /// The weekday beside a routine in My Week, before Dynamic Type scaling.
+    public static let weekdayColumn: CGFloat = 48
     /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
     public static let compactTimer: CGFloat = 44
     /// The week ring on the summary screen, before Dynamic Type scaling.

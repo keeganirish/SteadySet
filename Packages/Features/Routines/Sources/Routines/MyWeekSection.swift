@@ -12,6 +12,7 @@ struct MyWeekSection: View {
     let onSwitchPlace: (Routine, Date) -> Void
     let onAutofill: () -> Void
     @Environment(\.calendar) private var calendar
+    @ScaledMetric(relativeTo: .subheadline) private var dayWidth = Size.weekdayColumn
 
     var body: some View {
         Section {
@@ -20,6 +21,16 @@ struct MyWeekSection: View {
                     row(for: weekday)
                     placeButton(for: weekday)
                 }
+                // The rows are tall enough to tap without the list's own padding, and a week that
+                // fits on one screen can be read at a glance.
+                .listRowInsets(
+                    EdgeInsets(
+                        top: Spacing.xSmall,
+                        leading: Spacing.large,
+                        bottom: Spacing.xSmall,
+                        trailing: Spacing.large
+                    )
+                )
             }
         } header: {
             header
@@ -50,17 +61,18 @@ struct MyWeekSection: View {
         Button {
             onChange(weekday)
         } label: {
-            LabeledContent {
-                HStack(spacing: Spacing.small) {
-                    routineName(week[weekday])
-                    Image(systemName: "chevron.up.chevron.down")
-                        .imageScale(.small)
-                        .foregroundStyle(Palette.secondaryText)
-                        .accessibilityHidden(true)
-                }
-            } label: {
-                Text(verbatim: weekday.name(in: calendar))
-                    .foregroundStyle(Palette.primaryText)
+            HStack(spacing: Spacing.small) {
+                Text(verbatim: calendar.shortStandaloneWeekdaySymbols[weekday.symbolIndex])
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Palette.secondaryText)
+                    .frame(minWidth: dayWidth, alignment: .leading)
+                    .accessibilityLabel(Text(verbatim: weekday.name(in: calendar)))
+                routineName(week[weekday])
+                Spacer(minLength: Spacing.small)
+                Image(systemName: "chevron.up.chevron.down")
+                    .imageScale(.small)
+                    .foregroundStyle(Palette.secondaryText)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: Size.minimumTapTarget)
             .contentShape(.rect)

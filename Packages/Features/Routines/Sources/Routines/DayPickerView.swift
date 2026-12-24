@@ -15,6 +15,7 @@ struct DayPickerView: View {
     var body: some View {
         NavigationStack {
             list
+                .screenBackground()
                 .navigationTitle(Text(verbatim: dayName))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -32,16 +33,19 @@ struct DayPickerView: View {
 
     private var list: some View {
         List {
-            if !received.isEmpty {
-                section("received.title", routines: received)
+            Group {
+                if !received.isEmpty {
+                    section("received.title", routines: received)
+                }
+                ForEach(choices, id: \.category) { group in
+                    section(group.category.titleKey, routines: group.routines)
+                }
+                Section {
+                    row(Text("week.rest", bundle: .module), picks: nil)
+                        .accessibilityIdentifier("dayPicker.rest")
+                }
             }
-            ForEach(choices, id: \.category) { group in
-                section(group.category.titleKey, routines: group.routines)
-            }
-            Section {
-                row(Text("week.rest", bundle: .module), picks: nil)
-                    .accessibilityIdentifier("dayPicker.rest")
-            }
+            .listRowBackground(Palette.surface)
         }
     }
 
