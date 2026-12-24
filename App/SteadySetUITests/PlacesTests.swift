@@ -12,26 +12,24 @@ final class PlacesTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
         app.launch()
         skipSetup(in: app)
-        openTab("Settings", in: app)
-        app.buttons["settings.places"].tap()
-
+        let places = app.buttons["settings.places"]
+        openTab("Settings", showing: places, in: app)
         let add = app.buttons["places.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: timeout))
-        add.tap()
-        enter("Hotel", into: app.textFields["placeEditor.name"], in: app)
+        tap(places, showing: add)
+        let name = app.textFields["placeEditor.name"]
+        tap(add, showing: name)
+        enter("Hotel", into: name, in: app)
         attachScreenshot(of: app, named: "New place")
         closeScreen(with: app.buttons["placeEditor.save"])
 
         let hotel = app.buttons.containing(.staticText, identifier: "Hotel").firstMatch
         XCTAssertTrue(hotel.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Places")
-        hotel.tap()
-        let delete = app.buttons["placeEditor.delete"]
+        tap(hotel, showing: name)
         app.swipeUp()
-        XCTAssertTrue(delete.waitForExistence(timeout: timeout))
-        delete.tap()
-        app.sheets.buttons["Delete Place"].tap()
-        waitUntilGone(hotel)
+        let confirm = app.sheets.buttons["Delete Place"]
+        tap(app.buttons["placeEditor.delete"], showing: confirm)
+        tap(confirm, until: "exists == false", of: hotel)
     }
 
     @MainActor
@@ -40,19 +38,16 @@ final class PlacesTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
         app.launch()
         skipSetup(in: app)
-        openTab("Routines", in: app)
+        openTab("Routines", showing: app.buttons["routines.new"].firstMatch, in: app)
         createRoutine(named: "Push Day", in: app)
         startFirstRoutine(in: app)
 
-        let more = app.buttons["log.more"]
-        XCTAssertTrue(more.waitForExistence(timeout: timeout))
-        more.tap()
-        app.buttons["log.trainElsewhere"].tap()
-        let addPlace = app.buttons["switchPlace.add"]
-        XCTAssertTrue(addPlace.waitForExistence(timeout: timeout))
-        addPlace.tap()
-        enter("Hotel", into: app.textFields["placeEditor.name"], in: app)
-        turnOn(app.switches["placeEditor.equipment.dumbbell"].switches.firstMatch)
+        tapThrough(["log.more", "log.trainElsewhere", "switchPlace.add"], in: app)
+        let name = app.textFields["placeEditor.name"]
+        tap(app.buttons["switchPlace.add"], showing: name)
+        enter("Hotel", into: name, in: app)
+        let dumbbells = app.switches["placeEditor.equipment.dumbbell"].switches.firstMatch
+        tap(dumbbells, until: "value == '1'", of: dumbbells)
         closeScreen(with: app.buttons["placeEditor.save"])
         attachScreenshot(of: app, named: "Review a version")
         closeScreen(with: app.buttons["switchPlace.save"])

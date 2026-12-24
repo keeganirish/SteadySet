@@ -27,8 +27,7 @@ final class AppearanceTests: XCTestCase {
         choose("Dark", in: app)
         try expect(.dark, in: app)
         attachScreenshot(of: app, named: "Dark – Settings")
-        app.buttons["settings.training.profile"].tap()
-        XCTAssertTrue(app.buttons["onboarding.goal.strength"].waitForExistence(timeout: timeout))
+        tapThrough(["settings.training.profile", "onboarding.goal.strength"], in: app)
         try expect(.dark, in: app)
         attachScreenshot(of: app, named: "Dark – setup sheet")
 
@@ -37,9 +36,9 @@ final class AppearanceTests: XCTestCase {
         skipSetup(in: app)
         try expect(.dark, in: app)
         attachScreenshot(of: app, named: "Dark – Summary")
-        openTab("Routines", in: app)
-        app.buttons["routines.startEmpty"].tap()
-        XCTAssertTrue(app.buttons["log.addExercise"].firstMatch.waitForExistence(timeout: timeout))
+        let startEmpty = app.buttons["routines.startEmpty"]
+        openTab("Routines", showing: startEmpty, in: app)
+        tap(startEmpty, showing: app.buttons["log.addExercise"].firstMatch)
         try expect(.dark, in: app)
         attachScreenshot(of: app, named: "Dark – workout")
 
@@ -52,10 +51,9 @@ final class AppearanceTests: XCTestCase {
 
     @MainActor
     private func choose(_ option: String, in app: XCUIApplication) {
-        openTab("Settings", in: app)
-        let picker = app.segmentedControls["settings.appearance"]
-        XCTAssertTrue(picker.waitForExistence(timeout: timeout))
-        picker.buttons[option].tap()
+        let choice = app.segmentedControls["settings.appearance"].buttons[option]
+        openTab("Settings", showing: choice, in: app)
+        tap(choice, until: "isSelected == true", of: choice)
     }
 
     /// Retries, since the change cross-fades; each screenshot takes a noticeable part of a second.

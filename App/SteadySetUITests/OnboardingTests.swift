@@ -15,28 +15,22 @@ final class OnboardingTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["onboarding.safety"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "0 Setup – welcome")
-        tap("onboarding.start", in: app)
-        tap("onboarding.goal.muscle", in: app)
-        tap("onboarding.experience.new", in: app)
+        tapThrough(
+            ["onboarding.start", "onboarding.goal.muscle", "onboarding.experience.new", "onboarding.continue"],
+            in: app
+        )
         attachScreenshot(of: app, named: "0a Setup – training days")
-        tap("onboarding.continue", in: app)
-        tap("onboarding.equipment.fullGym", in: app)
-        tap("onboarding.continue", in: app)
-        tap("onboarding.units.lb", in: app)
-        XCTAssertTrue(app.buttons["onboarding.plan.start"].waitForExistence(timeout: timeout))
+        tapThrough(
+            [
+                "onboarding.continue", "onboarding.equipment.fullGym", "onboarding.continue", "onboarding.units.lb",
+                "onboarding.plan.start",
+            ],
+            in: app
+        )
         attachScreenshot(of: app, named: "0b Setup – recommended plan")
-        app.buttons["onboarding.plan.start"].tap()
-
-        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        tapThrough(["onboarding.plan.start", "dashboard.next.start"], in: app)
         attachScreenshot(of: app, named: "0c Summary – after setup")
-        openTab("Routines", in: app)
+        openTab("Routines", showing: app.buttons["routines.new"].firstMatch, in: app)
         XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
-    }
-
-    @MainActor
-    private func tap(_ identifier: String, in app: XCUIApplication) {
-        let button = app.buttons[identifier]
-        XCTAssertTrue(button.waitForExistence(timeout: timeout))
-        button.tap()
     }
 }
