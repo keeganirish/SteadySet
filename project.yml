@@ -1,6 +1,6 @@
-# Source of truth for the Xcode project. SteadySet.xcodeproj is generated from this file and
+# Source of truth for the Xcode project. Arlis.xcodeproj is generated from this file and
 # never committed (ADR 0003): run `xcodegen generate` after pulling or editing it.
-name: SteadySet
+name: Arlis
 options:
   deploymentTarget:
     iOS: "17.0"
@@ -31,15 +31,15 @@ packages:
   Snapshot:
     path: Packages/Data/Snapshot
 targets:
-  SteadySet:
+  Arlis:
     type: application
     platform: iOS
     sources:
-      - path: App/SteadySet
+      - path: App/Arlis
       - path: App/Shared
     configFiles:
-      Debug: App/Config/SteadySet.xcconfig
-      Release: App/Config/SteadySet.xcconfig
+      Debug: App/Config/Arlis.xcconfig
+      Release: App/Config/Arlis.xcconfig
     dependencies:
       - package: Domain
       - package: DesignSystem
@@ -53,60 +53,60 @@ targets:
       - package: Settings
       - package: Places
       - package: Snapshot
-      - target: SteadySetWidgets
+      - target: ArlisWidgets
       # Weak because iOS 17 to 18 don't have it; a normal link would stop the app from launching there.
       - sdk: DeclaredAgeRange.framework
         weak: true
-  SteadySetWidgets:
+  ArlisWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - path: App/SteadySetWidgets
+      - path: App/ArlisWidgets
       - path: App/Shared
     configFiles:
-      Debug: App/Config/SteadySetWidgets.xcconfig
-      Release: App/Config/SteadySetWidgets.xcconfig
+      Debug: App/Config/ArlisWidgets.xcconfig
+      Release: App/Config/ArlisWidgets.xcconfig
     dependencies:
       - package: DesignSystem
       - package: Snapshot
   # Compiles the app files it tests, so it runs without launching the app and its real store.
-  SteadySetTests:
+  ArlisTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: App/SteadySetTests
-      - path: App/SteadySet/AppChange.swift
-      - path: App/SteadySet/Composition/WidgetSnapshots.swift
+      - path: App/ArlisTests
+      - path: App/Arlis/AppChange.swift
+      - path: App/Arlis/Composition/WidgetSnapshots.swift
     configFiles:
-      Debug: App/Config/SteadySetTests.xcconfig
-      Release: App/Config/SteadySetTests.xcconfig
+      Debug: App/Config/ArlisTests.xcconfig
+      Release: App/Config/ArlisTests.xcconfig
     dependencies:
       - package: Domain
         products: [Domain, DomainTestDoubles]
       - package: Snapshot
-  SteadySetUITests:
+  ArlisUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: App/SteadySetUITests
+      - path: App/ArlisUITests
     configFiles:
-      Debug: App/Config/SteadySetUITests.xcconfig
-      Release: App/Config/SteadySetUITests.xcconfig
+      Debug: App/Config/ArlisUITests.xcconfig
+      Release: App/Config/ArlisUITests.xcconfig
     dependencies:
-      - target: SteadySet
+      - target: Arlis
 schemes:
-  SteadySet:
+  Arlis:
     build:
       targets:
-        SteadySet: all
+        Arlis: all
     test:
       # Recording video of UI tests takes most of an Intel CI runner's CPU and stalls the app.
       preferredScreenCaptureFormat: screenshots
       # The package unit tests run here too, on the iOS Simulator, so the coverage gate on this
       # result reflects them rather than only what the UI tests happen to touch.
       targets:
-        - SteadySetTests
-        - SteadySetUITests
+        - ArlisTests
+        - ArlisUITests
         - package: Domain/DomainTests
         - package: DesignSystem/DesignSystemTests
         - package: Persistence/PersistenceTests

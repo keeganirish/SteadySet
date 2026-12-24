@@ -1,0 +1,11 @@
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = ArlisWidgets
+PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.arlis.widgets
+INFOPLIST_KEY_CFBundleDisplayName = Arlis
+SKIP_INSTALL = YES
+
+// Widgets read the summary snapshot the app writes to this App Group (ADR 0005).
+APP_GROUP_IDENTIFIER = group.com.keeganirish.arlis
+INFOPLIST_FILE = App/ArlisWidgets/Info.plist
+CODE_SIGN_ENTITLEMENTS = App/ArlisWidgets/ArlisWidgets.entitlements

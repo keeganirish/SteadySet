@@ -6,17 +6,17 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.keeganirish.steadyset</string>
+			<string>com.keeganirish.arlis</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>steadyset</string>
+				<string>arlis</string>
 			</array>
 		</dict>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>SteadySet reads your latest body weight to estimate the calories of each workout it adds to Apple Health.</string>
+	<string>Arlis reads your latest body weight to estimate the calories of each workout it adds to Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>SteadySet adds each finished workout, with its start and end time and estimated calories, to Apple Health.</string>
+	<string>Arlis adds each finished workout, with its start and end time and estimated calories, to Apple Health.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UILaunchScreen</key>
@@ -24,15 +24,15 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
-	<key>SteadySetAppGroup</key>
+	<key>ArlisAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
-	<key>SteadySetPrivacyPolicyURL</key>
+	<key>ArlisPrivacyPolicyURL</key>
 	<string>https://steadyset.github.io/privacy/</string>
-	<key>SteadySetSafetyURL</key>
+	<key>ArlisSafetyURL</key>
 	<string>https://steadyset.github.io/safety/</string>
-	<key>SteadySetSharedWorkoutURL</key>
+	<key>ArlisSharedWorkoutURL</key>
 	<string>https://steadyset.github.io/workout/</string>
-	<key>SteadySetSupportURL</key>
+	<key>ArlisSupportURL</key>
 	<string>https://steadyset.github.io/support/</string>
 </dict>
 </plist>

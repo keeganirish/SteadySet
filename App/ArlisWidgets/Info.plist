@@ -7,7 +7,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
-	<key>SteadySetAppGroup</key>
+	<key>ArlisAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
 </dict>
 </plist>

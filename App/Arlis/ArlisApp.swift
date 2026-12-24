@@ -3,7 +3,7 @@ import LoggingViewModels
 import SwiftUI
 
 @main
-struct SteadySetApp: App {
+struct ArlisApp: App {
     /// Opened once at launch. A store that can't be opened is shown, never replaced, so a
     /// failed migration can't cost the person their history (D-05).
     /// The workout model lives as long as the app, not a view, because a widget's start

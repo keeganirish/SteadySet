@@ -3,11 +3,11 @@ import Settings
 
 /// Build-time configuration, read from Info.plist (C-13).
 enum AppConfig {
-    private static let appGroupKey = "SteadySetAppGroup"
-    private static let privacyPolicyKey = "SteadySetPrivacyPolicyURL"
-    private static let safetyKey = "SteadySetSafetyURL"
-    private static let sharedWorkoutKey = "SteadySetSharedWorkoutURL"
-    private static let supportKey = "SteadySetSupportURL"
+    private static let appGroupKey = "ArlisAppGroup"
+    private static let privacyPolicyKey = "ArlisPrivacyPolicyURL"
+    private static let safetyKey = "ArlisSafetyURL"
+    private static let sharedWorkoutKey = "ArlisSharedWorkoutURL"
+    private static let supportKey = "ArlisSupportURL"
 
     /// The App Group shared with the widgets and Live Activity, where the store lives.
     static var appGroup: String {
