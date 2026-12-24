@@ -1,0 +1,104 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_6_liveActivity"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-24 22:05:21.907710+0000 ArlisUITests-Runner[17494:54765] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 22:05:25.722.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-24 22:05:25.723.
+Test Suite 'AppStoreScreenshots' started at 2026-12-24 22:05:25.724.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_6_liveActivity]' started.
+    t =     0.00s Start Test at 2026-12-24 22:05:25.725
+    t =     0.30s Set Up
+    t =     0.32s Open com.keeganirish.arlis
+    t =     0.32s     Launch com.keeganirish.arlis
+2026-12-24 22:05:28.781 xcodebuild[16123:51223] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 22:05:28.781 xcodebuild[16123:51223] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[17494]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1062f8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10326c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    10.92s         Setting up automation session
+    t =    22.38s         Wait for com.keeganirish.arlis to idle
+    t =    24.71s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    25.76s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    25.76s         Checking existence of `"dashboard.next.start" Button`
+    t =    28.23s         Capturing element debug description
+    t =    28.77s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    28.77s         Checking existence of `"dashboard.next.start" Button`
+    t =    29.30s Tap "dashboard.next.start" Button
+    t =    29.30s     Wait for com.keeganirish.arlis to idle
+    t =    29.30s     Find the "dashboard.next.start" Button
+    t =    29.51s     Check for interrupting elements affecting "dashboard.next.start" Button
+    t =    30.04s     Synthesize event
+    t =    30.75s     Wait for com.keeganirish.arlis to idle
+    t =    32.45s Waiting 60.0s for "log.set.check" Button to exist
+    t =    33.46s     Checking `Expect predicate `existsNoRetry == 1` for object "log.set.check" Button`
+    t =    33.46s         Checking existence of `"log.set.check" Button`
+    t =    35.08s Tap "log.set.check" Button
+    t =    35.08s     Wait for com.keeganirish.arlis to idle
+    t =    35.09s     Find the "log.set.check" Button
+    t =    36.40s     Check for interrupting elements affecting "log.set.check" Button
+    t =    36.60s     Synthesize event
+    t =    36.92s     Wait for com.keeganirish.arlis to idle
+    t =    41.18s Waiting 5.0s for "Allow" Button to exist
+    t =    42.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    42.19s         Checking existence of `"Allow" Button`
+    t =    45.19s         Capturing element debug description
+    t =    46.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    46.19s         Checking existence of `"Allow" Button`
+    t =    46.32s     Checking existence of `"Allow" Button`
+    t =    46.46s Tap "Allow" Button
+    t =    46.47s     Wait for com.apple.springboard to idle
+    t =    46.47s     Find the "Allow" Button
+    t =    46.58s     Check for interrupting elements affecting "Allow" Button
+    t =    46.85s     Synthesize event
+    t =    47.15s     Wait for com.apple.springboard to idle
+    t =    48.45s Waiting 60.0s for "rest.skip" Button to exist
+    t =    49.49s     Checking `Expect predicate `existsNoRetry == 1` for object "rest.skip" Button`
+    t =    49.49s         Checking existence of `"rest.skip" Button`
+    t =    52.33s Pressing Home button
+    t =    59.82s Pressing lock button
+    t =    63.59s Pressing Home button
+    t =    66.11s Checking existence of `"Always Allow" Button`
+    t =    66.58s Checking existence of `"Allow" Button`
+    t =    66.79s Tap "Allow" Button
+    t =    66.79s     Wait for com.apple.springboard to idle
+    t =    66.80s     Find the "Allow" Button
+    t =    67.16s     Check for interrupting elements affecting "swipe-action-button-identifier" Button
+    t =    67.87s     Synthesize event
+    t =    68.37s     Wait for com.apple.springboard to idle
+    t =    73.40s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_6_liveActivity]' passed (75.238 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-24 22:06:40.966.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.238 (75.243) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-24 22:06:40.968.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.238 (75.245) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 22:06:40.969.
+	 Executed 1 test, with 0 failures (0 unexpected) in 75.238 (75.247) seconds
+2026-12-24 22:06:44.057 xcodebuild[16123:51223] [MT] IDETestOperationsObserverDebug: 110.216 elapsed -- Testing started completed.
+2026-12-24 22:06:44.059 xcodebuild[16123:51223] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 22:06:44.059 xcodebuild[16123:51223] [MT] IDETestOperationsObserverDebug: 110.216 sec, +110.216 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.24_22-04-48-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
