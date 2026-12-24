@@ -23,9 +23,7 @@ final class ReceivedWorkoutsTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: timeout))
         XCTAssertTrue(app.staticTexts["Barbell Bench Press"].exists)
         attachScreenshot(of: app, named: "Shared workouts")
-        save.tap()
-
-        XCTAssertTrue(app.staticTexts["Shared workouts saved"].waitForExistence(timeout: timeout))
+        tap(save, showing: app.staticTexts["Shared workouts saved"])
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Shared workouts saved")
@@ -40,17 +38,13 @@ final class ReceivedWorkoutsTests: XCTestCase {
         app.open(try sharedLink())
         skipSetup(in: app)
 
-        let add = app.buttons["received.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: timeout))
-        add.tap()
-        let save = app.buttons["arrange.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        tapThrough(["received.add", "arrange.save"], in: app)
         attachScreenshot(of: app, named: "Shared workouts in My Week")
-        save.tap()
+        closeScreen(with: app.buttons["arrange.save"])
 
         let monday = app.buttons["week.day.2"]
         XCTAssertTrue(monday.waitForExistence(timeout: timeout))
-        XCTAssertTrue(monday.label.contains("Push Day"))
+        XCTAssertTrue(becomesTrue("label CONTAINS 'Push Day'", of: monday))
         attachScreenshot(of: app, named: "My Week with shared workouts")
     }
 

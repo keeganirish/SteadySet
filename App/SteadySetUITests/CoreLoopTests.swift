@@ -15,7 +15,7 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        openTab("Routines", in: app)
+        openTab("Routines", showing: app.buttons["routines.new"].firstMatch, in: app)
         createRoutine(named: "Push Day", in: app)
         planFirstDay(with: "Push Day", in: app)
         attachScreenshot(of: app, named: "3 Routines")
@@ -28,21 +28,18 @@ final class CoreLoopTests: XCTestCase {
 
         check.tap()
         allowNotificationsIfAsked()
-        XCTAssertTrue(app.buttons["rest.skip"].waitForExistence(timeout: timeout))
+        let skip = app.buttons["rest.skip"]
+        if !skip.waitForExistence(timeout: timeout) { tap(check, showing: skip) }
         checkSpokenRest(in: app)
         attachScreenshot(of: app, named: "5 Set checked – resting")
 
-        app.buttons["rest.skip"].tap()
-        app.buttons["log.finish"].tap()
-        // The finish options animate in; tapping before they exist fails the test intermittently.
-        let save = app.buttons["Save Workout"]
-        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        closeScreen(with: skip)
+        tapThrough(["log.finish", "Save Workout"], in: app)
         attachScreenshot(of: app, named: "6 Finish options")
-        save.tap()
+        tapThrough(["Save Workout", "recap.done"], in: app)
         closeRecap(in: app)
 
-        openTab("Summary", in: app)
-        XCTAssertTrue(app.buttons["dashboard.next.start"].waitForExistence(timeout: timeout))
+        openTab("Summary", showing: app.buttons["dashboard.next.start"], in: app)
         XCTAssertTrue(app.descendants(matching: .any)["dashboard.muscles"].exists)
         attachScreenshot(of: app, named: "7 Summary after a workout")
 
@@ -60,27 +57,24 @@ final class CoreLoopTests: XCTestCase {
     @MainActor
     private func planFirstDay(with routine: String, in app: XCUIApplication) {
         let day = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'week.day.'")).firstMatch
-        XCTAssertTrue(day.waitForExistence(timeout: timeout))
-        day.tap()
         let rest = app.buttons["dayPicker.rest"]
-        XCTAssertTrue(rest.waitForExistence(timeout: timeout))
+        tap(day, showing: rest)
         attachScreenshot(of: app, named: "3a Day choices")
-        app.buttons["dayPicker.routine"].firstMatch.tap()
-        waitUntilGone(rest)
-        XCTAssertTrue(day.label.contains(routine))
+        tap(app.buttons["dayPicker.routine"].firstMatch, until: "exists == false", of: rest)
+        XCTAssertTrue(becomesTrue("label CONTAINS '\(routine)'", of: day))
     }
 
     /// Finds the workout in history, charts its exercise, then starts it again.
     @MainActor
     private func reviewHistory(in app: XCUIApplication) {
-        openTab("History", in: app)
+        let calendarToggle = app.buttons["history.calendar.toggle"]
+        openTab("History", showing: calendarToggle, in: app)
         XCTAssertTrue(app.staticTexts["Push Day"].waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "8 History")
-        let calendarToggle = app.buttons["history.calendar.toggle"]
-        calendarToggle.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["history.calendar"].waitForExistence(timeout: timeout))
+        let calendar = app.descendants(matching: .any)["history.calendar"]
+        tap(calendarToggle, showing: calendar)
         attachScreenshot(of: app, named: "8b History calendar")
-        calendarToggle.tap()
+        tap(calendarToggle, until: "exists == false", of: calendar)
         openProgressChart(in: app)
         startAgain(in: app)
     }
@@ -91,38 +85,30 @@ final class CoreLoopTests: XCTestCase {
         let done = app.buttons["recap.done"]
         XCTAssertTrue(done.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6b Workout recap")
-        app.buttons["endTime"].tap()
-        let save = app.buttons["endTime.save"]
-        XCTAssertTrue(save.waitForExistence(timeout: timeout))
+        tapThrough(["endTime", "endTime.save"], in: app)
         attachScreenshot(of: app, named: "6c End time")
-        closeScreen(with: save)
-        done.tap()
-        waitUntilGone(done)
+        closeScreen(with: app.buttons["endTime.save"])
+        closeScreen(with: done)
     }
 
     /// Opens the logged workout from history and its exercise's progress chart.
     @MainActor
     private func openProgressChart(in app: XCUIApplication) {
-        app.staticTexts["Push Day"].tap()
         let progress = app.buttons["progress.open"].firstMatch
-        XCTAssertTrue(progress.waitForExistence(timeout: timeout))
-        progress.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["progress.chart"].waitForExistence(timeout: timeout))
+        tap(app.staticTexts["Push Day"], showing: progress)
+        tap(progress, showing: app.descendants(matching: .any)["progress.chart"])
         attachScreenshot(of: app, named: "9 Exercise progress")
     }
 
     /// Closes the past workout and starts a new one like it from its row in history.
     @MainActor
     private func startAgain(in app: XCUIApplication) {
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         let done = app.buttons["Done"]
-        XCTAssertTrue(done.waitForExistence(timeout: timeout))
-        done.tap()
-        waitUntilGone(done)
+        tap(app.navigationBars.buttons.element(boundBy: 0), showing: done)
+        closeScreen(with: done)
         let again = app.buttons["history.repeat"]
         openMenu(of: app.staticTexts["Push Day"], showing: again)
-        again.tap()
-        XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
+        tap(again, showing: app.buttons["log.set.check"].firstMatch)
         attachScreenshot(of: app, named: "10 Started again from history")
     }
 
@@ -133,20 +119,13 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        openTab("Routines", in: app)
-        let startEmpty = app.buttons["routines.startEmpty"]
-        XCTAssertTrue(startEmpty.waitForExistence(timeout: timeout))
-        startEmpty.tap()
-
-        let addExercise = app.buttons["log.addExercise"]
-        XCTAssertTrue(addExercise.waitForExistence(timeout: timeout))
+        openTab("Routines", showing: app.buttons["routines.startEmpty"], in: app)
+        tapThrough(["routines.startEmpty", "log.addExercise"], in: app)
         attachScreenshot(of: app, named: "Empty workout")
-        addExercise.tap()
         let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
-        XCTAssertTrue(exercise.waitForExistence(timeout: timeout))
-        exercise.tap()
+        tap(app.buttons["log.addExercise"], showing: exercise)
         // The set rows exist while the picker still covers them, and a long press then is lost.
-        waitUntilGone(app.searchFields["Search exercises"])
+        tap(exercise, until: "exists == false", of: app.searchFields["Search exercises"])
 
         XCTAssertTrue(app.buttons["log.set.check"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Empty workout – exercise added")
@@ -157,14 +136,11 @@ final class CoreLoopTests: XCTestCase {
     /// Closes the plates sheet and swaps the bench press for a dumbbell press.
     @MainActor
     private func swapExercise(in app: XCUIApplication) {
-        let done = app.buttons["Done"].firstMatch
-        done.tap()
-        waitUntilGone(app.descendants(matching: .any)["plates"])
-        app.buttons["log.swap"].firstMatch.tap()
+        let plates = app.descendants(matching: .any)["plates"]
+        tap(app.buttons["Done"].firstMatch, until: "exists == false", of: plates)
         let replacement = app.buttons["Incline Dumbbell Press"]
-        XCTAssertTrue(replacement.waitForExistence(timeout: timeout))
-        replacement.tap()
-        XCTAssertTrue(app.staticTexts["Incline Dumbbell Press"].waitForExistence(timeout: timeout))
+        tap(app.buttons["log.swap"].firstMatch, showing: replacement)
+        tap(replacement, showing: app.staticTexts["Incline Dumbbell Press"])
         attachScreenshot(of: app, named: "Exercise swapped")
     }
 
@@ -173,8 +149,7 @@ final class CoreLoopTests: XCTestCase {
     private func showPlates(in app: XCUIApplication) {
         let show = app.buttons["Show Plates"]
         openMenu(of: app.staticTexts["Set 1"].firstMatch, showing: show)
-        show.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["plates"].waitForExistence(timeout: timeout))
+        tap(show, showing: app.descendants(matching: .any)["plates"])
         attachScreenshot(of: app, named: "Plates")
     }
 
@@ -185,12 +160,10 @@ final class CoreLoopTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        let card = app.buttons["dashboard.weight"]
-        XCTAssertTrue(card.waitForExistence(timeout: timeout))
-        card.tap()
-        enter("180", into: app.textFields["weight.field"], in: app)
-        app.buttons["weight.log"].tap()
-        XCTAssertTrue(app.staticTexts["180 lb"].firstMatch.waitForExistence(timeout: timeout))
+        let field = app.textFields["weight.field"]
+        tap(app.buttons["dashboard.weight"], showing: field)
+        enter("180", into: field, in: app)
+        tap(app.buttons["weight.log"], showing: app.staticTexts["180 lb"].firstMatch)
         attachScreenshot(of: app, named: "Body weight")
     }
 
@@ -201,14 +174,10 @@ final class CoreLoopTests: XCTestCase {
         let routine = app.staticTexts[exerciseName].firstMatch
         if !routine.exists { app.swipeUp() }
         openMenu(of: routine, showing: share)
-        share.tap()
-
         let copy = app.buttons["share.copy"].firstMatch
-        XCTAssertTrue(copy.waitForExistence(timeout: timeout))
-        copy.tap()
-        XCTAssertTrue(app.buttons["Link Copied"].firstMatch.waitForExistence(timeout: timeout))
+        tap(share, showing: copy)
+        tap(copy, showing: app.buttons["Link Copied"].firstMatch)
         attachScreenshot(of: app, named: "3 Share routines")
-        app.buttons["share.done"].firstMatch.tap()
-        waitUntilGone(copy)
+        tap(app.buttons["share.done"].firstMatch, until: "exists == false", of: copy)
     }
 }

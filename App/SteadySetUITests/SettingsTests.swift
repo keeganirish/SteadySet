@@ -13,24 +13,19 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        openTab("Settings", in: app)
-        let units = app.segmentedControls["settings.units"]
-        XCTAssertTrue(units.waitForExistence(timeout: timeout))
-        units.buttons["Kilograms"].tap()
+        let kilograms = app.segmentedControls["settings.units"].buttons["Kilograms"]
+        openTab("Settings", showing: kilograms, in: app)
+        tap(kilograms, until: "isSelected == true", of: kilograms)
         app.steppers["settings.rest"].buttons.element(boundBy: 1).tap()
         attachScreenshot(of: app, named: "9 Settings")
 
         // Delete All Data is the last section, below the fold on smaller screens.
         let erase = app.buttons["settings.erase"]
         app.swipeUp()
-        XCTAssertTrue(erase.waitForExistence(timeout: timeout))
-        erase.tap()
         let confirm = app.sheets.buttons["Delete All Data"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: timeout))
+        tap(erase, showing: confirm)
         attachScreenshot(of: app, named: "10 Delete all data")
-        confirm.tap()
-
-        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: timeout))
+        tap(confirm, showing: app.buttons["onboarding.skip"])
     }
 
     @MainActor
@@ -40,16 +35,13 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        openTab("Settings", in: app)
+        openTab("Settings", showing: app.segmentedControls["settings.units"], in: app)
         let privacy = app.buttons["settings.privacy"]
-        XCTAssertTrue(app.segmentedControls["settings.units"].waitForExistence(timeout: timeout))
         app.swipeUp()
         XCTAssertTrue(privacy.waitForExistence(timeout: timeout))
         XCTAssertTrue(app.descendants(matching: .any)["settings.safety"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["settings.support"].exists)
-        privacy.tap()
-
-        XCTAssertTrue(app.staticTexts["Stays on This iPhone"].waitForExistence(timeout: timeout))
+        tap(privacy, showing: app.staticTexts["Stays on This iPhone"])
         attachScreenshot(of: app, named: "Privacy")
 
         // The policy link is the last row, up to two screens down on a small iPhone.
@@ -66,12 +58,8 @@ final class SettingsTests: XCTestCase {
         app.launch()
         skipSetup(in: app)
 
-        openTab("Settings", in: app)
-        tap("settings.training.findPlan", in: app)
-        answerQuestions(in: app)
-        tap("onboarding.plan.start", in: app)
-
-        openTab("Routines", in: app)
+        findPlan(in: app)
+        openTab("Routines", showing: app.buttons["routines.new"].firstMatch, in: app)
         XCTAssertTrue(app.staticTexts["Full Body A"].waitForExistence(timeout: timeout))
     }
 
@@ -81,36 +69,28 @@ final class SettingsTests: XCTestCase {
         app.launchArguments = ["--in-memory-store"]
         app.launch()
         skipSetup(in: app)
-        openTab("Settings", in: app)
-        tap("settings.training.findPlan", in: app)
-        answerQuestions(in: app)
-        tap("onboarding.plan.start", in: app)
+        findPlan(in: app)
 
-        openTab("Routines", in: app)
-        tap("week.autofill", in: app)
-        XCTAssertTrue(app.staticTexts["Full Body A, matches your strength goal"].waitForExistence(timeout: timeout))
+        let autofill = app.buttons["week.autofill"]
+        openTab("Routines", showing: autofill, in: app)
+        tap(autofill, showing: app.staticTexts["Full Body A, matches your strength goal"])
         attachScreenshot(of: app, named: "Autofill")
-        tap("onboarding.plan.start", in: app)
-
-        XCTAssertTrue(app.staticTexts["My Week filled"].waitForExistence(timeout: timeout))
+        tap(app.buttons["onboarding.plan.start"], showing: app.staticTexts["My Week filled"])
         attachScreenshot(of: app, named: "Autofill undo")
     }
 
-    /// Every setup question: strength, experienced, the suggested days, dumbbells, kilograms.
+    /// Starts a plan from Settings: strength, experienced, the suggested days, dumbbells, kilograms.
     @MainActor
-    private func answerQuestions(in app: XCUIApplication) {
-        tap("onboarding.goal.strength", in: app)
-        tap("onboarding.experience.experienced", in: app)
-        tap("onboarding.continue", in: app)
-        tap("onboarding.equipment.dumbbells", in: app)
-        tap("onboarding.continue", in: app)
-        tap("onboarding.units.kg", in: app)
-    }
-
-    @MainActor
-    private func tap(_ identifier: String, in app: XCUIApplication) {
-        let button = app.buttons[identifier]
-        XCTAssertTrue(button.waitForExistence(timeout: timeout))
-        button.tap()
+    private func findPlan(in app: XCUIApplication) {
+        let find = "settings.training.findPlan"
+        openTab("Settings", showing: app.buttons[find], in: app)
+        tapThrough(
+            [
+                find, "onboarding.goal.strength", "onboarding.experience.experienced", "onboarding.continue",
+                "onboarding.equipment.dumbbells", "onboarding.continue", "onboarding.units.kg", "onboarding.plan.start",
+            ],
+            in: app
+        )
+        closeScreen(with: app.buttons["onboarding.plan.start"])
     }
 }
