@@ -50,11 +50,15 @@ private struct EndTimeEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker(selection: $endedAt, in: edit.range) {
-                    Text("endTime.title", bundle: .module)
+                Group {
+                    DatePicker(selection: $endedAt, in: edit.range) {
+                        Text("endTime.title", bundle: .module)
+                    }
                 }
+                .listRowBackground(Palette.surface)
             }
             .tint(Palette.accent)
+            .screenBackground()
             .navigationTitle(Text("endTime.edit", bundle: .module))
             .toolbar { toolbar }
         }
