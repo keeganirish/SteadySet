@@ -72,14 +72,19 @@ extension DashboardView {
     }
 }
 
-/// The rounded surface every summary card sits on.
+/// The rounded surface every summary card sits on. `isPanel` marks the one to act on now.
 struct Card<Content: View>: View {
+    var isPanel = false
     @ViewBuilder let content: Content
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Spacing.large)
-            .background(Palette.surface, in: .rect(cornerRadius: Radius.large, style: .continuous))
+            .padding(isPanel ? Spacing.xLarge : Spacing.large)
+            .background(fill, in: .rect(cornerRadius: Radius.large, style: .continuous))
+    }
+
+    private var fill: AnyShapeStyle {
+        isPanel ? AnyShapeStyle(Palette.panel) : AnyShapeStyle(Palette.surface)
     }
 }
