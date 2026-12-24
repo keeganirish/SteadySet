@@ -95,8 +95,7 @@ final class CoreLoopTests: XCTestCase {
         let save = app.buttons["endTime.save"]
         XCTAssertTrue(save.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "6c End time")
-        save.tap()
-        waitUntilGone(save)
+        closeScreen(with: save)
         done.tap()
         waitUntilGone(done)
     }
