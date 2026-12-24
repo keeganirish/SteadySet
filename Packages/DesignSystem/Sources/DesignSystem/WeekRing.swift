@@ -3,6 +3,12 @@ import SwiftUI
 /// The app icon's ring: one segment per day of the week, clockwise from the top, each drawn by
 /// what the day came to. Kinds differ in shape as well as colour, as ``DayMarker``'s do.
 public struct WeekRing: View {
+    /// The ring as it is on the app icon, for places without a week to show.
+    public static let mark = Self(
+        days: [.done, .done, .done, .done, .done, .planned, .planned],
+        lineWidth: Size.weekRingStroke
+    )
+
     private let days: [DayMarker.Kind]
     private let initials: [String]
     private let lineWidth: CGFloat
