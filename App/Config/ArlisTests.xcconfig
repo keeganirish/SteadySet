@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = ArlisTests
+PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.arlis.tests

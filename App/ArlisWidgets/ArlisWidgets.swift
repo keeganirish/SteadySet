@@ -1,9 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-/// Every widget SteadySet offers.
+/// Every widget Arlis offers.
 @main
-struct SteadySetWidgets: WidgetBundle {
+struct ArlisWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         StreakWidget()

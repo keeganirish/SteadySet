@@ -1,4 +1,0 @@
-#include "Shared.xcconfig"
-
-PRODUCT_NAME = SteadySetTests
-PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.steadyset.tests
