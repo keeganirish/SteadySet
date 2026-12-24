@@ -19,8 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: dark-lists, runner: macos-26-intel, appearance: dark, tests: "test_1_browse test_8_moreScreens" }
-          - { name: widgets, runner: macos-latest, appearance: light, tests: "test_5_widgets test_6_liveActivity" }
+          - { name: dark-lists, runner: macos-latest, appearance: dark, tests: "test_1_browse test_8_moreScreens test_2_workout" }
+          - { name: dark, runner: macos-latest, appearance: dark, tests: "test_7_largestText test_9_largestBrowse" }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
