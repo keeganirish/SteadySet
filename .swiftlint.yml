@@ -1,4 +1,4 @@
-# SwiftLint config for SteadySet. Rule IDs in comments map to ENGINEERING.md.
+# SwiftLint config for Arlis. Rule IDs in comments map to ENGINEERING.md.
 # Formatting is owned by `swift format`; SwiftLint covers semantics and boundaries.
 # Custom-rule regexes run with "dot matches newline", so use [^\n]* rather than .*
 # Errors fail CI; warnings surface as PR annotations.

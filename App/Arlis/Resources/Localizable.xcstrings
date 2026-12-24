@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SteadySet couldn't open its data, and left it untouched. Restart the app; if this keeps happening, update SteadySet before logging more."
+            "value" : "Arlis couldn't open its data, and left it untouched. Restart the app; if this keeps happening, update Arlis before logging more."
           }
         }
       }

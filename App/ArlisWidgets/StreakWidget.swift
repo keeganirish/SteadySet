@@ -3,7 +3,7 @@ import Snapshot
 import SwiftUI
 import WidgetKit
 
-/// The daily streak, with this week's finished workout days on SteadySet's ring.
+/// The daily streak, with this week's finished workout days on Arlis's ring.
 struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetKind.streak, provider: SummaryProvider()) { entry in

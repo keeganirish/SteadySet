@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Checks a built SteadySet.app for problems that App Store Connect rejects after upload, or that
+# Checks a built Arlis.app for problems that App Store Connect rejects after upload, or that
 # only show up on a device: mismatched versions, a missing privacy manifest, lost entitlements.
-# Usage: check-release-app.sh <path/to/SteadySet.app>
+# Usage: check-release-app.sh <path/to/Arlis.app>
 set -euo pipefail
-app="${1:?usage: check-release-app.sh <path/to/SteadySet.app>}"
-readonly BUNDLE_ID="com.keeganirish.steadyset"
+app="${1:?usage: check-release-app.sh <path/to/Arlis.app>}"
+readonly BUNDLE_ID="com.keeganirish.arlis"
 readonly APP_GROUP="group.${BUNDLE_ID}"
-widgets="$app/PlugIns/SteadySetWidgets.appex"
+widgets="$app/PlugIns/ArlisWidgets.appex"
 status=0
 
 expect() {
@@ -42,7 +42,7 @@ expect "age range entitlement" true \
   "$(plist_value "$entitlements/app.plist" com.apple.developer.declared-age-range)"
 # A normal link to a framework iOS 17 doesn't have would stop the app from launching there.
 expect "age range framework links" weak \
-  "$(otool -L "$app/SteadySet" | awk '/DeclaredAgeRange/ { print (/weak/ ? "weak" : "required") }')"
+  "$(otool -L "$app/Arlis" | awk '/DeclaredAgeRange/ { print (/weak/ ? "weak" : "required") }')"
 expect "app group" "$APP_GROUP" "$(plist_value "$entitlements/app.plist" com.apple.security.application-groups:0)"
 expect "widgets app group" "$APP_GROUP" \
   "$(plist_value "$entitlements/widgets.plist" com.apple.security.application-groups:0)"

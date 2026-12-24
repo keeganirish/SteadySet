@@ -49,7 +49,7 @@ xcode_report() {
   jq -n --argjson covered "$1" \
     '{path: "/repo/Packages/Domain/Sources/Domain/File.swift", executableLines: 100} as $file
       | {targets: [
-          {name: "SteadySet.app", files: [$file + {coveredLines: 10}]},
+          {name: "Arlis.app", files: [$file + {coveredLines: 10}]},
           {name: "DomainTests.xctest", files: [$file + {coveredLines: $covered}]}
         ]}' > "$work/xccov.json"
 }

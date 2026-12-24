@@ -14,7 +14,7 @@ struct SummaryEntry: TimelineEntry {
 /// Turns the snapshot the app writes (ADR 0005) into a timeline: one entry now and one at each
 /// following midnight, after which WidgetKit asks again.
 struct SummaryProvider: TimelineProvider {
-    private static let appGroupKey = "SteadySetAppGroup"
+    private static let appGroupKey = "ArlisAppGroup"
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "widgets")
 
     func placeholder(in context: Context) -> SummaryEntry {

@@ -1,5 +1,0 @@
-#include "Shared.xcconfig"
-
-PRODUCT_NAME = SteadySetUITests
-PRODUCT_BUNDLE_IDENTIFIER = com.keeganirish.steadyset.uitests
-TEST_TARGET_NAME = SteadySet

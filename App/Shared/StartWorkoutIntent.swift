@@ -39,7 +39,7 @@ enum WidgetActions {
 
 /// The link a widget opens to bring the app to a routine's workout.
 enum WorkoutLink {
-    private static let scheme = "steadyset"
+    private static let scheme = "arlis"
     private static let workoutHost = "workout"
 
     /// The app starts that routine's workout, or shows the one in progress.

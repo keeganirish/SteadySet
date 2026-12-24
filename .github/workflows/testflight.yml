@@ -46,18 +46,18 @@ jobs:
           source ci.env
           xcodebuild archive \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release \
-            -destination "generic/platform=iOS" -archivePath build/SteadySet.xcarchive \
+            -destination "generic/platform=iOS" -archivePath build/Arlis.xcarchive \
             CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
       - name: Check the archived app
-        run: bash scripts/check-release-app.sh build/SteadySet.xcarchive/Products/Applications/SteadySet.app
+        run: bash scripts/check-release-app.sh build/Arlis.xcarchive/Products/Applications/Arlis.app
       # Artifacts drop file permissions, so the archive travels as a tarball.
       - name: Pack archive
-        run: tar -czf build/SteadySet.xcarchive.tgz -C build SteadySet.xcarchive
+        run: tar -czf build/Arlis.xcarchive.tgz -C build Arlis.xcarchive
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive
-          path: build/SteadySet.xcarchive.tgz
+          path: build/Arlis.xcarchive.tgz
           retention-days: 7
           if-no-files-found: error
 
@@ -77,7 +77,7 @@ jobs:
           name: archive
           path: build
       - name: Unpack archive
-        run: tar -xzf build/SteadySet.xcarchive.tgz -C build
+        run: tar -xzf build/Arlis.xcarchive.tgz -C build
       - name: Write App Store Connect key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -99,14 +99,14 @@ jobs:
           cp App/Config/ExportOptions.plist "$options"
           plutil -insert teamID -string "$TEAM_ID" "$options"
           export_archive() {
-            xcodebuild -exportArchive -archivePath build/SteadySet.xcarchive \
+            xcodebuild -exportArchive -archivePath build/Arlis.xcarchive \
               -exportOptionsPlist "$options" -exportPath "$1" -allowProvisioningUpdates \
               -authenticationKeyPath "$RUNNER_TEMP/asc-key.p8" \
               -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           }
           export_archive build/export
-          unzip -q build/export/SteadySet.ipa -d build/ipa
-          bash scripts/check-release-app.sh build/ipa/Payload/SteadySet.app
+          unzip -q build/export/Arlis.ipa -d build/ipa
+          bash scripts/check-release-app.sh build/ipa/Payload/Arlis.app
           plutil -replace destination -string upload "$options"
           export_archive build/upload
       - name: Delete App Store Connect key
