@@ -1,4 +1,4 @@
-# SteadySet Engineering Rules
+# Arlis Engineering Rules
 
 These rules apply to every file in this repository, whether a person or a coding agent
 wrote it. The standard: a senior iOS engineer reviewing any file finds nothing to flag. The

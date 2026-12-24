@@ -7,7 +7,7 @@
 ```sh
 bash scripts/bootstrap.sh                  # installs git hooks from .githooks/
 brew install xcodegen swiftlint gitleaks periphery  # xcodegen required; the rest also run in CI
-xcodegen generate                          # creates SteadySet.xcodeproj from project.yml
+xcodegen generate                          # creates Arlis.xcodeproj from project.yml
 ```
 
 `swift format` ships with Xcode 16 and later.

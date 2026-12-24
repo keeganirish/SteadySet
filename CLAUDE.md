@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-SteadySet: free iOS strength tracker. Swift 6 / SwiftUI, iOS 17+, SwiftData local-first,
+Arlis: free iOS strength tracker. Swift 6 / SwiftUI, iOS 17+, SwiftData local-first,
 Supabase Free for sync, MVVM, feature modules as local Swift packages.
 
 **Read before writing code:** `ENGINEERING.md` (rules), `docs/patterns/` (canonical

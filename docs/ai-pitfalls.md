@@ -1,6 +1,6 @@
 # Failure modes of AI-written codebases
 
-Sources behind the SteadySet engineering rules, collected 2026-12-18. Each rule in
+Sources behind the Arlis engineering rules, collected 2026-12-18. Each rule in
 [`ENGINEERING.md`](../ENGINEERING.md) maps to a row below.
 
 ## 1. Documented cases
@@ -27,7 +27,7 @@ protocols everywhere, `Manager`/`Helper`/`Util` types, catch-all `catch { print(
 three files, enormous single commits, README claims nobody verified, and tests that
 assert a mock returned what the mock was told to return.
 
-## 3. Risks specific to SteadySet
+## 3. Risks specific to Arlis
 
 | Risk | Why it applies here | Rule IDs |
 |---|---|---|

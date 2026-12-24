@@ -1,4 +1,4 @@
-# SteadySet
+# Arlis
 
 A free, ad-free strength-training tracker for iOS: fast set logging, daily streaks and
 widgets, built offline-first in SwiftUI.
@@ -15,7 +15,7 @@ Screenshots are from the iOS Simulator with sample training data.
 ## Purpose
 
 Many lifting apps put features behind a subscription or surround the logging screen with
-social feeds and upsells. SteadySet has nothing behind a paywall, and a set done as planned
+social feeds and upsells. Arlis has nothing behind a paywall, and a set done as planned
 takes one tap to log.
 
 ## v1 scope
@@ -94,7 +94,7 @@ against. Security reports: see [`SECURITY.md`](SECURITY.md).
 
 ## How this was built
 
-I directed SteadySet and set its standards. Claude wrote the code.
+I directed Arlis and set its standards. Claude wrote the code.
 
 My part:
 
@@ -128,5 +128,5 @@ scripts/verify.sh      # same checks as CI; the app build and UI tests need macO
 
 Code is released under the [MIT License](LICENSE).
 
-The SteadySet name, logo and app icon are not covered by the MIT License and may not be
+The Arlis name, logo and app icon are not covered by the MIT License and may not be
 used to identify a fork or derivative app.
