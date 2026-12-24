@@ -36,10 +36,7 @@ extension XCTestCase {
         XCTAssertTrue(newRoutine.waitForExistence(timeout: timeout))
         newRoutine.tap()
 
-        let nameField = app.textFields["routineEditor.name"]
-        XCTAssertTrue(nameField.waitForExistence(timeout: timeout))
-        nameField.tap()
-        nameField.typeText(name)
+        enter(name, into: app.textFields["routineEditor.name"], in: app)
 
         app.buttons["routineEditor.addExercise"].tap()
         let exercise = app.buttons.containing(.staticText, identifier: exerciseName).firstMatch
@@ -101,6 +98,15 @@ extension XCTestCase {
             element.press(forDuration: Self.longPress)
         }
         XCTAssertTrue(item.waitForExistence(timeout: timeout))
+    }
+
+    /// Types into a field once the keyboard is up. A tap while the field's screen slides in can be lost.
+    @MainActor
+    func enter(_ text: String, into field: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(field.waitForExistence(timeout: timeout))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: Self.screenChange) { field.tap() }
+        field.typeText(text)
     }
 
     /// Keeps a screenshot in the result bundle; CI exports these as the PR's preview.

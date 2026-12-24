@@ -19,9 +19,7 @@ final class PlacesTests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: timeout))
         add.tap()
         let name = app.textFields["placeEditor.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: timeout))
-        name.tap()
-        name.typeText("Hotel")
+        enter("Hotel", into: name, in: app)
         attachScreenshot(of: app, named: "New place")
         app.buttons["placeEditor.save"].tap()
 
@@ -56,9 +54,7 @@ final class PlacesTests: XCTestCase {
         XCTAssertTrue(addPlace.waitForExistence(timeout: timeout))
         addPlace.tap()
         let name = app.textFields["placeEditor.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: timeout))
-        name.tap()
-        name.typeText("Hotel")
+        enter("Hotel", into: name, in: app)
         app.switches["placeEditor.equipment.dumbbell"].switches.firstMatch.tap()
         app.buttons["placeEditor.save"].tap()
         waitUntilGone(name)

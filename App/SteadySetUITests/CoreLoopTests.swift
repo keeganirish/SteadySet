@@ -189,10 +189,7 @@ final class CoreLoopTests: XCTestCase {
         let card = app.buttons["dashboard.weight"]
         XCTAssertTrue(card.waitForExistence(timeout: timeout))
         card.tap()
-        let field = app.textFields["weight.field"]
-        XCTAssertTrue(field.waitForExistence(timeout: timeout))
-        field.tap()
-        field.typeText("180")
+        enter("180", into: app.textFields["weight.field"], in: app)
         app.buttons["weight.log"].tap()
         XCTAssertTrue(app.staticTexts["180 lb"].firstMatch.waitForExistence(timeout: timeout))
         attachScreenshot(of: app, named: "Body weight")
