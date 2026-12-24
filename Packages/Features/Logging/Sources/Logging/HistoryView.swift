@@ -55,16 +55,19 @@ public struct HistoryView: View {
 
     private var list: some View {
         List {
-            if showsCalendar {
-                Section {
-                    HistoryCalendar(model: model)
+            Group {
+                if showsCalendar {
+                    Section {
+                        HistoryCalendar(model: model)
+                    }
+                }
+                ForEach(model.results) { entry in
+                    row(for: entry)
                 }
             }
-            ForEach(model.results) { entry in
-                row(for: entry)
-            }
+            .listRowBackground(Palette.surface)
         }
-        .scrollContentBackground(.hidden)
+        .screenBackground()
     }
 
     private func row(for entry: HistoryEntry) -> some View {
@@ -155,25 +158,53 @@ private struct HistoryRow: View {
 
     let entry: HistoryEntry
 
+    @ScaledMetric(relativeTo: .title2) private var tileWidth = Size.dateTile
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xSmall) {
-            HStack {
+        layout {
+            dateTile
+            VStack(alignment: .leading, spacing: Spacing.xSmall) {
                 title
-                Spacer()
-                Text(entry.workout.startedAt, format: .dateTime.weekday(.abbreviated).month().day())
+                Text(verbatim: entry.exerciseNames.formatted(.list(type: .and)))
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
+                    .lineLimit(Self.summaryLineLimit)
+                detail
+                    .font(.setHint)
+                    .foregroundStyle(Palette.secondaryText)
             }
-            Text(verbatim: entry.exerciseNames.formatted(.list(type: .and)))
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondaryText)
-                .lineLimit(Self.summaryLineLimit)
-            Text("history.sets \(entry.setCount)", bundle: .module)
-                .font(.setHint)
-                .foregroundStyle(Palette.secondaryText)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, Spacing.xSmall)
         .contentShape(.rect)
+    }
+
+    /// Beside the date, or below it at accessibility text sizes.
+    private var layout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xSmall))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.medium))
+    }
+
+    private var detail: Text {
+        let weekday = Text(entry.workout.startedAt, format: .dateTime.weekday(.wide))
+        let sets = Text("history.sets \(entry.setCount)", bundle: .module)
+        return Text("history.detail \(weekday) \(sets)", bundle: .module)
+    }
+
+    private var dateTile: some View {
+        VStack(spacing: Spacing.xxSmall) {
+            Text(entry.workout.startedAt, format: .dateTime.month(.abbreviated))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+            Text(entry.workout.startedAt, format: .dateTime.day())
+                .font(.dateValue)
+                .foregroundStyle(Palette.primaryText)
+        }
+        .frame(minWidth: tileWidth)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(entry.workout.startedAt, format: .dateTime.month(.wide).day()))
     }
 
     @ViewBuilder private var title: some View {
