@@ -2,11 +2,11 @@
 ///
 /// Kept apart from SwiftUI so the values can be checked for contrast in tests.
 struct Swatch {
-    static let accent = Self(light: 0x1F5F4A, dark: 0x4FA383)
-    static let accentFill = Self(light: 0x1F5F4A, dark: 0x2F7D60)
+    static let accent = Self(light: 0x1F4570, dark: 0x6B9FD8)
+    static let accentFill = Self(light: 0x1F4570, dark: 0x356BA8)
     static let background = Self(light: 0xF6F5F1, dark: 0x0E0F0E)
     static let surface = Self(light: 0xFFFFFF, dark: 0x1B1D1C)
-    static let completedSurface = Self(light: 0xE3EFEA, dark: 0x16302A)
+    static let completedSurface = Self(light: 0xE4ECF5, dark: 0x172A40)
     static let primaryText = Self(light: 0x121413, dark: 0xF1F1EC)
     static let secondaryText = Self(light: 0x5D635F, dark: 0x9EA5A0)
 
