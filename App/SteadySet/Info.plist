@@ -27,12 +27,12 @@
 	<key>SteadySetAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
 	<key>SteadySetPrivacyPolicyURL</key>
-	<string>https://keeganirish.github.io/SteadySet/privacy/</string>
+	<string>https://steadyset.github.io/privacy/</string>
 	<key>SteadySetSafetyURL</key>
-	<string>https://keeganirish.github.io/SteadySet/safety/</string>
+	<string>https://steadyset.github.io/safety/</string>
 	<key>SteadySetSharedWorkoutURL</key>
 	<string>https://steadyset.github.io/workout/</string>
 	<key>SteadySetSupportURL</key>
-	<string>https://keeganirish.github.io/SteadySet/support/</string>
+	<string>https://steadyset.github.io/support/</string>
 </dict>
 </plist>
