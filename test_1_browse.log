@@ -1,0 +1,135 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_1_browse"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+
+2026-12-24 05:39:32.652329+0000 SteadySetUITests-Runner[32132:97865] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 05:39:36.738.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-24 05:39:36.739.
+Test Suite 'AppStoreScreenshots' started at 2026-12-24 05:39:36.739.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' started.
+    t =     0.00s Start Test at 2026-12-24 05:39:36.742
+    t =     0.02s Set Up
+    t =     0.03s Open com.keeganirish.steadyset
+2026-12-24 05:39:36.968 xcodebuild[31222:95576] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 05:39:36.968 xcodebuild[31222:95576] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.03s     Launch com.keeganirish.steadyset
+    t =     6.44s         Setting up automation session
+    t =    14.78s         Wait for com.keeganirish.steadyset to idle
+    t =    18.33s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    19.35s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    19.36s         Checking existence of `"dashboard.next.start" Button`
+    t =    23.35s Tap "Routines" Button
+    t =    23.35s     Wait for com.keeganirish.steadyset to idle
+    t =    23.36s     Find the "Routines" Button
+    t =    23.84s     Check for interrupting elements affecting "Routines" Button
+    t =    24.02s     Synthesize event
+    t =    24.37s     Wait for com.keeganirish.steadyset to idle
+    t =    29.22s Waiting 60.0s for "Push Day" StaticText to exist
+    t =    30.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    30.26s         Checking existence of `"Push Day" StaticText`
+    t =    33.85s Waiting 60.0s for "routines.share" Button to exist
+    t =    34.88s     Checking `Expect predicate `existsNoRetry == 1` for object "routines.share" Button`
+    t =    34.89s         Checking existence of `"routines.share" Button`
+    t =    35.10s Tap "routines.share" Button
+    t =    35.10s     Wait for com.keeganirish.steadyset to idle
+    t =    35.11s     Find the "routines.share" Button
+    t =    35.34s     Check for interrupting elements affecting "routines.share" Button
+    t =    35.54s     Synthesize event
+    t =    35.90s     Wait for com.keeganirish.steadyset to idle
+    t =    39.61s Waiting 60.0s for "share.copy" Button to exist
+    t =    40.68s     Checking `Expect predicate `existsNoRetry == 1` for object "share.copy" Button`
+    t =    40.68s         Checking existence of `"share.copy" Button`
+    t =    42.65s Waiting 60.0s for "share.done" Button to exist
+    t =    43.66s     Checking `Expect predicate `existsNoRetry == 1` for object "share.done" Button`
+    t =    43.66s         Checking existence of `"share.done" Button`
+    t =    43.81s Tap "share.done" Button
+    t =    43.81s     Wait for com.keeganirish.steadyset to idle
+    t =    43.82s     Find the "share.done" Button
+    t =    44.03s     Check for interrupting elements affecting "share.done" Button
+    t =    44.35s     Synthesize event
+    t =    44.73s     Wait for com.keeganirish.steadyset to idle
+    t =    47.00s Checking `Expect predicate `exists == 0` for object "share.copy" Button`
+    t =    47.00s     Checking existence of `"share.copy" Button`
+    t =    47.67s Tap "History" Button
+    t =    47.67s     Wait for com.keeganirish.steadyset to idle
+    t =    47.68s     Find the "History" Button
+    t =    47.76s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    47.97s     Synthesize event
+    t =    48.33s     Wait for com.keeganirish.steadyset to idle
+    t =    57.20s Waiting 60.0s for "Push Day" StaticText to exist
+    t =    58.20s     Checking `Expect predicate `existsNoRetry == 1` for object "Push Day" StaticText`
+    t =    58.20s         Checking existence of `"Push Day" StaticText`
+    t =    60.80s Tap "history.calendar.toggle" Button
+    t =    60.80s     Wait for com.keeganirish.steadyset to idle
+    t =    60.81s     Find the "history.calendar.toggle" Button
+    t =    61.02s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    61.23s     Synthesize event
+    t =    61.59s     Wait for com.keeganirish.steadyset to idle
+    t =    62.97s Waiting 60.0s for "history.calendar" Any to exist
+    t =    63.97s     Checking `Expect predicate `existsNoRetry == 1` for object "history.calendar" Any`
+    t =    63.97s         Checking existence of `"history.calendar" Any`
+    t =    66.12s Tap "history.calendar.toggle" Button
+    t =    66.12s     Wait for com.keeganirish.steadyset to idle
+    t =    66.13s     Find the "history.calendar.toggle" Button
+    t =    66.40s     Check for interrupting elements affecting "history.calendar.toggle" Button
+    t =    66.61s     Synthesize event
+    t =    66.97s     Wait for com.keeganirish.steadyset to idle
+    t =    67.99s Tap "Push Day" StaticText
+    t =    67.99s     Wait for com.keeganirish.steadyset to idle
+    t =    68.00s     Find the "Push Day" StaticText
+    t =    68.85s     Check for interrupting elements affecting "Push Day" StaticText
+    t =    69.16s     Synthesize event
+    t =    69.50s     Wait for com.keeganirish.steadyset to idle
+    t =    71.20s Waiting 60.0s for "progress.open" Button to exist
+    t =    72.29s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.open" Button`
+    t =    72.29s         Checking existence of `"progress.open" Button`
+    t =    73.00s Tap "progress.open" Button
+    t =    73.00s     Wait for com.keeganirish.steadyset to idle
+    t =    73.10s     Find the "progress.open" Button
+    t =    73.54s     Check for interrupting elements affecting "progress.open" Button
+    t =    73.87s     Synthesize event
+    t =    74.18s     Wait for com.keeganirish.steadyset to idle
+    t =    74.37s Waiting 60.0s for "progress.chart" Any to exist
+    t =    75.42s     Checking `Expect predicate `existsNoRetry == 1` for object "progress.chart" Any`
+    t =    75.42s         Checking existence of `"progress.chart" Any`
+    t =    76.73s Tap "Top Set" Button
+    t =    76.73s     Wait for com.keeganirish.steadyset to idle
+    t =    77.74s     Find the "Top Set" Button
+    t =    78.50s     Check for interrupting elements affecting "Top Set" Button
+    t =    78.79s     Synthesize event
+    t =    79.19s     Wait for com.keeganirish.steadyset to idle
+    t =    82.18s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_1_browse]' passed (82.712 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-24 05:40:59.454.
+	 Executed 1 test, with 0 failures (0 unexpected) in 82.712 (82.715) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-24 05:40:59.455.
+	 Executed 1 test, with 0 failures (0 unexpected) in 82.712 (82.716) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 05:40:59.457.
+	 Executed 1 test, with 0 failures (0 unexpected) in 82.712 (82.718) seconds
+2026-12-24 05:42:03.697 xcodebuild[31222:95576] [MT] IDETestOperationsObserverDebug: 160.207 elapsed -- Testing started completed.
+2026-12-24 05:42:03.698 xcodebuild[31222:95576] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 05:42:03.698 xcodebuild[31222:95576] [MT] IDETestOperationsObserverDebug: 160.207 sec, +160.207 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.24_05-39-22-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
