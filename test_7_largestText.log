@@ -1,0 +1,110 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project SteadySet.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:SteadySetUITests/AppStoreScreenshots/test_7_largestText"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+
+2026-12-24 05:43:03.903886+0000 SteadySetUITests-Runner[40287:119851] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-24 05:43:07.023.
+Test Suite 'SteadySetUITests.xctest' started at 2026-12-24 05:43:07.025.
+Test Suite 'AppStoreScreenshots' started at 2026-12-24 05:43:07.026.
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_7_largestText]' started.
+    t =     0.00s Start Test at 2026-12-24 05:43:07.033
+    t =     0.03s Set Up
+    t =     0.10s Open com.keeganirish.steadyset
+    t =     0.12s     Launch com.keeganirish.steadyset
+2026-12-24 05:43:07.266 xcodebuild[40237:119387] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-24 05:43:07.288 xcodebuild[40237:119387] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.62s         Setting up automation session
+    t =     9.70s         Wait for com.keeganirish.steadyset to idle
+    t =    12.33s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    13.35s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    13.35s         Checking existence of `"dashboard.next.start" Button`
+    t =    14.42s         Capturing element debug description
+    t =    15.34s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    15.34s         Checking existence of `"dashboard.next.start" Button`
+    t =    15.60s Tap "dashboard.next.start" Button
+    t =    15.60s     Wait for com.keeganirish.steadyset to idle
+    t =    16.54s     Find the "dashboard.next.start" Button
+    t =    16.82s     Check for interrupting elements affecting "dashboard.next.start" Button
+    t =    16.96s     Synthesize event
+    t =    17.27s     Wait for com.keeganirish.steadyset to idle
+    t =    18.94s Checking existence of `"log.set.check" Button`
+    t =    20.25s Swipe up Target Application 'com.keeganirish.steadyset'
+    t =    20.25s     Wait for com.keeganirish.steadyset to idle
+    t =    20.43s     Find the Target Application 'com.keeganirish.steadyset'
+    t =    20.67s     Check for interrupting elements affecting "SteadySet" Application
+    t =    20.91s     Synthesize event
+    t =    21.37s     Wait for com.keeganirish.steadyset to idle
+    t =    23.79s Checking existence of `"log.set.check" Button`
+    t =    24.38s Find the "log.set.check" Button
+    t =    25.11s Checking existence of `"log.set.check" Button`
+    t =    25.73s Find the "log.set.check" Button
+    t =    26.28s Checking existence of `"log.set.check" Button`
+    t =    26.77s Find the "log.set.check" Button
+    t =    27.43s Checking existence of `"log.set.check" Button`
+    t =    28.03s Find the "log.set.check" Button
+    t =    28.60s Waiting 60.0s for "log.set.check" Button to exist
+    t =    29.62s     Checking `Expect predicate `existsNoRetry == 1` for object "log.set.check" Button`
+    t =    29.62s         Checking existence of `"log.set.check" Button`
+    t =    30.02s Tap "log.set.check" Button
+    t =    30.02s     Wait for com.keeganirish.steadyset to idle
+    t =    30.02s     Find the "log.set.check" Button
+    t =    30.48s     Check for interrupting elements affecting "log.set.check" Button
+    t =    30.76s     Synthesize event
+    t =    31.08s     Wait for com.keeganirish.steadyset to idle
+    t =    31.24s Waiting 5.0s for "Allow" Button to exist
+    t =    32.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    32.32s         Checking existence of `"Allow" Button`
+    t =    32.55s         Capturing element debug description
+    t =    33.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    33.28s         Checking existence of `"Allow" Button`
+    t =    33.37s         Capturing element debug description
+    t =    34.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    34.29s         Checking existence of `"Allow" Button`
+    t =    34.37s         Capturing element debug description
+    t =    35.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    35.25s         Checking existence of `"Allow" Button`
+    t =    35.33s         Capturing element debug description
+    t =    36.25s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    36.25s         Checking existence of `"Allow" Button`
+    t =    36.33s         Capturing element debug description
+    t =    36.33s     Checking existence of `"Allow" Button`
+    t =    36.41s Collecting debug information to assist test failure triage
+    t =    36.41s     Requesting snapshot of accessibility hierarchy for app with pid 3341
+    t =    37.60s Waiting 60.0s for "rest.skip" Button to exist
+    t =    38.62s     Checking `Expect predicate `existsNoRetry == 1` for object "rest.skip" Button`
+    t =    38.62s         Checking existence of `"rest.skip" Button`
+    t =    41.49s Tear Down
+Test Case '-[SteadySetUITests.AppStoreScreenshots test_7_largestText]' passed (42.132 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-24 05:43:49.165.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.132 (42.139) seconds
+Test Suite 'SteadySetUITests.xctest' passed at 2026-12-24 05:43:49.166.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.132 (42.141) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 05:43:49.167.
+	 Executed 1 test, with 0 failures (0 unexpected) in 42.132 (42.144) seconds
+2026-12-24 05:44:51.232 xcodebuild[40237:119387] [MT] IDETestOperationsObserverDebug: 111.075 elapsed -- Testing started completed.
+2026-12-24 05:44:51.232 xcodebuild[40237:119387] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 05:44:51.232 xcodebuild[40237:119387] [MT] IDETestOperationsObserverDebug: 111.075 sec, +111.075 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.24_05-42-59-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
