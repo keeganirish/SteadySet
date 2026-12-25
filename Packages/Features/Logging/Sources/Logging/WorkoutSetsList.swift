@@ -18,16 +18,26 @@ struct WorkoutSetsList: View {
         List {
             if !isLive, let endedAt = model.workout?.endedAt {
                 Section { EndTimeRow(model: model, endedAt: endedAt) }
+                    .listRowBackground(Palette.surface)
+            }
+            if isLive, !model.setList.sets.isEmpty {
+                Section {
+                    SessionProgress(exercises: model.setList.exercises)
+                        .listRowInsets(
+                            EdgeInsets(top: 0, leading: Spacing.large, bottom: 0, trailing: Spacing.large)
+                        )
+                        .listRowBackground(Color.clear)
+                }
             }
             ForEach(model.setList.exercises) { group in
                 section(for: group, isFirst: group.id == model.setList.exercises.first?.id)
             }
             if !model.setList.sets.isEmpty {
                 WorkoutNoteSection(model: model)
+                    .listRowBackground(Palette.surface)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.background)
+        .screenBackground()
         .scrollDismissesKeyboard(.interactively)
         .keyboardDoneButton(Text("common.done", bundle: .module)) { focus = nil }
         .sheet(item: $plateTarget) { PlatesView(target: $0) }
@@ -37,8 +47,11 @@ struct WorkoutSetsList: View {
     private func section(for group: ExerciseSets, isFirst: Bool) -> some View {
         Section {
             if isLive {
-                offerRow(for: group.exerciseID)
-                if isFirst { warmUpButton(for: group.exerciseID) }
+                Group {
+                    offerRow(for: group.exerciseID)
+                    if isFirst { warmUpButton(for: group.exerciseID) }
+                }
+                .listRowBackground(Palette.surface)
             }
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { index, set in
                 // Warm-ups and working sets are numbered separately: "Warm-Up 1", then "Set 1".
@@ -52,6 +65,7 @@ struct WorkoutSetsList: View {
             }
             if isLive {
                 repeatButton(for: group.exerciseID)
+                    .listRowBackground(Palette.surface)
             }
         } header: {
             header(for: group.exerciseID)

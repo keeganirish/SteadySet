@@ -144,6 +144,17 @@
         }
       }
     },
+    "history.detail %@ %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "history.empty.message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -607,6 +618,17 @@
         }
       }
     },
+    "log.progress %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld sets"
+          }
+        }
+      }
+    },
     "log.reorder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -657,7 +679,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last: %1$@ %2$@ × %3$lld"
+            "value" : "Last %1$@ %2$@ × %3$lld"
           }
         }
       }
@@ -1033,7 +1055,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personal Records"
+            "value" : "Records"
           }
         }
       }
