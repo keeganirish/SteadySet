@@ -1,0 +1,124 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_3_setup"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-25 02:50:43.540128+0000 ArlisUITests-Runner[25430:78665] [Default] Running tests...
+2026-12-25 02:50:43.708037+0000 ArlisUITests-Runner[25430:80839] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+2026-12-25 02:50:46.956858+0000 ArlisUITests-Runner[25430:80840] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-25 02:50:47.049.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-25 02:50:47.049.
+Test Suite 'AppStoreScreenshots' started at 2026-12-25 02:50:47.049.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_3_setup]' started.
+    t =     0.00s Start Test at 2026-12-25 02:50:47.050
+    t =     0.21s Set Up
+    t =     0.22s Open com.keeganirish.arlis
+    t =     0.22s     Launch com.keeganirish.arlis
+2026-12-25 02:50:48.066 xcodebuild[24651:76701] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 02:50:48.067 xcodebuild[24651:76701] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.46s         Setting up automation session
+objc[25430]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1080e0310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107e54398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =    16.20s         Wait for com.keeganirish.arlis to idle
+    t =    20.40s Waiting 60.0s for "onboarding.start" Button to exist
+    t =    21.49s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.start" Button`
+    t =    21.50s         Checking existence of `"onboarding.start" Button`
+    t =    21.86s Tap "onboarding.start" Button
+    t =    21.86s     Wait for com.keeganirish.arlis to idle
+    t =    21.87s     Find the "onboarding.start" Button
+    t =    21.99s     Check for interrupting elements affecting "onboarding.start" Button
+    t =    22.18s     Synthesize event
+    t =    22.55s     Wait for com.keeganirish.arlis to idle
+    t =    22.73s Waiting 60.0s for "onboarding.goal.muscle" Button to exist
+    t =    23.76s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.goal.muscle" Button`
+    t =    23.76s         Checking existence of `"onboarding.goal.muscle" Button`
+    t =    23.86s Tap "onboarding.goal.muscle" Button
+    t =    23.86s     Wait for com.keeganirish.arlis to idle
+    t =    23.87s     Find the "onboarding.goal.muscle" Button
+    t =    23.97s     Check for interrupting elements affecting "onboarding.goal.muscle" Button
+    t =    24.08s     Synthesize event
+    t =    24.39s     Wait for com.keeganirish.arlis to idle
+    t =    25.61s Waiting 60.0s for "onboarding.experience.experienced" Button to exist
+    t =    26.66s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.experience.experienced" Button`
+    t =    26.66s         Checking existence of `"onboarding.experience.experienced" Button`
+    t =    26.72s Tap "onboarding.experience.experienced" Button
+    t =    26.72s     Wait for com.keeganirish.arlis to idle
+    t =    26.73s     Find the "onboarding.experience.experienced" Button
+    t =    26.82s     Check for interrupting elements affecting "onboarding.experience.experienced" Button
+    t =    26.85s     Synthesize event
+    t =    27.17s     Wait for com.keeganirish.arlis to idle
+    t =    27.24s Waiting 60.0s for "onboarding.continue" Button to exist
+    t =    28.28s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    28.28s         Checking existence of `"onboarding.continue" Button`
+    t =    28.32s Tap "onboarding.continue" Button
+    t =    28.32s     Wait for com.keeganirish.arlis to idle
+    t =    28.32s     Find the "onboarding.continue" Button
+    t =    28.36s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    28.43s     Synthesize event
+    t =    28.74s     Wait for com.keeganirish.arlis to idle
+    t =    28.74s Waiting 60.0s for "onboarding.equipment.fullGym" Button to exist
+    t =    29.76s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.equipment.fullGym" Button`
+    t =    29.76s         Checking existence of `"onboarding.equipment.fullGym" Button`
+    t =    29.80s Tap "onboarding.equipment.fullGym" Button
+    t =    29.80s     Wait for com.keeganirish.arlis to idle
+    t =    29.81s     Find the "onboarding.equipment.fullGym" Button
+    t =    29.84s     Check for interrupting elements affecting "onboarding.equipment.fullGym" Button
+    t =    29.87s     Synthesize event
+    t =    30.20s     Wait for com.keeganirish.arlis to idle
+    t =    30.21s Waiting 60.0s for "onboarding.continue" Button to exist
+    t =    31.23s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.continue" Button`
+    t =    31.23s         Checking existence of `"onboarding.continue" Button`
+    t =    31.26s Tap "onboarding.continue" Button
+    t =    31.26s     Wait for com.keeganirish.arlis to idle
+    t =    31.26s     Find the "onboarding.continue" Button
+    t =    31.32s     Check for interrupting elements affecting "onboarding.continue" Button
+    t =    31.36s     Synthesize event
+    t =    31.66s     Wait for com.keeganirish.arlis to idle
+    t =    31.66s Waiting 60.0s for "onboarding.units.lb" Button to exist
+    t =    32.69s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.units.lb" Button`
+    t =    32.69s         Checking existence of `"onboarding.units.lb" Button`
+    t =    32.73s Tap "onboarding.units.lb" Button
+    t =    32.73s     Wait for com.keeganirish.arlis to idle
+    t =    32.74s     Find the "onboarding.units.lb" Button
+    t =    32.76s     Check for interrupting elements affecting "onboarding.units.lb" Button
+    t =    32.79s     Synthesize event
+    t =    33.10s     Wait for com.keeganirish.arlis to idle
+    t =    33.25s Waiting 60.0s for "onboarding.plan.start" Button to exist
+    t =    34.30s     Checking `Expect predicate `existsNoRetry == 1` for object "onboarding.plan.start" Button`
+    t =    34.30s         Checking existence of `"onboarding.plan.start" Button`
+    t =    38.46s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_3_setup]' passed (38.762 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-25 02:51:25.813.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.762 (38.763) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-25 02:51:25.813.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.762 (38.764) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 02:51:25.814.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.762 (38.765) seconds
+2026-12-25 02:51:28.205 xcodebuild[24651:76701] [MT] IDETestOperationsObserverDebug: 70.968 elapsed -- Testing started completed.
+2026-12-25 02:51:28.205 xcodebuild[24651:76701] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 02:51:28.205 xcodebuild[24651:76701] [MT] IDETestOperationsObserverDebug: 70.968 sec, +70.968 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.25_02-50-13-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
