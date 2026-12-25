@@ -36,6 +36,7 @@ struct NewExerciseView: View {
         NavigationStack {
             form
                 .tint(Palette.accent)
+                .screenBackground()
                 .navigationTitle(Text(titleKey, bundle: .module))
                 .toolbar { toolbar }
         }
@@ -47,23 +48,26 @@ struct NewExerciseView: View {
 
     private var form: some View {
         Form {
-            TextField(text: $name, prompt: Text("newExercise.name.prompt", bundle: .module)) {
-                Text("newExercise.name", bundle: .module)
-            }
-            Picker(selection: $muscleGroup) {
-                ForEach(MuscleGroup.allCases, id: \.self) { muscle in
-                    muscle.title.tag(muscle)
+            Group {
+                TextField(text: $name, prompt: Text("newExercise.name.prompt", bundle: .module)) {
+                    Text("newExercise.name", bundle: .module)
                 }
-            } label: {
-                Text("newExercise.muscle", bundle: .module)
-            }
-            Picker(selection: $equipment) {
-                ForEach(Equipment.allCases, id: \.self) { equipment in
-                    Text(equipment.titleKey, bundle: .module).tag(equipment)
+                Picker(selection: $muscleGroup) {
+                    ForEach(MuscleGroup.allCases, id: \.self) { muscle in
+                        muscle.title.tag(muscle)
+                    }
+                } label: {
+                    Text("newExercise.muscle", bundle: .module)
                 }
-            } label: {
-                Text("newExercise.equipment", bundle: .module)
+                Picker(selection: $equipment) {
+                    ForEach(Equipment.allCases, id: \.self) { equipment in
+                        Text(equipment.titleKey, bundle: .module).tag(equipment)
+                    }
+                } label: {
+                    Text("newExercise.equipment", bundle: .module)
+                }
             }
+            .listRowBackground(Palette.surface)
         }
     }
 
