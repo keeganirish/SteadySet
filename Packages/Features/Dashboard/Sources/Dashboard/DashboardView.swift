@@ -3,8 +3,8 @@ import DesignSystem
 import Domain
 import SwiftUI
 
-/// The first tab: a missed routine to make up, the routine due next, the streak, this week, and
-/// this week's sets per muscle group, and body weight.
+/// The first tab: a missed routine to make up, the routine due next, this week with the
+/// streak, this week's sets per muscle group, and body weight.
 public struct DashboardView: View {
     @Bindable private var model: DashboardModel
     private let bodyWeight: BodyWeightModel
@@ -63,8 +63,7 @@ extension DashboardView {
             ) { routine in
                 if let day = model.nextPlace?.day { onSwitchPlace(routine, day) }
             }
-            StreakCard(streak: model.streak, progress: model.weekProgress)
-            WeekCard(week: model.week)
+            StreakCard(streak: model.streak, week: model.week, progress: model.weekProgress)
             if !model.muscleSets.isEmpty {
                 MuscleSetsCard(tally: model.muscleSets)
             }
