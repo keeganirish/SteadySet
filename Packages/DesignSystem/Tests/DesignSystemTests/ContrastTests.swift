@@ -32,6 +32,7 @@ struct ContrastTests {
         arguments: [
             (Swatch.primaryText, Swatch.background), (.primaryText, .surface), (.primaryText, .completedSurface),
             (.secondaryText, .background), (.secondaryText, .surface), (Self.buttonLabel, .accentFill),
+            (.accent, .completedSurface),
         ]
     )
     func bodyText(text: Swatch, fill: Swatch) {

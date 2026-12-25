@@ -15,7 +15,7 @@ public enum Palette {
     /// Behind the white label of a prominent button. Darker than ``accent`` in dark mode, where
     /// white on the lighter blue is hard to read.
     public static let accentFill = Color(Swatch.accentFill)
-    /// Off-white by day, near-black by night; warmer than pure white and black.
+    /// Pale blue-grey by day, near-black by night; both lean towards the accent.
     public static let background = Color(Swatch.background)
     /// Cards and rows that sit on ``background``.
     public static let surface = Color(Swatch.surface)
