@@ -1,0 +1,98 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_4_privacy"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-25 02:52:05.458728+0000 ArlisUITests-Runner[30037:90271] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 02:52:08.399.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-25 02:52:08.400.
+Test Suite 'AppStoreScreenshots' started at 2026-12-25 02:52:08.400.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_4_privacy]' started.
+    t =     0.00s Start Test at 2026-12-25 02:52:08.401
+    t =     0.24s Set Up
+    t =     0.25s Open com.keeganirish.arlis
+    t =     0.25s     Launch com.keeganirish.arlis
+2026-12-25 02:52:09.332 xcodebuild[28348:86294] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 02:52:09.332 xcodebuild[28348:86294] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[30037]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106a6c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10625c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     6.28s         Setting up automation session
+    t =    12.00s         Wait for com.keeganirish.arlis to idle
+    t =    20.32s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    21.37s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    21.37s         Checking existence of `"dashboard.next.start" Button`
+    t =    21.75s Waiting 60.0s for "Settings" Button to exist
+    t =    22.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    22.81s         Checking existence of `"Settings" Button`
+    t =    22.89s Tap "Settings" Button
+    t =    22.89s     Wait for com.keeganirish.arlis to idle
+    t =    22.90s     Find the "Settings" Button
+    t =    22.93s     Check for interrupting elements affecting "gearshape" Button
+    t =    23.01s     Synthesize event
+    t =    23.42s     Wait for com.keeganirish.arlis to idle
+    t =    26.89s Waiting 60.0s for "settings.units" SegmentedControl to exist
+    t =    27.93s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.units" SegmentedControl`
+    t =    27.93s         Checking existence of `"settings.units" SegmentedControl`
+    t =    28.16s Checking existence of `"settings.privacy" Button`
+    t =    28.24s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    28.24s     Wait for com.keeganirish.arlis to idle
+    t =    28.24s     Find the Target Application 'com.keeganirish.arlis'
+    t =    28.33s     Check for interrupting elements affecting "Arlis" Application
+    t =    28.42s     Synthesize event
+    t =    28.86s     Wait for com.keeganirish.arlis to idle
+    t =    30.67s Checking existence of `"settings.privacy" Button`
+    t =    30.97s Find the "settings.privacy" Button
+    t =    31.20s Checking existence of `"settings.privacy" Button`
+    t =    31.30s Find the "settings.privacy" Button
+    t =    31.63s Checking existence of `"settings.privacy" Button`
+    t =    31.86s Find the "settings.privacy" Button
+    t =    32.10s Checking existence of `"settings.privacy" Button`
+    t =    32.23s Find the "settings.privacy" Button
+    t =    32.40s Waiting 60.0s for "settings.privacy" Button to exist
+    t =    33.46s     Checking `Expect predicate `existsNoRetry == 1` for object "settings.privacy" Button`
+    t =    33.46s         Checking existence of `"settings.privacy" Button`
+    t =    33.54s Tap "settings.privacy" Button
+    t =    33.54s     Wait for com.keeganirish.arlis to idle
+    t =    33.54s     Find the "settings.privacy" Button
+    t =    33.70s     Check for interrupting elements affecting "settings.privacy" Button
+    t =    33.90s     Synthesize event
+    t =    34.22s     Wait for com.keeganirish.arlis to idle
+    t =    34.38s Waiting 60.0s for "Stays on This iPhone" StaticText to exist
+    t =    35.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Stays on This iPhone" StaticText`
+    t =    35.44s         Checking existence of `"Stays on This iPhone" StaticText`
+    t =    37.88s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_4_privacy]' passed (38.470 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-25 02:52:46.872.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.470 (38.472) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-25 02:52:46.873.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.470 (38.473) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 02:52:46.874.
+	 Executed 1 test, with 0 failures (0 unexpected) in 38.470 (38.475) seconds
+2026-12-25 02:52:49.023 xcodebuild[28348:86294] [MT] IDETestOperationsObserverDebug: 62.715 elapsed -- Testing started completed.
+2026-12-25 02:52:49.023 xcodebuild[28348:86294] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 02:52:49.023 xcodebuild[28348:86294] [MT] IDETestOperationsObserverDebug: 62.715 sec, +62.715 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.25_02-51-42-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
