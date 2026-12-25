@@ -32,18 +32,15 @@ struct MissedCard: View {
                 onStart(routine)
             } label: {
                 Text("dashboard.missed.today", bundle: .module)
-                    .bold()
-                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accentFill)
+            .buttonStyle(.capsule(.secondary, isCompact: true))
             .accessibilityIdentifier("dashboard.missed.today")
             Button(action: onDismiss) {
                 Text("dashboard.missed.dismiss", bundle: .module)
-                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
-            .tint(Palette.secondaryText)
+            .buttonStyle(.capsule(.secondary, isCompact: true))
             .accessibilityIdentifier("dashboard.missed.dismiss")
         }
     }

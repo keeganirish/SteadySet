@@ -72,6 +72,8 @@ extension Font {
     public static let setValue = Font.system(.title3, design: .rounded, weight: .semibold).monospacedDigit()
     /// Small numbers such as last session's values.
     public static let setHint = Font.system(.footnote, design: .rounded).monospacedDigit()
+    /// The name of today's workout.
+    public static let panelTitle = Font.title.bold()
     /// A headline number such as the streak.
     public static let statValue = Font.system(.title, design: .rounded, weight: .bold).monospacedDigit()
     /// The rest timer countdown.
