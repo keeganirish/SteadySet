@@ -31,6 +31,7 @@ public struct SwitchPlaceView: View {
         NavigationStack {
             content
                 .tint(Palette.accent)
+                .screenBackground()
                 .navigationTitle(Text("switchPlace.title", bundle: .module))
                 .toolbar { toolbar }
                 .sheet(item: $draft) { draft in
@@ -56,11 +57,14 @@ public struct SwitchPlaceView: View {
             }
         } else {
             Form {
-                placeSection
-                if model.spans.count > 1 { spanSection }
-                ForEach($model.versions, id: \.original.id) { $version in
-                    VersionReviewSection(version: $version, catalog: model.catalog)
+                Group {
+                    placeSection
+                    if model.spans.count > 1 { spanSection }
+                    ForEach($model.versions, id: \.original.id) { $version in
+                        VersionReviewSection(version: $version, catalog: model.catalog)
+                    }
                 }
+                .listRowBackground(Palette.surface)
             }
         }
     }

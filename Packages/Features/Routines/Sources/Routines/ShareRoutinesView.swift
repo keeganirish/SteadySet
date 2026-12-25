@@ -15,15 +15,17 @@ struct ShareRoutinesView: View {
     var body: some View {
         NavigationStack {
             List {
-                section("share.myWeek", choices: model.planned)
-                section("share.saved", choices: model.saved)
-                Section {
-                } footer: {
-                    Text("share.contents", bundle: .module)
+                Group {
+                    section("share.myWeek", choices: model.planned)
+                    section("share.saved", choices: model.saved)
+                    Section {
+                    } footer: {
+                        Text("share.contents", bundle: .module)
+                    }
                 }
+                .listRowBackground(Palette.surface)
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.background)
+            .screenBackground()
             .navigationTitle(Text("share.title", bundle: .module))
             .toolbar { doneButton }
             .safeAreaInset(edge: .bottom) { ShareLinkBar(result: model.result) }
@@ -117,7 +119,7 @@ private struct ShareLinkBar: View {
             case nil: Text("share.error.empty", bundle: .module)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+        .frame(maxWidth: .infinity)
         .padding(Spacing.large)
         .background(.bar)
     }
@@ -138,11 +140,10 @@ private struct ShareLinkBar: View {
         } label: {
             label(copied == url ? "share.copied" : "share.copy", icon: copied == url ? "checkmark" : "link")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.capsule(.secondary, isCompact: true))
         .accessibilityIdentifier("share.copy")
         ShareLink(item: url) { label("share.action", icon: "square.and.arrow.up") }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accentFill)
+            .buttonStyle(.capsule(.primary, isCompact: true))
     }
 
     private func label(_ title: LocalizedStringKey, icon: String) -> some View {

@@ -28,16 +28,20 @@ struct PlaceEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField(text: $draft.name, prompt: Text("placeEditor.name.prompt", bundle: .module)) {
-                        Text("placeEditor.name", bundle: .module)
+                Group {
+                    Section {
+                        TextField(text: $draft.name, prompt: Text("placeEditor.name.prompt", bundle: .module)) {
+                            Text("placeEditor.name", bundle: .module)
+                        }
+                        .accessibilityIdentifier("placeEditor.name")
                     }
-                    .accessibilityIdentifier("placeEditor.name")
+                    equipment
+                    if let place, !place.isDefault { deleteButton(for: place) }
                 }
-                equipment
-                if let place, !place.isDefault { deleteButton(for: place) }
+                .listRowBackground(Palette.surface)
             }
             .tint(Palette.accent)
+            .screenBackground()
             .navigationTitle(title)
             .toolbar { toolbar }
         }
