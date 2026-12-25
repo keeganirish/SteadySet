@@ -55,8 +55,6 @@ public enum Size {
     public static let compactDayMarker: CGFloat = 12
     /// The dot under a calendar day that has a workout.
     public static let calendarDot: CGFloat = 6
-    /// The streak ring on the summary screen, before Dynamic Type scaling.
-    public static let streakRing: CGFloat = 64
     /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
     public static let compactTimer: CGFloat = 44
     /// The week ring on the summary screen, before Dynamic Type scaling.

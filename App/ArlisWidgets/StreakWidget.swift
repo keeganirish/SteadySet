@@ -3,7 +3,7 @@ import Snapshot
 import SwiftUI
 import WidgetKit
 
-/// The daily streak, with this week's finished workout days on Arlis's ring.
+/// The daily streak, in the middle of this week's ring.
 struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetKind.streak, provider: SummaryProvider()) { entry in
@@ -34,7 +34,7 @@ private struct StreakWidgetView: View {
                 .gaugeStyle(.accessoryCircularCapacity)
                 .widgetAccentable()
             } else {
-                SmallStreak(streak: streak, done: done, planned: planned)
+                SmallStreak(streak: streak, week: summary?.week ?? [])
             }
         }
         .accessibilityElement(children: .ignore)
@@ -44,31 +44,27 @@ private struct StreakWidgetView: View {
 
 private struct SmallStreak: View {
     let streak: Int
-    let done: Int
-    let planned: Int
+    let week: [SummarySnapshot.Day]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            ZStack {
-                ProgressRing(progress: Double(done) / Double(max(planned, 1)))
-                Text("widget.week.fraction \(done) \(planned)")
-                    .font(.setValue)
+        ZStack {
+            WeekRing(days: week.map(\.status.marker), lineWidth: Size.weekRingStroke)
+                .widgetAccentable()
+            VStack(spacing: Spacing.xxSmall) {
+                Text(streak, format: .number)
+                    .font(.statValue)
                     .foregroundStyle(Palette.primaryText)
-                    .minimumScaleFactor(Self.fractionMinimumScale)
+                Text("widget.streak.caption")
+                    .font(.caption)
+                    .foregroundStyle(Palette.secondaryText)
             }
-            .frame(width: Size.streakRing, height: Size.streakRing)
-            Spacer(minLength: 0)
-            Text("widget.streak.caption")
-                .font(.caption)
-                .foregroundStyle(Palette.secondaryText)
-            Text("widget.streak.days \(streak)")
-                .font(.statValue)
-                .foregroundStyle(Palette.primaryText)
-                .minimumScaleFactor(Self.fractionMinimumScale)
+            .lineLimit(1)
+            .minimumScaleFactor(Self.minimumScale)
+            .padding(Size.weekRingStroke + Spacing.medium)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // Long streaks and two-digit fractions still fit the small widget.
-    private static let fractionMinimumScale = 0.6
+    // Long streaks still fit inside the ring.
+    private static let minimumScale = 0.6
 }

@@ -13,7 +13,7 @@ struct WeekDayColumn: View {
             Text(day.date, format: .dateTime.weekday(.narrow))
                 .font(.caption2)
                 .foregroundStyle(Palette.secondaryText)
-            DayMarker(kind)
+            DayMarker(day.status.marker)
                 .frame(width: markerSize, height: markerSize)
                 .widgetAccentable(day.status == .trained || day.status == .due)
         }
@@ -24,16 +24,6 @@ struct WeekDayColumn: View {
 
     private var markerSize: CGFloat { isCompact ? Size.compactDayMarker : Size.dayMarker }
 
-    private var kind: DayMarker.Kind {
-        switch day.status {
-        case .trained: .done
-        case .due: .due
-        case .planned: .planned
-        case .missed: .missed
-        case .rest: .rest
-        }
-    }
-
     private var label: Text {
         let date = day.date.formatted(.dateTime.weekday(.wide))
         return switch day.status {
@@ -42,6 +32,18 @@ struct WeekDayColumn: View {
         case .planned: Text("widget.day.planned \(date)")
         case .missed: Text("widget.day.missed \(date)")
         case .rest: Text("widget.day.rest \(date)")
+        }
+    }
+}
+
+extension SummarySnapshot.DayStatus {
+    var marker: DayMarker.Kind {
+        switch self {
+        case .trained: .done
+        case .due: .due
+        case .planned: .planned
+        case .missed: .missed
+        case .rest: .rest
         }
     }
 }
