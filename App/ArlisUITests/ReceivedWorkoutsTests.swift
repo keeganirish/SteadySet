@@ -50,7 +50,7 @@ final class ReceivedWorkoutsTests: XCTestCase {
 
     private func sharedLink() throws -> URL {
         var link = URLComponents()
-        (link.scheme, link.host, link.path) = ("https", "steadyset.github.io", "/workout/")
+        (link.scheme, link.host, link.path) = ("https", "arlisapp.github.io", "/workout/")
         link.fragment = packedPushDay
         return try XCTUnwrap(link.url)
     }

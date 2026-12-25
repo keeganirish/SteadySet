@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:steadyset.github.io</string>
+		<string>applinks:arlisapp.github.io</string>
 	</array>
 	<key>com.apple.developer.declared-age-range</key>
 	<true/>

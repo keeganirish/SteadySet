@@ -36,7 +36,7 @@ done
 expect "non-exempt encryption" false "$(plist_value "$app/Info.plist" ITSAppUsesNonExemptEncryption)"
 expect "privacy manifest tracking" false "$(plist_value "$app/PrivacyInfo.xcprivacy" NSPrivacyTracking)"
 expect "HealthKit entitlement" true "$(plist_value "$entitlements/app.plist" com.apple.developer.healthkit)"
-expect "shared workout links" applinks:steadyset.github.io \
+expect "shared workout links" applinks:arlisapp.github.io \
   "$(plist_value "$entitlements/app.plist" com.apple.developer.associated-domains:0)"
 expect "age range entitlement" true \
   "$(plist_value "$entitlements/app.plist" com.apple.developer.declared-age-range)"
