@@ -18,8 +18,6 @@ public enum Spacing {
 
 /// Corner radii, always drawn continuous.
 public enum Radius {
-    /// Inputs and chips.
-    public static let small: CGFloat = 8
     /// Rows and buttons.
     public static let medium: CGFloat = 12
     /// Cards and sheets.
