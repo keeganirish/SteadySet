@@ -1,0 +1,115 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2 -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_9_largestBrowse"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+
+2026-12-25 05:11:18.102569+0000 ArlisUITests-Runner[33109:95516] [Default] Running tests...
+2026-12-25 05:11:18.365537+0000 ArlisUITests-Runner[33109:97992] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-25 05:11:18.449805+0000 ArlisUITests-Runner[33109:97992] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 05:11:42.979.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-25 05:11:42.981.
+Test Suite 'AppStoreScreenshots' started at 2026-12-25 05:11:42.982.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_9_largestBrowse]' started.
+    t =     0.00s Start Test at 2026-12-25 05:11:42.986
+    t =     1.24s Set Up
+    t =     1.27s Open com.keeganirish.arlis
+    t =     1.27s     Launch com.keeganirish.arlis
+2026-12-25 05:11:48.134 xcodebuild[30305:88453] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 05:11:48.134 xcodebuild[30305:88453] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.19s         Setting up automation session
+    t =    31.26s         Wait for com.keeganirish.arlis to idle
+    t =    34.96s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    36.01s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    36.01s         Checking existence of `"dashboard.next.start" Button`
+    t =    36.25s         Capturing element debug description
+    t =    36.96s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    36.96s         Checking existence of `"dashboard.next.start" Button`
+    t =    42.16s         Capturing element debug description
+    t =    43.02s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    43.02s         Checking existence of `"dashboard.next.start" Button`
+    t =    46.02s Waiting 5.0s for "Allow" Button to exist
+    t =    47.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    47.03s         Checking existence of `"Allow" Button`
+    t =    47.39s         Capturing element debug description
+    t =    48.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    48.09s         Checking existence of `"Allow" Button`
+    t =    48.25s         Capturing element debug description
+    t =    49.09s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    49.09s         Checking existence of `"Allow" Button`
+    t =    49.27s         Capturing element debug description
+    t =    50.10s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    50.10s         Checking existence of `"Allow" Button`
+    t =    50.29s         Capturing element debug description
+    t =    51.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    51.03s         Checking existence of `"Allow" Button`
+    t =    51.15s         Capturing element debug description
+    t =    51.15s     Checking existence of `"Allow" Button`
+    t =    51.28s Collecting debug information to assist test failure triage
+    t =    51.28s     Requesting snapshot of accessibility hierarchy for app with pid 4309
+    t =    78.36s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    78.36s     Wait for com.keeganirish.arlis to idle
+    t =    78.38s     Find the Target Application 'com.keeganirish.arlis'
+    t =    78.61s     Check for interrupting elements affecting "Arlis" Application
+    t =    78.86s     Synthesize event
+    t =    84.63s     Wait for com.keeganirish.arlis to idle
+    t =    87.53s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    87.53s     Wait for com.keeganirish.arlis to idle
+    t =    87.55s     Find the Target Application 'com.keeganirish.arlis'
+    t =    87.82s     Check for interrupting elements affecting "Arlis" Application
+    t =    88.13s     Synthesize event
+    t =    88.64s     Wait for com.keeganirish.arlis to idle
+    t =    94.54s Waiting 60.0s for "Routines" Button to exist
+    t =    95.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Routines" Button`
+    t =    95.62s         Checking existence of `"Routines" Button`
+    t =    95.91s Tap "Routines" Button
+    t =    95.91s     Wait for com.keeganirish.arlis to idle
+    t =    95.93s     Find the "Routines" Button
+    t =    96.21s     Check for interrupting elements affecting "dumbbell" Button
+    t =    96.52s     Synthesize event
+    t =    97.95s     Wait for com.keeganirish.arlis to idle
+    t =   108.69s Waiting 60.0s for "History" Button to exist
+    t =   109.70s     Checking `Expect predicate `existsNoRetry == 1` for object "History" Button`
+    t =   109.70s         Checking existence of `"History" Button`
+    t =   109.93s Tap "History" Button
+    t =   109.93s     Wait for com.keeganirish.arlis to idle
+    t =   109.94s     Find the "History" Button
+    t =   110.10s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =   110.62s     Synthesize event
+    t =   111.03s     Wait for com.keeganirish.arlis to idle
+    t =   171.11s         App event loop idle notification not received, will attempt to continue.
+    t =   171.12s App animations complete notification not received, will attempt to continue.
+    t =   176.19s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_9_largestBrowse]' passed (179.500 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-25 05:14:42.487.
+	 Executed 1 test, with 0 failures (0 unexpected) in 179.500 (179.505) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-25 05:14:42.491.
+	 Executed 1 test, with 0 failures (0 unexpected) in 179.500 (179.509) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 05:14:42.493.
+	 Executed 1 test, with 0 failures (0 unexpected) in 179.500 (179.514) seconds
+2026-12-25 05:14:55.448235+0000 ArlisUITests-Runner[33109:97996] [Default] Xcode took 12.89 seconds to acknowledge that testing finished.
+2026-12-25 05:14:58.678 xcodebuild[30305:88453] [MT] IDETestOperationsObserverDebug: 300.502 elapsed -- Testing started completed.
+2026-12-25 05:14:58.678 xcodebuild[30305:88453] [MT] IDETestOperationsObserverDebug: 0.001 sec, +0.001 sec -- start
+2026-12-25 05:14:58.678 xcodebuild[30305:88453] [MT] IDETestOperationsObserverDebug: 300.502 sec, +300.501 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.25_05-09-47-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
