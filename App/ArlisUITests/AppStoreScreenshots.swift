@@ -178,10 +178,10 @@ final class AppStoreScreenshots: XCTestCase {
         for _ in 0..<4 {
             app.launch()
             if app.buttons["dashboard.next.start"].waitForExistence(timeout: 60) { break }
-            try capture("largest-debug")
             app.terminate()
         }
         allowIfAsked()
+        pause(20)
         try capture("largest-summary")
         app.swipeUp()
         try capture("largest-summary-2")

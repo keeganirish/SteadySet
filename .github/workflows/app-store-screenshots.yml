@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: dark, runner: macos-latest, appearance: dark, tests: "test_9_largestBrowse" }
+          - { name: dark, runner: macos-latest, appearance: dark, tests: "test_7_largestText test_9_largestBrowse" }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
