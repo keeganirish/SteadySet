@@ -57,8 +57,7 @@ private struct AutofillDayCard: View {
         case .open:
             title(Text("onboarding.autofill.open \(weekdayName)", bundle: .module))
             suggestButton
-                .buttonStyle(.bordered)
-                .tint(Palette.accent)
+                .buttonStyle(.capsule(.secondary))
         case .rest:
             title(Text("onboarding.autofill.rest", bundle: .module))
         }

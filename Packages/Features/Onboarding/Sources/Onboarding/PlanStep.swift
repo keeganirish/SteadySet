@@ -138,10 +138,9 @@ struct PlanActions: View {
             Task { await model.requestStart() }
         } label: {
             Text("onboarding.plan.start", bundle: .module)
-                .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Palette.accentFill)
+        .buttonStyle(.capsule(.primary))
         .disabled(!model.canStart)
         .accessibilityIdentifier("onboarding.plan.start")
         .confirmationDialog(

@@ -97,10 +97,9 @@ public struct OnboardingView: View {
                 move { model.advance() }
             } label: {
                 Text("onboarding.continue", bundle: .module)
-                    .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accentFill)
+            .buttonStyle(.capsule(.primary))
             .disabled(!model.canContinue)
             .accessibilityIdentifier("onboarding.continue")
         case .plan:

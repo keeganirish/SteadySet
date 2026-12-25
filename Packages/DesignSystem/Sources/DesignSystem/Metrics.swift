@@ -61,6 +61,8 @@ public enum Size {
     public static let summaryRing: CGFloat = 152
     /// The widest the week ring grows at large text sizes, to stay inside a card on small iPhones.
     public static let largestRing: CGFloat = 240
+    /// The week ring on the welcome screen.
+    public static let welcomeRing: CGFloat = 96
     /// The plot area of an exercise's progress chart, tall enough to read a trend at a glance.
     public static let progressChart: CGFloat = 240
 }
