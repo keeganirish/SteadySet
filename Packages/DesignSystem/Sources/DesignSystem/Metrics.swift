@@ -38,7 +38,7 @@ public enum Size {
     /// Apple's minimum hit target; every tappable control is at least this big.
     public static let minimumTapTarget: CGFloat = 44
     /// Width of a reps or weight field, enough for "1000" or "999.5" at large type.
-    public static let valueField: CGFloat = 76
+    public static let valueField: CGFloat = 70
     /// Stroke of a ``ProgressRing`` and of the border around a chosen option.
     public static let ringStroke: CGFloat = 4
     /// Thickness of a ``WeekRing``'s segments, before Dynamic Type scaling.
@@ -49,6 +49,8 @@ public enum Size {
     static let weekRingGap: CGFloat = 4
     /// Room for the letters around a ``WeekRing``, before Dynamic Type scaling.
     static let weekRingInitial: CGFloat = 14
+    /// Thickness of a bar that compares amounts or shows how much is done.
+    public static let bar: CGFloat = 8
     /// A day marker in a week row, before Dynamic Type scaling.
     public static let dayMarker: CGFloat = 28
     /// A day marker on a Lock Screen widget, where space is tight.
