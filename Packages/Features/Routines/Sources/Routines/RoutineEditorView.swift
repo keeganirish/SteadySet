@@ -12,11 +12,15 @@ struct RoutineEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if !model.isVersion { name }
-                exercises
-                if !model.isVersion { categoryPicker }
+                Group {
+                    if !model.isVersion { name }
+                    exercises
+                    if !model.isVersion { categoryPicker }
+                }
+                .listRowBackground(Palette.surface)
             }
             .tint(Palette.accent)
+            .screenBackground()
             .navigationTitle(title)
             .toolbar { toolbar }
             .sheet(item: $picker) { picker in

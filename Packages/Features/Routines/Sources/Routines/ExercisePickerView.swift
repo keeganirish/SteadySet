@@ -24,6 +24,7 @@ public struct ExercisePickerView: View {
         NavigationStack {
             list
                 .searchable(text: $model.query, prompt: Text("exercisePicker.search", bundle: .module))
+                .screenBackground()
                 .navigationTitle(Text("exercisePicker.title", bundle: .module))
                 .toolbar { toolbar }
                 .sheet(isPresented: $isCreating) {
@@ -40,15 +41,18 @@ public struct ExercisePickerView: View {
 
     private var list: some View {
         List {
-            ForEach(model.sections) { section in
-                Section {
-                    ForEach(section.exercises) { exercise in
-                        row(for: exercise)
+            Group {
+                ForEach(model.sections) { section in
+                    Section {
+                        ForEach(section.exercises) { exercise in
+                            row(for: exercise)
+                        }
+                    } header: {
+                        section.muscleGroup.title
                     }
-                } header: {
-                    section.muscleGroup.title
                 }
             }
+            .listRowBackground(Palette.surface)
         }
     }
 
