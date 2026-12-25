@@ -1,4 +1,3 @@
-import Charts
 import DashboardViewModels
 import DesignSystem
 import Domain
@@ -14,14 +13,16 @@ struct BodyWeightView: View {
     var body: some View {
         NavigationStack {
             List {
-                entrySection
-                if model.entries.count > 1 {
-                    Section { chart }
+                Group {
+                    entrySection
+                    if model.entries.count > 1 {
+                        Section { chart }
+                    }
+                    historySection
                 }
-                historySection
+                .listRowBackground(Palette.surface)
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.background)
+            .screenBackground()
             .navigationTitle(Text("dashboard.weight.title", bundle: .module))
             .toolbar { toolbar }
             .keyboardDoneButton(Text("common.done", bundle: .module)) { isEntering = false }
@@ -55,8 +56,7 @@ struct BodyWeightView: View {
         } label: {
             Text("dashboard.weight.log", bundle: .module)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(Palette.accentFill)
+        .buttonStyle(.capsule(.primary))
         .disabled(draft == nil)
         .accessibilityIdentifier("weight.log")
     }
@@ -72,19 +72,11 @@ struct BodyWeightView: View {
     }
 
     private var chart: some View {
-        Chart(model.entries) { entry in
-            LineMark(
-                x: .value(Text("dashboard.weight.date", bundle: .module), entry.date),
-                y: .value(Text("dashboard.weight.title", bundle: .module), entry.value)
-            )
-            PointMark(
-                x: .value(Text("dashboard.weight.date", bundle: .module), entry.date),
-                y: .value(Text("dashboard.weight.title", bundle: .module), entry.value)
-            )
-        }
-        .chartYScale(domain: .automatic(includesZero: false))
-        .foregroundStyle(Palette.accent)
-        .frame(height: Size.progressChart)
+        TrendChart(
+            points: model.entries.reversed().map { TrendChart.Point(date: $0.date, value: $0.value) },
+            dateLabel: Text("dashboard.weight.date", bundle: .module),
+            valueLabel: Text("dashboard.weight.title", bundle: .module)
+        )
         .padding(.vertical, Spacing.medium)
     }
 

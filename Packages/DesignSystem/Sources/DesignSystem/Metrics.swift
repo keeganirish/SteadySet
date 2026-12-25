@@ -47,6 +47,8 @@ public enum Size {
     static let weekRingGap: CGFloat = 4
     /// Room for the letters around a ``WeekRing``, before Dynamic Type scaling.
     static let weekRingInitial: CGFloat = 14
+    /// The line of a ``TrendChart``.
+    static let trendStroke: CGFloat = 3
     /// Thickness of a bar that compares amounts or shows how much is done.
     public static let bar: CGFloat = 8
     /// A day marker in a week row, before Dynamic Type scaling.
