@@ -49,9 +49,9 @@ struct StreakCard: View {
             .lineLimit(1)
             .minimumScaleFactor(Self.minimumScale)
             .frame(maxWidth: ringSize * Self.innerWidth)
-            // The ring stops growing at `largestRing`, so the text inside it does too.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+        // The ring stops growing at `largestRing`, so the text in and around it does too.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("dashboard.streak.label \(streak)", bundle: .module))
         .accessibilityValue(Text(verbatim: week.map(spoken).formatted(.list(type: .and))))
