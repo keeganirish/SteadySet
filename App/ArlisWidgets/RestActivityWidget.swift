@@ -12,7 +12,7 @@ struct RestActivityWidget: Widget {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
             RestBanner(state: context.state, isOver: context.isStale)
                 .padding(Spacing.large)
-                .activityBackgroundTint(Palette.surface)
+                .activityBackgroundTint(Palette.panelBase)
         } dynamicIsland: { context in
             Self.island(context.state, isOver: context.isStale)
         }
@@ -57,12 +57,12 @@ private struct RestBanner: View {
             HStack(alignment: .firstTextBaseline) {
                 RestTitle(isOver: isOver)
                     .font(.headline)
-                    .foregroundStyle(Palette.secondaryText)
+                    .foregroundStyle(Palette.panelSecondaryText)
                 Spacer(minLength: Spacing.small)
                 if !isOver {
                     Countdown(state: state)
                         .font(.timer)
-                        .foregroundStyle(Palette.primaryText)
+                        .foregroundStyle(Palette.panelText)
                 }
             }
             if !isOver {
@@ -71,7 +71,7 @@ private struct RestBanner: View {
                 } currentValueLabel: {
                     EmptyView()
                 }
-                .tint(Palette.accent)
+                .tint(Palette.panelText)
                 SkipButton()
             }
         }
@@ -106,10 +106,8 @@ private struct SkipButton: View {
     var body: some View {
         Button(intent: SkipRestIntent()) {
             Text("liveActivity.rest.skip")
-                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
-        .tint(Palette.accent)
+        .buttonStyle(.capsule(.panelSecondary))
     }
 }
