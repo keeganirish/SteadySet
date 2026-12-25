@@ -1,0 +1,264 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project Arlis.xcodeproj -scheme Screenshots -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build/dd -parallel-testing-enabled NO "-only-testing:ArlisUITests/AppStoreScreenshots/test_2_workout"
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Dashboard: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Dashboard
+  Domain: /Users/runner/work/SteadySet/SteadySet/Packages/Domain
+  DesignSystem: /Users/runner/work/SteadySet/SteadySet/Packages/DesignSystem
+  Logging: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Logging
+  Onboarding: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Onboarding
+  Places: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Places
+  Health: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Health
+  Snapshot: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Snapshot
+  Persistence: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Persistence
+  Routines: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Routines
+  Backup: /Users/runner/work/SteadySet/SteadySet/Packages/Data/Backup
+  Settings: /Users/runner/work/SteadySet/SteadySet/Packages/Features/Settings
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-25 02:47:55.382031+0000 ArlisUITests-Runner[19129:61364] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-25 02:47:57.235.
+Test Suite 'ArlisUITests.xctest' started at 2026-12-25 02:47:57.236.
+Test Suite 'AppStoreScreenshots' started at 2026-12-25 02:47:57.237.
+Test Case '-[ArlisUITests.AppStoreScreenshots test_2_workout]' started.
+    t =     0.00s Start Test at 2026-12-25 02:47:57.238
+    t =     0.22s Set Up
+    t =     0.23s Open com.keeganirish.arlis
+    t =     0.23s     Launch com.keeganirish.arlis
+2026-12-25 02:47:58.277 xcodebuild[18225:58969] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-25 02:47:58.277 xcodebuild[18225:58969] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[19129]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x105e04310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x105d50398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     9.72s         Setting up automation session
+    t =    13.35s         Wait for com.keeganirish.arlis to idle
+    t =    16.73s Waiting 60.0s for "dashboard.next.start" Button to exist
+    t =    17.84s     Checking `Expect predicate `existsNoRetry == 1` for object "dashboard.next.start" Button`
+    t =    17.84s         Checking existence of `"dashboard.next.start" Button`
+    t =    18.70s Tap "dashboard.next.start" Button
+    t =    18.70s     Wait for com.keeganirish.arlis to idle
+    t =    18.72s     Find the "dashboard.next.start" Button
+    t =    18.95s     Check for interrupting elements affecting "dashboard.next.start" Button
+    t =    19.50s     Synthesize event
+    t =    19.85s     Wait for com.keeganirish.arlis to idle
+    t =    21.20s Waiting 60.0s for "log.increase.apply" Button to exist
+    t =    22.26s     Checking `Expect predicate `existsNoRetry == 1` for object "log.increase.apply" Button`
+    t =    22.26s         Checking existence of `"log.increase.apply" Button`
+    t =    24.59s Tap "log.increase.apply" Button
+    t =    24.59s     Wait for com.keeganirish.arlis to idle
+    t =    25.35s     Find the "log.increase.apply" Button
+    t =    25.70s     Check for interrupting elements affecting "log.increase.apply" Button
+    t =    25.87s     Synthesize event
+    t =    26.18s     Wait for com.keeganirish.arlis to idle
+    t =    26.18s Tap "log.set.check" Button
+    t =    26.18s     Wait for com.keeganirish.arlis to idle
+    t =    26.19s     Find the "log.set.check" Button
+    t =    26.37s     Check for interrupting elements affecting "log.set.check" Button
+    t =    26.51s     Synthesize event
+    t =    26.81s     Wait for com.keeganirish.arlis to idle
+    t =    27.45s Waiting 5.0s for "Allow" Button to exist
+    t =    28.45s     Checking `Expect predicate `existsNoRetry == 1` for object "Allow" Button`
+    t =    28.45s         Checking existence of `"Allow" Button`
+    t =    29.03s Tap "Allow" Button
+    t =    29.03s     Wait for com.apple.springboard to idle
+    t =    29.09s     Find the "Allow" Button
+    t =    29.17s     Check for interrupting elements affecting "Allow" Button
+    t =    29.36s     Synthesize event
+    t =    29.93s     Wait for com.apple.springboard to idle
+    t =    31.13s Tap "log.set.check" Button
+    t =    31.13s     Wait for com.keeganirish.arlis to idle
+    t =    31.14s     Find the "log.set.check" Button
+    t =    31.42s     Check for interrupting elements affecting "log.set.check" Button
+    t =    31.70s     Synthesize event
+    t =    32.10s     Wait for com.keeganirish.arlis to idle
+    t =    33.86s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    34.02s Find the Button (Element at index 0)
+    t =    34.23s Tap "log.set.check" Button
+    t =    34.23s     Wait for com.keeganirish.arlis to idle
+    t =    34.23s     Find the "log.set.check" Button
+    t =    34.77s     Check for interrupting elements affecting "log.set.check" Button
+    t =    35.00s     Synthesize event
+    t =    35.39s     Wait for com.keeganirish.arlis to idle
+    t =    35.40s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    36.04s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    36.26s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    36.26s     Wait for com.keeganirish.arlis to idle
+    t =    36.28s     Find the Target Application 'com.keeganirish.arlis'
+    t =    36.44s     Check for interrupting elements affecting "Arlis" Application
+    t =    36.63s     Synthesize event
+    t =    37.16s     Wait for com.keeganirish.arlis to idle
+    t =    40.36s Checking existence of `Button (First Match)`
+    t =    40.98s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    41.18s Find the Button (Element at index 0)
+    t =    41.53s Tap "log.set.check" Button
+    t =    41.53s     Wait for com.keeganirish.arlis to idle
+    t =    41.54s     Find the "log.set.check" Button
+    t =    41.73s     Check for interrupting elements affecting "log.set.check" Button
+    t =    41.92s     Synthesize event
+    t =    42.28s     Wait for com.keeganirish.arlis to idle
+    t =    42.29s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    44.43s Find the Button (Element at index 0)
+    t =    44.91s Tap "log.set.check" Button
+    t =    44.91s     Wait for com.keeganirish.arlis to idle
+    t =    44.92s     Find the "log.set.check" Button
+    t =    45.15s     Check for interrupting elements affecting "log.set.check" Button
+    t =    45.31s     Synthesize event
+    t =    45.64s     Wait for com.keeganirish.arlis to idle
+    t =    45.65s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    46.05s Find the Button (Element at index 0)
+    t =    46.30s Tap "log.set.check" Button
+    t =    46.30s     Wait for com.keeganirish.arlis to idle
+    t =    46.30s     Find the "log.set.check" Button
+    t =    46.53s     Check for interrupting elements affecting "log.set.check" Button
+    t =    46.73s     Synthesize event
+    t =    47.07s     Wait for com.keeganirish.arlis to idle
+    t =    47.07s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    47.34s Find the Button (Element at index 0)
+    t =    47.60s Tap "log.set.check" Button
+    t =    47.60s     Wait for com.keeganirish.arlis to idle
+    t =    47.60s     Find the "log.set.check" Button
+    t =    47.80s     Check for interrupting elements affecting "log.set.check" Button
+    t =    48.01s     Synthesize event
+    t =    48.36s     Wait for com.keeganirish.arlis to idle
+    t =    48.37s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    48.61s Find the Button (Element at index 0)
+    t =    48.88s Tap "log.set.check" Button
+    t =    48.88s     Wait for com.keeganirish.arlis to idle
+    t =    48.88s     Find the "log.set.check" Button
+    t =    49.06s     Check for interrupting elements affecting "log.set.check" Button
+    t =    49.25s     Synthesize event
+    t =    49.56s     Wait for com.keeganirish.arlis to idle
+    t =    49.57s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    49.84s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    50.05s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    50.05s     Wait for com.keeganirish.arlis to idle
+    t =    50.06s     Find the Target Application 'com.keeganirish.arlis'
+    t =    50.25s     Check for interrupting elements affecting "Arlis" Application
+    t =    50.40s     Synthesize event
+    t =    50.88s     Wait for com.keeganirish.arlis to idle
+    t =    54.78s Checking existence of `Button (First Match)`
+    t =    55.11s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    55.30s Find the Button (Element at index 0)
+    t =    55.51s Tap "log.set.check" Button
+    t =    55.51s     Wait for com.keeganirish.arlis to idle
+    t =    55.52s     Find the "log.set.check" Button
+    t =    55.69s     Check for interrupting elements affecting "log.set.check" Button
+    t =    55.86s     Synthesize event
+    t =    56.19s     Wait for com.keeganirish.arlis to idle
+    t =    56.20s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    56.40s Find the Button (Element at index 0)
+    t =    56.64s Tap "log.set.check" Button
+    t =    56.64s     Wait for com.keeganirish.arlis to idle
+    t =    56.65s     Find the "log.set.check" Button
+    t =    56.86s     Check for interrupting elements affecting "log.set.check" Button
+    t =    57.03s     Synthesize event
+    t =    57.38s     Wait for com.keeganirish.arlis to idle
+    t =    57.38s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    57.86s Find the Button (Element at index 0)
+    t =    58.08s Tap "log.set.check" Button
+    t =    58.08s     Wait for com.keeganirish.arlis to idle
+    t =    58.08s     Find the "log.set.check" Button
+    t =    58.26s     Check for interrupting elements affecting "log.set.check" Button
+    t =    58.45s     Synthesize event
+    t =    58.76s     Wait for com.keeganirish.arlis to idle
+    t =    58.77s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    59.00s Find the Button (Element at index 0)
+    t =    59.33s Tap "log.set.check" Button
+    t =    59.33s     Wait for com.keeganirish.arlis to idle
+    t =    59.33s     Find the "log.set.check" Button
+    t =    59.51s     Check for interrupting elements affecting "log.set.check" Button
+    t =    59.70s     Synthesize event
+    t =    60.02s     Wait for com.keeganirish.arlis to idle
+    t =    60.06s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    60.69s Find the Button (Element at index 0)
+    t =    61.02s Tap "log.set.check" Button
+    t =    61.02s     Wait for com.keeganirish.arlis to idle
+    t =    61.03s     Find the "log.set.check" Button
+    t =    61.36s     Check for interrupting elements affecting "log.set.check" Button
+    t =    61.71s     Synthesize event
+    t =    62.18s     Wait for com.keeganirish.arlis to idle
+    t =    62.22s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    62.72s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    63.25s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    63.25s     Wait for com.keeganirish.arlis to idle
+    t =    63.25s     Find the Target Application 'com.keeganirish.arlis'
+    t =    63.49s     Check for interrupting elements affecting "Arlis" Application
+    t =    63.75s     Synthesize event
+    t =    64.19s     Wait for com.keeganirish.arlis to idle
+    t =    67.79s Checking existence of `Button (First Match)`
+    t =    68.36s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    68.54s Find the Button (Element at index 0)
+    t =    68.75s Tap "log.set.check" Button
+    t =    68.75s     Wait for com.keeganirish.arlis to idle
+    t =    68.76s     Find the "log.set.check" Button
+    t =    68.99s     Check for interrupting elements affecting "log.set.check" Button
+    t =    69.19s     Synthesize event
+    t =    69.56s     Wait for com.keeganirish.arlis to idle
+    t =    69.61s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    70.62s Find the Button (Element at index 0)
+    t =    70.86s Tap "log.set.check" Button
+    t =    70.86s     Wait for com.keeganirish.arlis to idle
+    t =    70.86s     Find the "log.set.check" Button
+    t =    71.07s     Check for interrupting elements affecting "log.set.check" Button
+    t =    71.29s     Synthesize event
+    t =    71.61s     Wait for com.keeganirish.arlis to idle
+    t =    71.62s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    72.41s Find the Button (Element at index 0)
+    t =    72.83s Tap "log.set.check" Button
+    t =    72.83s     Wait for com.keeganirish.arlis to idle
+    t =    72.85s     Find the "log.set.check" Button
+    t =    73.07s     Check for interrupting elements affecting "log.set.check" Button
+    t =    73.31s     Synthesize event
+    t =    73.70s     Wait for com.keeganirish.arlis to idle
+    t =    73.73s Get all elements bound by index for: Elements matching predicate 'identifier == "log.set.check" AND value == "Not done"'
+    t =    74.12s Get number of matches for: Elements matching predicate '"log.set.check" IN identifiers'
+    t =    74.59s Swipe up Target Application 'com.keeganirish.arlis'
+    t =    74.59s     Wait for com.keeganirish.arlis to idle
+    t =    74.60s     Find the Target Application 'com.keeganirish.arlis'
+    t =    74.80s     Check for interrupting elements affecting "Arlis" Application
+    t =    75.10s     Synthesize event
+    t =    75.56s     Wait for com.keeganirish.arlis to idle
+    t =    77.38s Checking existence of `Button (First Match)`
+    t =    77.98s Waiting 60.0s for "log.finish" Button to exist
+    t =    79.01s     Checking `Expect predicate `existsNoRetry == 1` for object "log.finish" Button`
+    t =    79.01s         Checking existence of `"log.finish" Button`
+    t =    79.24s Tap "log.finish" Button
+    t =    79.24s     Wait for com.keeganirish.arlis to idle
+    t =    79.25s     Find the "log.finish" Button
+    t =    79.43s     Check for interrupting elements affecting "log.finish" Button
+    t =    79.63s     Synthesize event
+    t =    79.96s     Wait for com.keeganirish.arlis to idle
+    t =    81.87s Waiting 60.0s for "Save Workout" Button to exist
+    t =    82.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Save Workout" Button`
+    t =    82.93s         Checking existence of `"Save Workout" Button`
+    t =    83.22s Tap "Save Workout" Button
+    t =    83.22s     Wait for com.keeganirish.arlis to idle
+    t =    83.22s     Find the "Save Workout" Button
+    t =    83.43s     Check for interrupting elements affecting "Save Workout" Button
+    t =    83.59s     Synthesize event
+    t =    83.96s     Wait for com.keeganirish.arlis to idle
+    t =    84.48s Waiting 60.0s for "recap.done" Button to exist
+    t =    85.54s     Checking `Expect predicate `existsNoRetry == 1` for object "recap.done" Button`
+    t =    85.54s         Checking existence of `"recap.done" Button`
+    t =    87.67s Tear Down
+Test Case '-[ArlisUITests.AppStoreScreenshots test_2_workout]' passed (88.464 seconds).
+Test Suite 'AppStoreScreenshots' passed at 2026-12-25 02:49:25.703.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.464 (88.466) seconds
+Test Suite 'ArlisUITests.xctest' passed at 2026-12-25 02:49:25.704.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.464 (88.467) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 02:49:25.704.
+	 Executed 1 test, with 0 failures (0 unexpected) in 88.464 (88.469) seconds
+2026-12-25 02:50:01.684 xcodebuild[18225:58969] [MT] IDETestOperationsObserverDebug: 143.497 elapsed -- Testing started completed.
+2026-12-25 02:50:01.685 xcodebuild[18225:58969] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 02:50:01.686 xcodebuild[18225:58969] [MT] IDETestOperationsObserverDebug: 143.497 sec, +143.497 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/SteadySet/SteadySet/build/dd/Logs/Test/Test-Screenshots-2026.12.25_02-47-35-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
