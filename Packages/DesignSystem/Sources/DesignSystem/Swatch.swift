@@ -9,6 +9,11 @@ struct Swatch {
     static let completedSurface = Self(light: 0xE4ECF5, dark: 0x172A40)
     static let primaryText = Self(light: 0x10141C, dark: 0xF0F3F7)
     static let secondaryText = Self(light: 0x576071, dark: 0x9BA5B4)
+    static let panelTop = Self(light: 0x2A5C92, dark: 0x2F659F)
+    static let panelBottom = Self(light: 0x18395F, dark: 0x1D4470)
+    static let panelText = Self(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let panelSecondaryText = Self(light: 0xDCE6F1, dark: 0xDCE6F1)
+    static let panelButtonText = Self(light: 0x1F4570, dark: 0x1F4570)
 
     let light: UInt32
     let dark: UInt32
