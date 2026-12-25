@@ -150,8 +150,7 @@ public struct WorkoutLogView<Picker: View, PlaceForm: View>: View {
                 } label: {
                     Text("log.addExercise", bundle: .module)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.accentFill)
+                .buttonStyle(.capsule(.primary))
             }
         }
     }

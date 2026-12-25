@@ -81,8 +81,7 @@ struct IncreaseOfferRow: View {
             } label: {
                 stepLabel(step)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Palette.accentFill)
+            .buttonStyle(.capsule(.primary, isCompact: true))
             .accessibilityIdentifier("log.increase.apply")
         } else {
             Button {
@@ -90,8 +89,7 @@ struct IncreaseOfferRow: View {
             } label: {
                 stepLabel(step)
             }
-            .buttonStyle(.bordered)
-            .tint(Palette.accent)
+            .buttonStyle(.capsule(.secondary, isCompact: true))
         }
     }
 
@@ -99,6 +97,6 @@ struct IncreaseOfferRow: View {
         let amount = step.value(in: unit)
         return Text("log.increase.step \(amount, format: WeightText.format) \(symbol)", bundle: .module)
             .font(.subheadline.weight(.semibold).monospacedDigit())
-            .frame(maxWidth: .infinity, minHeight: Size.minimumTapTarget)
+            .frame(maxWidth: .infinity)
     }
 }

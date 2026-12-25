@@ -87,8 +87,13 @@ struct SetRow: View {
             )
             .font(.setHint)
             .foregroundStyle(Palette.secondaryText)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(Self.hintMinimumScale)
         }
     }
+
+    // Keeps a long value such as "Last 102.5 kg × 12" on one line beside the fields.
+    private static let hintMinimumScale = 0.75
 
     /// A note is cut to two lines so the row stays scannable mid-workout.
     private static let noteLines = 2
@@ -98,7 +103,7 @@ struct SetRow: View {
             HStack(spacing: Spacing.xxSmall) {
                 numberLabel
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.secondaryText)
+                    .foregroundStyle(Palette.primaryText)
                 recordBadge
                 if let rpe = loggedSet.rpe {
                     Text("log.set.rpe \(rpe, format: .number)", bundle: .module)
@@ -122,6 +127,9 @@ struct SetRow: View {
             ? Text("log.set.warmUp \(number)", bundle: .module)
             : Text("log.set.number \(number)", bundle: .module)
     }
+
+    /// Fields stay visible on the tint behind a checked-off set, since they can still be edited.
+    private var fieldFill: Color { isCompleted ? Palette.surface : Palette.background }
 
     private func valueField(weight isWeight: Bool) -> some View {
         Group {
@@ -151,7 +159,7 @@ struct SetRow: View {
             maxWidth: typeSize.isAccessibilitySize ? .infinity : Size.valueField,
             minHeight: Size.minimumTapTarget
         )
-        .background(Palette.background, in: .rect(cornerRadius: Radius.small, style: .continuous))
+        .background(fieldFill, in: .rect(cornerRadius: Radius.medium, style: .continuous))
     }
 
     /// Takes values from the stored set, so a reverted save also resets what's on screen.
@@ -182,6 +190,7 @@ private struct CheckButton: View {
             Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.title)
                 .foregroundStyle(isCompleted ? Palette.accent : Palette.secondaryText)
+                .contentTransition(.symbolEffect(.replace))
                 .frame(width: Size.minimumTapTarget, height: Size.minimumTapTarget)
                 .contentShape(.rect)
         }
