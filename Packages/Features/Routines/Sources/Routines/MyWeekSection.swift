@@ -12,6 +12,7 @@ struct MyWeekSection: View {
     let onSwitchPlace: (Routine, Date) -> Void
     let onAutofill: () -> Void
     @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .subheadline) private var dayWidth = Size.weekdayColumn
 
     var body: some View {
@@ -62,12 +63,10 @@ struct MyWeekSection: View {
             onChange(weekday)
         } label: {
             HStack(spacing: Spacing.small) {
-                Text(verbatim: calendar.shortStandaloneWeekdaySymbols[weekday.symbolIndex])
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Palette.secondaryText)
-                    .frame(minWidth: dayWidth, alignment: .leading)
-                    .accessibilityLabel(Text(verbatim: weekday.name(in: calendar)))
-                routineName(week[weekday])
+                dayLayout {
+                    dayName(weekday)
+                    routineName(week[weekday])
+                }
                 Spacer(minLength: Spacing.small)
                 Image(systemName: "chevron.up.chevron.down")
                     .imageScale(.small)
@@ -80,6 +79,21 @@ struct MyWeekSection: View {
         .buttonStyle(.plain)
         .accessibilityHint(Text("week.day.hint", bundle: .module))
         .accessibilityIdentifier("week.day.\(weekday.rawValue)")
+    }
+
+    /// The workout goes below the day at accessibility sizes, where its name needs the whole width.
+    private var dayLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xxSmall))
+            : AnyLayout(HStackLayout(spacing: Spacing.small))
+    }
+
+    private func dayName(_ weekday: Weekday) -> some View {
+        Text(verbatim: calendar.shortStandaloneWeekdaySymbols[weekday.symbolIndex])
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(minWidth: dayWidth, alignment: .leading)
+            .accessibilityLabel(Text(verbatim: weekday.name(in: calendar)))
     }
 
     @ViewBuilder private func placeButton(for weekday: Weekday) -> some View {
