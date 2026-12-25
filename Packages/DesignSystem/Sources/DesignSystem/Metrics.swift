@@ -12,6 +12,8 @@ public enum Spacing {
     public static let medium: CGFloat = 12
     /// Screen margins and between cards.
     public static let large: CGFloat = 16
+    /// Inside a panel, and between a ring and the text beside it.
+    public static let xLarge: CGFloat = 20
 }
 
 /// Corner radii, always drawn continuous.
@@ -39,6 +41,14 @@ public enum Size {
     public static let valueField: CGFloat = 76
     /// Stroke of a ``ProgressRing`` and of the border around a chosen option.
     public static let ringStroke: CGFloat = 4
+    /// Thickness of a ``WeekRing``'s segments, before Dynamic Type scaling.
+    public static let weekRingStroke: CGFloat = 13
+    /// The outline of a ``WeekRing`` segment whose workout is due.
+    static let weekRingOutline: CGFloat = 2.5
+    /// The space between two segments of a ``WeekRing``.
+    static let weekRingGap: CGFloat = 4
+    /// Room for the letters around a ``WeekRing``, before Dynamic Type scaling.
+    static let weekRingInitial: CGFloat = 14
     /// A day marker in a week row, before Dynamic Type scaling.
     public static let dayMarker: CGFloat = 28
     /// A day marker on a Lock Screen widget, where space is tight.
@@ -49,6 +59,10 @@ public enum Size {
     public static let streakRing: CGFloat = 64
     /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
     public static let compactTimer: CGFloat = 44
+    /// The week ring on the summary screen, before Dynamic Type scaling.
+    public static let summaryRing: CGFloat = 152
+    /// The widest the week ring grows at large text sizes, to stay inside a card on small iPhones.
+    public static let largestRing: CGFloat = 240
     /// The plot area of an exercise's progress chart, tall enough to read a trend at a glance.
     public static let progressChart: CGFloat = 240
 }
