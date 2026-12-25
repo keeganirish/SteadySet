@@ -100,25 +100,30 @@ private struct DayCell: View {
     let isSelected: Bool
 
     var body: some View {
-        VStack(spacing: Spacing.xxSmall) {
-            Text(day.start, format: .dateTime.day())
-                .font(.subheadline.monospacedDigit().weight(isSelected ? .bold : .regular))
-                .foregroundStyle(day.hasWorkout ? Palette.primaryText : Palette.secondaryText)
-            Circle()
-                .fill(day.hasWorkout ? Palette.accent : .clear)
-                .frame(width: Size.calendarDot, height: Size.calendarDot)
-        }
-        .frame(width: Size.minimumTapTarget, height: Size.minimumTapTarget)
-        .background {
-            if isSelected { DayMarker(.due) }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(day.start, format: .dateTime.weekday(.wide).month(.wide).day()))
-        .accessibilityValue(
-            day.hasWorkout
-                ? Text("history.calendar.workout", bundle: .module)
-                : Text("history.calendar.none", bundle: .module)
-        )
+        Text(day.start, format: .dateTime.day())
+            .font(.subheadline.monospacedDigit().weight(day.hasWorkout ? .bold : .regular))
+            .foregroundStyle(text)
+            .frame(width: Size.minimumTapTarget, height: Size.minimumTapTarget)
+            .background {
+                if day.hasWorkout {
+                    Circle()
+                        .fill(isSelected ? Palette.accentFill : Palette.completedSurface)
+                        .padding(Spacing.xxSmall)
+                }
+            }
+            .animation(Motion.snappy, value: isSelected)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(day.start, format: .dateTime.weekday(.wide).month(.wide).day()))
+            .accessibilityValue(
+                day.hasWorkout
+                    ? Text("history.calendar.workout", bundle: .module)
+                    : Text("history.calendar.none", bundle: .module)
+            )
+    }
+
+    private var text: Color {
+        if isSelected { return Palette.panelText }
+        return day.hasWorkout ? Palette.accent : Palette.secondaryText
     }
 }

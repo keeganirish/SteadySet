@@ -55,8 +55,8 @@ public enum Size {
     public static let dayMarker: CGFloat = 28
     /// A day marker on a Lock Screen widget, where space is tight.
     public static let compactDayMarker: CGFloat = 12
-    /// The dot under a calendar day that has a workout.
-    public static let calendarDot: CGFloat = 6
+    /// The day number and weekday beside a past workout, before Dynamic Type scaling.
+    public static let dateTile: CGFloat = 40
     /// The countdown beside the Dynamic Island's camera, wide enough for "0:00".
     public static let compactTimer: CGFloat = 44
     /// The week ring on the summary screen, before Dynamic Type scaling.
@@ -82,6 +82,8 @@ extension Font {
     public static let recapValue = Font.system(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit()
     /// A headline number such as the streak.
     public static let statValue = Font.system(.title, design: .rounded, weight: .bold).monospacedDigit()
+    /// The day of the month beside a past workout.
+    public static let dateValue = Font.system(.title2, design: .rounded, weight: .bold).monospacedDigit()
     /// The rest timer countdown.
     public static let timer = Font.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit()
 }
