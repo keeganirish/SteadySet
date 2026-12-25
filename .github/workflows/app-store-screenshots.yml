@@ -1,0 +1,42 @@
+# Captures App Store screenshots and pushes them to claude/arlis-store-output-<name>.
+# Lives only on this branch: it needs write access, which main's workflows never get.
+name: App Store screenshots
+
+on:
+  push:
+    branches: [claude/arlis-store-capture]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arlis-store-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: light, runner: macos-latest, appearance: light, tests: "test_1_browse test_2_workout test_3_setup test_4_privacy" }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      OUTPUT_BRANCH: claude/arlis-store-output-${{ matrix.name }}
+      SIMULATOR: "^iPhone [0-9]+ Pro$"
+      APPEARANCE: ${{ matrix.appearance }}
+      TESTS: ${{ matrix.tests }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate Xcode project
+        run: |
+          source ci.env
+          curl -sSfL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec "$XCODE_SPEC"
+      - name: Capture, pushing the images after each test
+        run: bash scripts/screenshots/capture.sh

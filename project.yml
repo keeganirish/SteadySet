@@ -119,3 +119,11 @@ schemes:
         - package: Settings/SettingsViewModelsTests
         - package: Places/PlacesViewModelsTests
         - package: Snapshot/SnapshotTests
+  # Only the app and its UI tests, so a screenshot run skips building the package tests.
+  Screenshots:
+    build:
+      targets:
+        Arlis: all
+    test:
+      targets:
+        - ArlisUITests
